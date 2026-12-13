@@ -1,0 +1,19 @@
+:root { color-scheme: dark; --slate: #263442; --steel: #526272; --amber: #eaa63c; --teal: #42b8ad; --crimson: #b84c50; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0f151b; color: #eef2f5; font: 16px/1.4 system-ui, sans-serif; overscroll-behavior: none; }
+#app { position: fixed; inset: 0; display: grid; place-items: center; }
+#view { width: min(100vw, calc(100dvh * 9 / 16)); height: 100dvh; display: block; touch-action: none; background: #1b242d; }
+#hud { position: absolute; top: env(safe-area-inset-top, 0); left: 50%; transform: translateX(-50%); width: min(100vw, calc(100dvh * 9 / 16)); padding: 8px 10px; font: 12px/1.35 ui-monospace, monospace; pointer-events: none; white-space: pre; text-shadow: 0 1px 2px #000; }
+#banner { position: absolute; top: 40%; padding: 10px 16px; background: rgba(15,21,27,.85); border: 1px solid var(--steel); border-radius: 8px; font-size: 20px; }
+#menu, #pause { position: absolute; width: min(92vw, 420px); padding: 18px; background: rgba(20,28,36,.96); border: 1px solid var(--steel); border-radius: 12px; display: grid; gap: 10px; }
+#menu h1 { margin: 0; font-size: 22px; } #menu h1 small { display: block; font-size: 12px; color: #9fb0bf; font-weight: 400; }
+label { display: grid; gap: 4px; font-size: 14px; }
+select, button { min-height: 44px; font: inherit; border-radius: 8px; border: 1px solid var(--steel); background: var(--slate); color: inherit; padding: 0 12px; }
+button:focus-visible, select:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+#start, #resume { background: var(--teal); color: #08201e; font-weight: 700; border: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; } .row button { flex: 1; }
+.hint { margin: 0; font-size: 13px; color: #9fb0bf; }
+#report { margin: 0; max-height: 30vh; overflow: auto; font-size: 11px; white-space: pre-wrap; color: #cfe; }
+.ctrls { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0) + 10px); display: flex; gap: 12px; }
+.ctrls button { width: 56px; opacity: .75; }
+[hidden] { display: none !important; }

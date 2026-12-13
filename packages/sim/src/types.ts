@@ -1,0 +1,153 @@
+export type EnemyType = "E1" | "E2" | "E3" | "E4" | "E5" | "E6" | "E7" | "E8";
+export type BossId = "B1" | "B2" | "B3" | "B4" | "B5";
+export type WeaponId = `W${"01" | "02" | "03" | "04" | "05" | "06" | "07" | "08" | "09" | "10" | "11" | "12" | "13" | "14" | "15"}`;
+export type WeaponMode = "SINGLE" | "PIERCE2" | "SPLASH";
+
+export type GateOp =
+  | { kind: "add"; n: number }
+  | { kind: "sub"; n: number }
+  | { kind: "mul"; num: number; den: number }
+  | { kind: "div"; d: number };
+
+export interface EnemyStats {
+  hp: number;
+  speedX: number; // cm/s
+  speedZ: number; // cm/s
+  damage: number;
+  attackTicks: number;
+  reach: number; // cm
+  radius: number; // cm
+}
+
+export interface WeaponStats {
+  id: WeaponId;
+  damage: number;
+  intervalTicks: number;
+  rangeCm: number;
+  mode: WeaponMode;
+}
+
+export interface BossStats {
+  id: BossId;
+  hp: number;
+  intervalTicks: number;
+  strikeDamage: number;
+  /** Pattern kind per 03 §5. */
+  pattern: "centered" | "alternateHalves" | "centeredThenHalf";
+  laneWidthCm: number;
+  summons: Array<{ atPct: number; batch: Batch }>;
+}
+
+export type Batch = Array<[EnemyType, number]>;
+
+export interface Station {
+  id: number;
+  z: number;
+  left: GateOp;
+  right: GateOp;
+}
+
+export interface Wave {
+  id: number;
+  z: number;
+  batch: Batch;
+}
+
+export interface Hazard {
+  id: number;
+  z: number;
+  xMin: number;
+  xMax: number;
+  damage: number;
+}
+
+/** Fully expanded, pinned level data. Nothing here is computed at runtime from randomness. */
+export interface LevelConfig {
+  levelId: string;
+  routeLengthCm: number;
+  parTicks: number;
+  hpPct: number;
+  seed: number;
+  stations: Station[];
+  waves: Wave[];
+  hazards: Hazard[];
+  /** Arena wave for non-boss levels; null on boss levels. */
+  arenaWave: Batch | null;
+  bossId: BossId | null;
+  /** Spike/bench extensions. Real campaign levels leave these at defaults. */
+  startSoldiers?: number;
+  invulnerableSquad?: boolean;
+  refillTo?: number;
+  refillTypes?: EnemyType[];
+  bossAtStart?: boolean;
+}
+
+export type Phase = "APPROACH" | "ARENA" | "WON" | "LOST";
+export type LossReason = "SQUAD_DEFEATED" | "ARENA_TIMEOUT" | "HARD_CAP" | null;
+
+export interface Soldier {
+  id: number;
+  hp: number;
+  x: number;
+  z: number;
+  cooldown: number;
+}
+
+export interface Enemy {
+  id: number;
+  type: EnemyType | "BOSS";
+  hp: number;
+  maxHp: number;
+  x: number;
+  z: number;
+  remX: number;
+  remZ: number;
+  /** -1 when not in contact. */
+  atkCd: number;
+  targetId: number;
+  radius: number;
+}
+
+export interface BossState {
+  enemyId: number;
+  stats: BossStats;
+  age: number;
+  /** Tick (boss age) when the current telegraph started; -1 if none active. */
+  telegraphStart: number;
+  regionXMin: number;
+  regionXMax: number;
+  patternIndex: number;
+  summonsDone: number;
+}
+
+export interface QueuedSpawn {
+  type: EnemyType;
+  k: number;
+  rotation: number;
+}
+
+export type SimEvent =
+  | { t: "shot"; soldierId: number; enemyId: number; x1: number; z1: number; x2: number; z2: number }
+  | { t: "kill"; enemyId: number; x: number; z: number }
+  | { t: "gate"; stationId: number; lane: "L" | "R"; before: number; after: number }
+  | { t: "hazard"; hazardId: number; soldierId: number; damage: number }
+  | { t: "soldierHit"; soldierId: number; damage: number }
+  | { t: "soldierDied"; soldierId: number }
+  | { t: "telegraph"; xMin: number; xMax: number; strikeInTicks: number }
+  | { t: "strike"; xMin: number; xMax: number }
+  | { t: "arena" }
+  | { t: "end"; phase: Phase; reason: LossReason };
+
+export interface RunResult {
+  outcome: "WON" | "LOST";
+  lossReason: LossReason;
+  activeTicks: number;
+  kills: number;
+  bossDefeats: number;
+  escapes: number;
+  survivors: number;
+  gateChoices: Array<{ stationId: number; lane: "L" | "R"; before: number; after: number }>;
+  score: number;
+  stars: number;
+  digest: string;
+}

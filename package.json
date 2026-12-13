@@ -1,0 +1,31 @@
+{
+  "name": "breakline",
+  "private": true,
+  "version": "0.0.1",
+  "description": "BREAKLINE WP-001 local feasibility spike (G1). Local only.",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @breakline/spike dev",
+    "build": "pnpm --filter @breakline/spike build",
+    "typecheck": "tsc -p packages/sim && tsc -p apps/spike --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "bench:validator": "sh scripts/bench-validator.sh",
+    "fixtures:update": "tsx scripts/update-fixtures.ts",
+    "parity": "tsx scripts/parity.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.0",
+    "playwright-core": "^1.57.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^4.0.0"
+  }
+}

@@ -1,0 +1,181 @@
+{
+ "parity": {
+  "total": 61,
+  "matched": 61,
+  "mismatches": [],
+  "ms": 621,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "run-L01": {
+  "kind": "breakline-spike-trace",
+  "when": "2026-12-13T20:56:08.594Z",
+  "mode": "L01",
+  "tier": "low",
+  "engine": "webgl2",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "dpr": 1,
+  "canvas": [
+   324,
+   576
+  ],
+  "summaryLast10s": {
+   "fps": 60.001800054001905,
+   "p50": 16.699999999953434,
+   "p95": 16.899999999906868,
+   "p99": 17.099999999976717,
+   "simP95": 0.10000000009313226,
+   "n": 600
+  },
+  "summaryAll": {
+   "fps": 58.55546433896818,
+   "p50": 16.699999999953434,
+   "p95": 16.800000000046566,
+   "p99": 17.600000000093132,
+   "simP95": 0.19999999995343387,
+   "n": 699
+  },
+  "stats": {
+   "triangles": 6166,
+   "drawCalls": 23,
+   "instances": 224
+  },
+  "memory": 38810907
+ },
+ "run-L06": {
+  "kind": "breakline-spike-trace",
+  "when": "2026-12-13T20:56:21.039Z",
+  "mode": "L06",
+  "tier": "low",
+  "engine": "webgl2",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "dpr": 1,
+  "canvas": [
+   324,
+   576
+  ],
+  "summaryLast10s": {
+   "fps": 60.016804705317774,
+   "p50": 16.699999999953434,
+   "p95": 16.800000000046566,
+   "p99": 17.099999999976717,
+   "simP95": 0.10000000009313226,
+   "n": 600
+  },
+  "summaryAll": {
+   "fps": 58.67014341590636,
+   "p50": 16.699999999953434,
+   "p95": 16.899999999906868,
+   "p99": 17.20000000006985,
+   "simP95": 0.10000000009313226,
+   "n": 702
+  },
+  "stats": {
+   "triangles": 6178,
+   "drawCalls": 22,
+   "instances": 253
+  },
+  "memory": 36846607
+ },
+ "run-STRESS": {
+  "kind": "breakline-spike-trace",
+  "when": "2026-12-13T20:56:33.504Z",
+  "mode": "STRESS",
+  "tier": "low",
+  "engine": "webgl2",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "dpr": 1,
+  "canvas": [
+   324,
+   576
+  ],
+  "summaryLast10s": {
+   "fps": 45.0639908670315,
+   "p50": 21.400000000023283,
+   "p95": 26.699999999953434,
+   "p99": 35.59999999997672,
+   "simP95": 0.40000000002328306,
+   "n": 450
+  },
+  "summaryAll": {
+   "fps": 44.596340599341474,
+   "p50": 21.300000000046566,
+   "p95": 27,
+   "p99": 35.79999999993015,
+   "simP95": 0.40000000002328306,
+   "n": 535
+  },
+  "stats": {
+   "triangles": 56358,
+   "drawCalls": 17,
+   "instances": 760
+  },
+  "memory": 38528601
+ },
+ "contextLoss": {
+  "pausedText": "Graphics context lost. Waiting for the browser to restore it.",
+  "banner": "Graphics restored. Press Resume.",
+  "paused": true,
+  "tickAfter": 44
+ },
+ "hiddenTab": {
+  "paused": true,
+  "tickBefore": 46,
+  "tickAfter2s": 46,
+  "extraTicks": 0
+ },
+ "disposal": {
+  "rows": [
+   {
+    "cycle": 1,
+    "heapMB": 24.4
+   },
+   {
+    "cycle": 2,
+    "heapMB": 24.6
+   },
+   {
+    "cycle": 3,
+    "heapMB": 25
+   },
+   {
+    "cycle": 4,
+    "heapMB": 24.8
+   },
+   {
+    "cycle": 5,
+    "heapMB": 25
+   },
+   {
+    "cycle": 6,
+    "heapMB": 25.3
+   },
+   {
+    "cycle": 7,
+    "heapMB": 25.4
+   },
+   {
+    "cycle": 8,
+    "heapMB": 25.5
+   },
+   {
+    "cycle": 9,
+    "heapMB": 25.7
+   },
+   {
+    "cycle": 10,
+    "heapMB": 25.4
+   }
+  ],
+  "warmedBaselineMB": 24.6,
+  "finalMB": 25.4,
+  "growthPct": 3.3,
+  "gcExposed": true
+ },
+ "consoleErrors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "note": "Headless Chrome with SwiftShader (CPU rendering, no GPU). Frame times here are not device evidence."
+}

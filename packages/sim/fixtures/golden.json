@@ -1,0 +1,5435 @@
+{
+ "simVersion": "0.1.0-spike",
+ "fixtures": [
+  {
+   "name": "L01-greedy-W01",
+   "levelId": "L01",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L01",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      175,
+      -200
+     ],
+     [
+      324,
+      0
+     ],
+     [
+      499,
+      200
+     ],
+     [
+      648,
+      0
+     ],
+     [
+      859,
+      -200
+     ],
+     [
+      1008,
+      0
+     ],
+     [
+      1219,
+      200
+     ],
+     [
+      1368,
+      0
+     ]
+    ],
+    "endTick": 1839
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 1839,
+    "kills": 41,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 19,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 5
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 5,
+      "after": 10
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 10,
+      "after": 15
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 15,
+      "after": 19
+     }
+    ],
+    "score": 908,
+    "stars": 3,
+    "digest": "594a5a1c"
+   }
+  },
+  {
+   "name": "L01-poor-W01",
+   "levelId": "L01",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L01",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      175,
+      200
+     ],
+     [
+      324,
+      0
+     ],
+     [
+      499,
+      200
+     ],
+     [
+      648,
+      0
+     ],
+     [
+      859,
+      200
+     ],
+     [
+      1008,
+      0
+     ],
+     [
+      1219,
+      -200
+     ],
+     [
+      1368,
+      0
+     ]
+    ],
+    "endTick": 1979
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 1979,
+    "kills": 37,
+    "bossDefeats": 0,
+    "escapes": 4,
+    "survivors": 1,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 2
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 2,
+      "after": 4
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 4,
+      "after": 2
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 2,
+      "after": 1
+     }
+    ],
+    "score": 504,
+    "stars": 2,
+    "digest": "9126598f"
+   }
+  },
+  {
+   "name": "L02-greedy-W01",
+   "levelId": "L02",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L02",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      185,
+      -200
+     ],
+     [
+      335,
+      0
+     ],
+     [
+      520,
+      200
+     ],
+     [
+      670,
+      0
+     ],
+     [
+      892,
+      -200
+     ],
+     [
+      1042,
+      0
+     ],
+     [
+      1264,
+      200
+     ],
+     [
+      1414,
+      0
+     ]
+    ],
+    "endTick": 1899
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 1899,
+    "kills": 51,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 19,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 5
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 5,
+      "after": 10
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 10,
+      "after": 15
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 15,
+      "after": 19
+     }
+    ],
+    "score": 1006,
+    "stars": 3,
+    "digest": "5dc4dab6"
+   }
+  },
+  {
+   "name": "L02-poor-W01",
+   "levelId": "L02",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L02",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      185,
+      200
+     ],
+     [
+      335,
+      0
+     ],
+     [
+      520,
+      200
+     ],
+     [
+      670,
+      0
+     ],
+     [
+      892,
+      200
+     ],
+     [
+      1042,
+      0
+     ],
+     [
+      1264,
+      -200
+     ],
+     [
+      1414,
+      0
+     ]
+    ],
+    "endTick": 1739
+   },
+   "expected": {
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 1739,
+    "kills": 32,
+    "bossDefeats": 0,
+    "escapes": 3,
+    "survivors": 0,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 2
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 2,
+      "after": 4
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 4,
+      "after": 2
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 2,
+      "after": 1
+     }
+    ],
+    "score": 0,
+    "stars": 0,
+    "digest": "8d592b11"
+   }
+  },
+  {
+   "name": "L03-greedy-W01",
+   "levelId": "L03",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L03",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      196,
+      -200
+     ],
+     [
+      346,
+      0
+     ],
+     [
+      542,
+      200
+     ],
+     [
+      692,
+      0
+     ],
+     [
+      926,
+      -200
+     ],
+     [
+      1076,
+      0
+     ],
+     [
+      1310,
+      200
+     ],
+     [
+      1460,
+      0
+     ]
+    ],
+    "endTick": 1969
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 1969,
+    "kills": 56,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 6
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 6,
+      "after": 12
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 12,
+      "after": 18
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 18,
+      "after": 24
+     }
+    ],
+    "score": 1154,
+    "stars": 3,
+    "digest": "433ab08f"
+   }
+  },
+  {
+   "name": "L03-poor-W01",
+   "levelId": "L03",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L03",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      196,
+      -200
+     ],
+     [
+      346,
+      0
+     ],
+     [
+      542,
+      -200
+     ],
+     [
+      692,
+      0
+     ],
+     [
+      926,
+      200
+     ],
+     [
+      1076,
+      0
+     ],
+     [
+      1310,
+      200
+     ],
+     [
+      1460,
+      0
+     ]
+    ],
+    "endTick": 1979
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 1979,
+    "kills": 56,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 8,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 6
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 6,
+      "after": 8
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 8,
+      "after": 4
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 4,
+      "after": 8
+     }
+    ],
+    "score": 834,
+    "stars": 3,
+    "digest": "d2947b72"
+   }
+  },
+  {
+   "name": "L04-greedy-W01",
+   "levelId": "L04",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L04",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      207,
+      -200
+     ],
+     [
+      357,
+      0
+     ],
+     [
+      563,
+      200
+     ],
+     [
+      713,
+      0
+     ],
+     [
+      959,
+      -11
+     ],
+     [
+      962,
+      -200
+     ],
+     [
+      1109,
+      0
+     ],
+     [
+      1355,
+      200
+     ],
+     [
+      1505,
+      0
+     ]
+    ],
+    "endTick": 2049
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2049,
+    "kills": 61,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 6
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 6,
+      "after": 12
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 12,
+      "after": 18
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 18,
+      "after": 24
+     }
+    ],
+    "score": 1201,
+    "stars": 3,
+    "digest": "eb76a9c2"
+   }
+  },
+  {
+   "name": "L04-poor-W01",
+   "levelId": "L04",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L04",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      207,
+      -200
+     ],
+     [
+      357,
+      0
+     ],
+     [
+      563,
+      -200
+     ],
+     [
+      713,
+      0
+     ],
+     [
+      959,
+      200
+     ],
+     [
+      1109,
+      0
+     ],
+     [
+      1355,
+      200
+     ],
+     [
+      1505,
+      0
+     ]
+    ],
+    "endTick": 2069
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2069,
+    "kills": 61,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 8,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 6
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 6,
+      "after": 8
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 8,
+      "after": 4
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 4,
+      "after": 8
+     }
+    ],
+    "score": 881,
+    "stars": 3,
+    "digest": "17916f15"
+   }
+  },
+  {
+   "name": "L05-greedy-W01",
+   "levelId": "L05",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L05",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      218,
+      -200
+     ],
+     [
+      368,
+      0
+     ],
+     [
+      585,
+      200
+     ],
+     [
+      735,
+      0
+     ],
+     [
+      993,
+      -200
+     ],
+     [
+      1143,
+      0
+     ],
+     [
+      1401,
+      200
+     ],
+     [
+      1551,
+      0
+     ]
+    ],
+    "endTick": 2119
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2119,
+    "kills": 68,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 6
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 6,
+      "after": 12
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 12,
+      "after": 18
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 18,
+      "after": 24
+     }
+    ],
+    "score": 1269,
+    "stars": 3,
+    "digest": "23897c2e"
+   }
+  },
+  {
+   "name": "L05-poor-W01",
+   "levelId": "L05",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L05",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      218,
+      -200
+     ],
+     [
+      368,
+      0
+     ],
+     [
+      585,
+      -200
+     ],
+     [
+      735,
+      0
+     ],
+     [
+      993,
+      200
+     ],
+     [
+      1143,
+      0
+     ],
+     [
+      1401,
+      200
+     ],
+     [
+      1551,
+      0
+     ]
+    ],
+    "endTick": 2129
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2129,
+    "kills": 68,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 8,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 6
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 6,
+      "after": 8
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 8,
+      "after": 4
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 4,
+      "after": 8
+     }
+    ],
+    "score": 949,
+    "stars": 3,
+    "digest": "72fc47ac"
+   }
+  },
+  {
+   "name": "L06-greedy-W01",
+   "levelId": "L06",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L06",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      229,
+      -200
+     ],
+     [
+      378,
+      0
+     ],
+     [
+      607,
+      200
+     ],
+     [
+      756,
+      0
+     ],
+     [
+      1027,
+      -200
+     ],
+     [
+      1176,
+      0
+     ],
+     [
+      1447,
+      200
+     ],
+     [
+      1596,
+      0
+     ]
+    ],
+    "endTick": 2149
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2149,
+    "kills": 55,
+    "bossDefeats": 1,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 7
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 7,
+      "after": 14
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 14,
+      "after": 21
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 21,
+      "after": 24
+     }
+    ],
+    "score": 1638,
+    "stars": 3,
+    "digest": "92d2d16a"
+   }
+  },
+  {
+   "name": "L06-poor-W01",
+   "levelId": "L06",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L06",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      229,
+      200
+     ],
+     [
+      378,
+      0
+     ],
+     [
+      607,
+      200
+     ],
+     [
+      756,
+      0
+     ],
+     [
+      1027,
+      200
+     ],
+     [
+      1176,
+      0
+     ],
+     [
+      1447,
+      -200
+     ],
+     [
+      1596,
+      0
+     ],
+     [
+      2218,
+      169
+     ],
+     [
+      2248,
+      0
+     ],
+     [
+      2338,
+      169
+     ],
+     [
+      2368,
+      0
+     ],
+     [
+      2458,
+      169
+     ]
+    ],
+    "endTick": 2459
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2459,
+    "kills": 50,
+    "bossDefeats": 1,
+    "escapes": 5,
+    "survivors": 2,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 3,
+      "after": 6
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 6,
+      "after": 7
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 7,
+      "after": 3
+     }
+    ],
+    "score": 1138,
+    "stars": 2,
+    "digest": "cbf01196"
+   }
+  },
+  {
+   "name": "L07-greedy-W01",
+   "levelId": "L07",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L07",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      229,
+      -200
+     ],
+     [
+      378,
+      0
+     ],
+     [
+      607,
+      200
+     ],
+     [
+      756,
+      0
+     ],
+     [
+      1027,
+      -200
+     ],
+     [
+      1176,
+      0
+     ],
+     [
+      1447,
+      11
+     ],
+     [
+      1471,
+      200
+     ],
+     [
+      1596,
+      0
+     ]
+    ],
+    "endTick": 2203
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2203,
+    "kills": 81,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 7
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 7,
+      "after": 14
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 14,
+      "after": 21
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 21,
+      "after": 24
+     }
+    ],
+    "score": 1396,
+    "stars": 3,
+    "digest": "512dd692"
+   }
+  },
+  {
+   "name": "L07-poor-W01",
+   "levelId": "L07",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L07",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      229,
+      200
+     ],
+     [
+      378,
+      0
+     ],
+     [
+      607,
+      200
+     ],
+     [
+      756,
+      0
+     ],
+     [
+      1027,
+      200
+     ],
+     [
+      1176,
+      0
+     ],
+     [
+      1447,
+      -200
+     ],
+     [
+      1596,
+      0
+     ]
+    ],
+    "endTick": 2839
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2839,
+    "kills": 73,
+    "bossDefeats": 0,
+    "escapes": 8,
+    "survivors": 1,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 3,
+      "after": 6
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 6,
+      "after": 7
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 7,
+      "after": 3
+     }
+    ],
+    "score": 835,
+    "stars": 2,
+    "digest": "882b2189"
+   }
+  },
+  {
+   "name": "L08-greedy-W01",
+   "levelId": "L08",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L08",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      239,
+      -200
+     ],
+     [
+      389,
+      0
+     ],
+     [
+      628,
+      200
+     ],
+     [
+      778,
+      0
+     ],
+     [
+      1060,
+      -200
+     ],
+     [
+      1210,
+      0
+     ],
+     [
+      1492,
+      11
+     ],
+     [
+      1512,
+      200
+     ],
+     [
+      1642,
+      0
+     ]
+    ],
+    "endTick": 2243
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2243,
+    "kills": 62,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 7
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 7,
+      "after": 14
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 14,
+      "after": 21
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 21,
+      "after": 24
+     }
+    ],
+    "score": 1205,
+    "stars": 3,
+    "digest": "6417b7d2"
+   }
+  },
+  {
+   "name": "L08-poor-W01",
+   "levelId": "L08",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L08",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      239,
+      200
+     ],
+     [
+      389,
+      0
+     ],
+     [
+      628,
+      200
+     ],
+     [
+      778,
+      0
+     ],
+     [
+      1060,
+      200
+     ],
+     [
+      1210,
+      0
+     ],
+     [
+      1492,
+      -200
+     ],
+     [
+      1642,
+      0
+     ]
+    ],
+    "endTick": 2399
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2399,
+    "kills": 60,
+    "bossDefeats": 0,
+    "escapes": 2,
+    "survivors": 3,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 3,
+      "after": 6
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 6,
+      "after": 7
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 7,
+      "after": 3
+     }
+    ],
+    "score": 760,
+    "stars": 2,
+    "digest": "b13552df"
+   }
+  },
+  {
+   "name": "L09-greedy-W01",
+   "levelId": "L09",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L09",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      250,
+      -200
+     ],
+     [
+      400,
+      0
+     ],
+     [
+      650,
+      200
+     ],
+     [
+      800,
+      0
+     ],
+     [
+      1094,
+      -200
+     ],
+     [
+      1244,
+      0
+     ],
+     [
+      1538,
+      11
+     ],
+     [
+      1557,
+      200
+     ],
+     [
+      1688,
+      0
+     ]
+    ],
+    "endTick": 2325
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2325,
+    "kills": 73,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 8
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 8,
+      "after": 16
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 16,
+      "after": 23
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 23,
+      "after": 24
+     }
+    ],
+    "score": 1312,
+    "stars": 3,
+    "digest": "3e67318d"
+   }
+  },
+  {
+   "name": "L09-poor-W01",
+   "levelId": "L09",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L09",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      250,
+      200
+     ],
+     [
+      400,
+      0
+     ],
+     [
+      650,
+      -200
+     ],
+     [
+      800,
+      0
+     ],
+     [
+      1094,
+      -200
+     ],
+     [
+      1244,
+      0
+     ],
+     [
+      1538,
+      -200
+     ],
+     [
+      1688,
+      0
+     ]
+    ],
+    "endTick": 2329
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2329,
+    "kills": 59,
+    "bossDefeats": 0,
+    "escapes": 14,
+    "survivors": 10,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 2
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 2,
+      "after": 1
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 1,
+      "after": 8
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 8,
+      "after": 10
+     }
+    ],
+    "score": 892,
+    "stars": 3,
+    "digest": "2afe25d3"
+   }
+  },
+  {
+   "name": "L10-greedy-W01",
+   "levelId": "L10",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L10",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      261,
+      -200
+     ],
+     [
+      411,
+      0
+     ],
+     [
+      671,
+      200
+     ],
+     [
+      821,
+      0
+     ],
+     [
+      1127,
+      -200
+     ],
+     [
+      1277,
+      0
+     ],
+     [
+      1583,
+      11
+     ],
+     [
+      1599,
+      200
+     ],
+     [
+      1733,
+      0
+     ]
+    ],
+    "endTick": 2383
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2383,
+    "kills": 73,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 8
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 8,
+      "after": 16
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 16,
+      "after": 23
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 23,
+      "after": 24
+     }
+    ],
+    "score": 1310,
+    "stars": 3,
+    "digest": "abfb1f70"
+   }
+  },
+  {
+   "name": "L10-poor-W01",
+   "levelId": "L10",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L10",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      261,
+      200
+     ],
+     [
+      411,
+      0
+     ],
+     [
+      671,
+      -200
+     ],
+     [
+      821,
+      0
+     ],
+     [
+      1127,
+      -200
+     ],
+     [
+      1277,
+      0
+     ],
+     [
+      1583,
+      -200
+     ],
+     [
+      1733,
+      0
+     ]
+    ],
+    "endTick": 2389
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2389,
+    "kills": 60,
+    "bossDefeats": 0,
+    "escapes": 13,
+    "survivors": 10,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 2
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 2,
+      "after": 1
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 1,
+      "after": 8
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 8,
+      "after": 10
+     }
+    ],
+    "score": 900,
+    "stars": 3,
+    "digest": "7d5b0160"
+   }
+  },
+  {
+   "name": "L11-greedy-W01",
+   "levelId": "L11",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L11",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      229,
+      -200
+     ],
+     [
+      378,
+      0
+     ],
+     [
+      607,
+      200
+     ],
+     [
+      756,
+      0
+     ],
+     [
+      1027,
+      -200
+     ],
+     [
+      1176,
+      0
+     ],
+     [
+      1447,
+      200
+     ],
+     [
+      1596,
+      0
+     ]
+    ],
+    "endTick": 2164
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2164,
+    "kills": 67,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 7
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 7,
+      "after": 14
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 14,
+      "after": 21
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 21,
+      "after": 24
+     }
+    ],
+    "score": 1257,
+    "stars": 3,
+    "digest": "2bff0a1c"
+   }
+  },
+  {
+   "name": "L11-poor-W01",
+   "levelId": "L11",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L11",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      229,
+      200
+     ],
+     [
+      378,
+      0
+     ],
+     [
+      607,
+      200
+     ],
+     [
+      756,
+      0
+     ],
+     [
+      1027,
+      200
+     ],
+     [
+      1176,
+      0
+     ],
+     [
+      1447,
+      -200
+     ],
+     [
+      1596,
+      0
+     ]
+    ],
+    "endTick": 2413
+   },
+   "expected": {
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 2413,
+    "kills": 50,
+    "bossDefeats": 0,
+    "escapes": 9,
+    "survivors": 0,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 3,
+      "after": 6
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 6,
+      "after": 7
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 7,
+      "after": 3
+     }
+    ],
+    "score": 0,
+    "stars": 0,
+    "digest": "0c1d8402"
+   }
+  },
+  {
+   "name": "L12-greedy-W01",
+   "levelId": "L12",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L12",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      239,
+      -200
+     ],
+     [
+      389,
+      0
+     ],
+     [
+      628,
+      200
+     ],
+     [
+      778,
+      0
+     ],
+     [
+      1060,
+      -200
+     ],
+     [
+      1210,
+      0
+     ],
+     [
+      1492,
+      11
+     ],
+     [
+      1516,
+      200
+     ],
+     [
+      1642,
+      0
+     ]
+    ],
+    "endTick": 2239
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2239,
+    "kills": 63,
+    "bossDefeats": 1,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 8
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 8,
+      "after": 16
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 16,
+      "after": 23
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 23,
+      "after": 24
+     }
+    ],
+    "score": 1715,
+    "stars": 3,
+    "digest": "97bbdbb7"
+   }
+  },
+  {
+   "name": "L12-poor-W01",
+   "levelId": "L12",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L12",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      239,
+      200
+     ],
+     [
+      389,
+      0
+     ],
+     [
+      628,
+      -200
+     ],
+     [
+      778,
+      0
+     ],
+     [
+      1060,
+      -200
+     ],
+     [
+      1210,
+      0
+     ],
+     [
+      1492,
+      -200
+     ],
+     [
+      1642,
+      0
+     ],
+     [
+      2278,
+      209
+     ],
+     [
+      2308,
+      0
+     ]
+    ],
+    "endTick": 2309
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2309,
+    "kills": 47,
+    "bossDefeats": 1,
+    "escapes": 16,
+    "survivors": 10,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 2
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 2,
+      "after": 1
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 1,
+      "after": 8
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 8,
+      "after": 10
+     }
+    ],
+    "score": 1273,
+    "stars": 3,
+    "digest": "63086a5f"
+   }
+  },
+  {
+   "name": "L13-greedy-W01",
+   "levelId": "L13",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L13",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      250,
+      -200
+     ],
+     [
+      400,
+      0
+     ],
+     [
+      650,
+      200
+     ],
+     [
+      800,
+      0
+     ],
+     [
+      1094,
+      -200
+     ],
+     [
+      1244,
+      0
+     ],
+     [
+      1538,
+      11
+     ],
+     [
+      1557,
+      200
+     ],
+     [
+      1688,
+      0
+     ]
+    ],
+    "endTick": 2299
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2299,
+    "kills": 84,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 8
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 8,
+      "after": 16
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 16,
+      "after": 23
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 23,
+      "after": 24
+     }
+    ],
+    "score": 1423,
+    "stars": 3,
+    "digest": "303524bf"
+   }
+  },
+  {
+   "name": "L13-poor-W01",
+   "levelId": "L13",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L13",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      250,
+      200
+     ],
+     [
+      400,
+      0
+     ],
+     [
+      650,
+      -200
+     ],
+     [
+      800,
+      0
+     ],
+     [
+      1094,
+      -200
+     ],
+     [
+      1244,
+      0
+     ],
+     [
+      1538,
+      -200
+     ],
+     [
+      1688,
+      0
+     ]
+    ],
+    "endTick": 2309
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2309,
+    "kills": 63,
+    "bossDefeats": 0,
+    "escapes": 21,
+    "survivors": 10,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 2
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 2,
+      "after": 1
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 1,
+      "after": 8
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 8,
+      "after": 10
+     }
+    ],
+    "score": 933,
+    "stars": 3,
+    "digest": "22446193"
+   }
+  },
+  {
+   "name": "L14-greedy-W01",
+   "levelId": "L14",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L14",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      261,
+      -200
+     ],
+     [
+      411,
+      0
+     ],
+     [
+      671,
+      11
+     ],
+     [
+      692,
+      200
+     ],
+     [
+      821,
+      0
+     ],
+     [
+      1127,
+      -200
+     ],
+     [
+      1277,
+      0
+     ],
+     [
+      1583,
+      200
+     ],
+     [
+      1733,
+      0
+     ]
+    ],
+    "endTick": 2359
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2359,
+    "kills": 84,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 8
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 8,
+      "after": 16
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 16,
+      "after": 23
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 23,
+      "after": 24
+     }
+    ],
+    "score": 1421,
+    "stars": 3,
+    "digest": "4a89bf84"
+   }
+  },
+  {
+   "name": "L14-poor-W01",
+   "levelId": "L14",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L14",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      261,
+      200
+     ],
+     [
+      411,
+      0
+     ],
+     [
+      671,
+      -200
+     ],
+     [
+      821,
+      0
+     ],
+     [
+      1127,
+      -200
+     ],
+     [
+      1277,
+      0
+     ],
+     [
+      1583,
+      -200
+     ],
+     [
+      1733,
+      0
+     ]
+    ],
+    "endTick": 2369
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2369,
+    "kills": 61,
+    "bossDefeats": 0,
+    "escapes": 23,
+    "survivors": 10,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 2
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 2,
+      "after": 1
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 1,
+      "after": 8
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 8,
+      "after": 10
+     }
+    ],
+    "score": 911,
+    "stars": 3,
+    "digest": "32b00ed0"
+   }
+  },
+  {
+   "name": "L15-greedy-W01",
+   "levelId": "L15",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L15",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      272,
+      -200
+     ],
+     [
+      422,
+      0
+     ],
+     [
+      693,
+      11
+     ],
+     [
+      710,
+      200
+     ],
+     [
+      843,
+      0
+     ],
+     [
+      1161,
+      -200
+     ],
+     [
+      1311,
+      0
+     ],
+     [
+      1629,
+      200
+     ],
+     [
+      1779,
+      0
+     ]
+    ],
+    "endTick": 2420
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2420,
+    "kills": 88,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 18,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1459,
+    "stars": 3,
+    "digest": "e14de510"
+   }
+  },
+  {
+   "name": "L15-poor-W01",
+   "levelId": "L15",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L15",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      272,
+      -200
+     ],
+     [
+      422,
+      0
+     ],
+     [
+      693,
+      -200
+     ],
+     [
+      843,
+      0
+     ],
+     [
+      1161,
+      200
+     ],
+     [
+      1311,
+      0
+     ],
+     [
+      1629,
+      200
+     ],
+     [
+      1779,
+      0
+     ]
+    ],
+    "endTick": 2429
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2429,
+    "kills": 84,
+    "bossDefeats": 0,
+    "escapes": 4,
+    "survivors": 11,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 9,
+      "after": 11
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 11,
+      "after": 3
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 3,
+      "after": 11
+     }
+    ],
+    "score": 1159,
+    "stars": 3,
+    "digest": "b10bf3fc"
+   }
+  },
+  {
+   "name": "L16-greedy-W01",
+   "levelId": "L16",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L16",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      283,
+      -200
+     ],
+     [
+      432,
+      0
+     ],
+     [
+      715,
+      11
+     ],
+     [
+      728,
+      200
+     ],
+     [
+      864,
+      0
+     ],
+     [
+      1195,
+      -200
+     ],
+     [
+      1344,
+      0
+     ],
+     [
+      1675,
+      200
+     ],
+     [
+      1824,
+      0
+     ]
+    ],
+    "endTick": 2492
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2492,
+    "kills": 69,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 18,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1266,
+    "stars": 3,
+    "digest": "653d1f75"
+   }
+  },
+  {
+   "name": "L16-poor-W01",
+   "levelId": "L16",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L16",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      283,
+      -200
+     ],
+     [
+      432,
+      0
+     ],
+     [
+      715,
+      -200
+     ],
+     [
+      864,
+      0
+     ],
+     [
+      1195,
+      200
+     ],
+     [
+      1344,
+      0
+     ],
+     [
+      1675,
+      200
+     ],
+     [
+      1824,
+      0
+     ]
+    ],
+    "endTick": 2549
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2549,
+    "kills": 65,
+    "bossDefeats": 0,
+    "escapes": 4,
+    "survivors": 10,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 9,
+      "after": 11
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 11,
+      "after": 3
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 2,
+      "after": 10
+     }
+    ],
+    "score": 945,
+    "stars": 3,
+    "digest": "bbcf9ca9"
+   }
+  },
+  {
+   "name": "L17-greedy-W01",
+   "levelId": "L17",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L17",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      293,
+      -200
+     ],
+     [
+      443,
+      0
+     ],
+     [
+      736,
+      11
+     ],
+     [
+      746,
+      200
+     ],
+     [
+      886,
+      0
+     ],
+     [
+      1228,
+      -200
+     ],
+     [
+      1378,
+      0
+     ],
+     [
+      1720,
+      200
+     ],
+     [
+      1870,
+      0
+     ]
+    ],
+    "endTick": 2560
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2560,
+    "kills": 74,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 18,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1314,
+    "stars": 3,
+    "digest": "e2c5a5ca"
+   }
+  },
+  {
+   "name": "L17-poor-W01",
+   "levelId": "L17",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L17",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      293,
+      -200
+     ],
+     [
+      443,
+      0
+     ],
+     [
+      736,
+      -200
+     ],
+     [
+      886,
+      0
+     ],
+     [
+      1228,
+      200
+     ],
+     [
+      1378,
+      0
+     ],
+     [
+      1720,
+      200
+     ],
+     [
+      1870,
+      0
+     ]
+    ],
+    "endTick": 2649
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2649,
+    "kills": 70,
+    "bossDefeats": 0,
+    "escapes": 4,
+    "survivors": 9,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 9,
+      "after": 11
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 11,
+      "after": 3
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 1,
+      "after": 9
+     }
+    ],
+    "score": 971,
+    "stars": 3,
+    "digest": "abe1ca35"
+   }
+  },
+  {
+   "name": "L18-greedy-W01",
+   "levelId": "L18",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L18",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      304,
+      -200
+     ],
+     [
+      454,
+      0
+     ],
+     [
+      758,
+      11
+     ],
+     [
+      764,
+      200
+     ],
+     [
+      908,
+      0
+     ],
+     [
+      1262,
+      -200
+     ],
+     [
+      1412,
+      0
+     ],
+     [
+      1766,
+      200
+     ],
+     [
+      1916,
+      0
+     ]
+    ],
+    "endTick": 2645
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2645,
+    "kills": 68,
+    "bossDefeats": 1,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 18,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1751,
+    "stars": 3,
+    "digest": "c85746e0"
+   }
+  },
+  {
+   "name": "L18-poor-W01",
+   "levelId": "L18",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L18",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      304,
+      -200
+     ],
+     [
+      454,
+      0
+     ],
+     [
+      758,
+      -200
+     ],
+     [
+      908,
+      0
+     ],
+     [
+      1262,
+      200
+     ],
+     [
+      1412,
+      0
+     ],
+     [
+      1766,
+      200
+     ],
+     [
+      1916,
+      0
+     ],
+     [
+      2638,
+      89
+     ],
+     [
+      2668,
+      0
+     ],
+     [
+      2743,
+      -89
+     ],
+     [
+      2749,
+      0
+     ]
+    ],
+    "endTick": 2799
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2799,
+    "kills": 63,
+    "bossDefeats": 1,
+    "escapes": 5,
+    "survivors": 9,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 9,
+      "after": 11
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 11,
+      "after": 3
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 1,
+      "after": 9
+     }
+    ],
+    "score": 1396,
+    "stars": 3,
+    "digest": "70dee577"
+   }
+  },
+  {
+   "name": "L19-greedy-W01",
+   "levelId": "L19",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L19",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      304,
+      -200
+     ],
+     [
+      454,
+      0
+     ],
+     [
+      758,
+      11
+     ],
+     [
+      764,
+      200
+     ],
+     [
+      908,
+      0
+     ],
+     [
+      1262,
+      -200
+     ],
+     [
+      1412,
+      0
+     ],
+     [
+      1766,
+      200
+     ],
+     [
+      1916,
+      0
+     ]
+    ],
+    "endTick": 2635
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2635,
+    "kills": 87,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 18,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1442,
+    "stars": 3,
+    "digest": "d92e19a5"
+   }
+  },
+  {
+   "name": "L19-poor-W01",
+   "levelId": "L19",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L19",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      304,
+      200
+     ],
+     [
+      454,
+      0
+     ],
+     [
+      758,
+      200
+     ],
+     [
+      908,
+      0
+     ],
+     [
+      1262,
+      200
+     ],
+     [
+      1412,
+      0
+     ]
+    ],
+    "endTick": 1724
+   },
+   "expected": {
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 1724,
+    "kills": 20,
+    "bossDefeats": 0,
+    "escapes": 18,
+    "survivors": 0,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 2,
+      "after": 4
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 2,
+      "after": 1
+     }
+    ],
+    "score": 0,
+    "stars": 0,
+    "digest": "f441e5b6"
+   }
+  },
+  {
+   "name": "L20-greedy-W01",
+   "levelId": "L20",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L20",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      315,
+      -200
+     ],
+     [
+      465,
+      0
+     ],
+     [
+      779,
+      11
+     ],
+     [
+      782,
+      200
+     ],
+     [
+      929,
+      0
+     ],
+     [
+      1295,
+      -200
+     ],
+     [
+      1445,
+      0
+     ],
+     [
+      1811,
+      200
+     ],
+     [
+      1961,
+      0
+     ]
+    ],
+    "endTick": 2699
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2699,
+    "kills": 91,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 18,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1480,
+    "stars": 3,
+    "digest": "3d825481"
+   }
+  },
+  {
+   "name": "L20-poor-W01",
+   "levelId": "L20",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L20",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      315,
+      200
+     ],
+     [
+      465,
+      0
+     ],
+     [
+      779,
+      200
+     ],
+     [
+      929,
+      0
+     ],
+     [
+      1295,
+      200
+     ],
+     [
+      1445,
+      0
+     ]
+    ],
+    "endTick": 1763
+   },
+   "expected": {
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 1763,
+    "kills": 21,
+    "bossDefeats": 0,
+    "escapes": 19,
+    "survivors": 0,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 2,
+      "after": 4
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 2,
+      "after": 1
+     }
+    ],
+    "score": 0,
+    "stars": 0,
+    "digest": "7ddcfa8f"
+   }
+  },
+  {
+   "name": "L21-greedy-W01",
+   "levelId": "L21",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L21",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      283,
+      -200
+     ],
+     [
+      432,
+      0
+     ],
+     [
+      715,
+      200
+     ],
+     [
+      864,
+      0
+     ],
+     [
+      1195,
+      -200
+     ],
+     [
+      1344,
+      0
+     ],
+     [
+      1675,
+      11
+     ],
+     [
+      1682,
+      200
+     ],
+     [
+      1824,
+      0
+     ]
+    ],
+    "endTick": 2505
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2505,
+    "kills": 72,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 18,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1296,
+    "stars": 3,
+    "digest": "df45b0bf"
+   }
+  },
+  {
+   "name": "L21-poor-W01",
+   "levelId": "L21",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L21",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      283,
+      -200
+     ],
+     [
+      432,
+      0
+     ],
+     [
+      715,
+      -200
+     ],
+     [
+      864,
+      0
+     ],
+     [
+      1195,
+      200
+     ],
+     [
+      1344,
+      0
+     ],
+     [
+      1675,
+      200
+     ],
+     [
+      1824,
+      0
+     ]
+    ],
+    "endTick": 2609
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2609,
+    "kills": 62,
+    "bossDefeats": 0,
+    "escapes": 10,
+    "survivors": 8,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 9,
+      "after": 11
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 11,
+      "after": 3
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 2,
+      "after": 10
+     }
+    ],
+    "score": 873,
+    "stars": 3,
+    "digest": "2ad0117d"
+   }
+  },
+  {
+   "name": "L22-greedy-W01",
+   "levelId": "L22",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L22",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      293,
+      -200
+     ],
+     [
+      443,
+      0
+     ],
+     [
+      736,
+      11
+     ],
+     [
+      746,
+      200
+     ],
+     [
+      886,
+      0
+     ],
+     [
+      1228,
+      -200
+     ],
+     [
+      1378,
+      0
+     ],
+     [
+      1720,
+      200
+     ],
+     [
+      1870,
+      0
+     ]
+    ],
+    "endTick": 2569
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2569,
+    "kills": 77,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 18,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1344,
+    "stars": 3,
+    "digest": "5d3dad18"
+   }
+  },
+  {
+   "name": "L22-poor-W01",
+   "levelId": "L22",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L22",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      293,
+      -200
+     ],
+     [
+      443,
+      0
+     ],
+     [
+      736,
+      -200
+     ],
+     [
+      886,
+      0
+     ],
+     [
+      1228,
+      200
+     ],
+     [
+      1378,
+      0
+     ],
+     [
+      1720,
+      200
+     ],
+     [
+      1870,
+      0
+     ]
+    ],
+    "endTick": 2819
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2819,
+    "kills": 64,
+    "bossDefeats": 0,
+    "escapes": 13,
+    "survivors": 5,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "L",
+      "before": 9,
+      "after": 11
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 11,
+      "after": 3
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 1,
+      "after": 9
+     }
+    ],
+    "score": 826,
+    "stars": 2,
+    "digest": "859cfc63"
+   }
+  },
+  {
+   "name": "L23-greedy-W01",
+   "levelId": "L23",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L23",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      304,
+      -200
+     ],
+     [
+      454,
+      0
+     ],
+     [
+      758,
+      11
+     ],
+     [
+      764,
+      200
+     ],
+     [
+      908,
+      0
+     ],
+     [
+      1262,
+      -200
+     ],
+     [
+      1412,
+      0
+     ],
+     [
+      1766,
+      200
+     ],
+     [
+      1916,
+      0
+     ]
+    ],
+    "endTick": 2643
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2643,
+    "kills": 81,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 18,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1381,
+    "stars": 3,
+    "digest": "9b240102"
+   }
+  },
+  {
+   "name": "L23-poor-W01",
+   "levelId": "L23",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L23",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      304,
+      200
+     ],
+     [
+      454,
+      0
+     ],
+     [
+      758,
+      200
+     ],
+     [
+      908,
+      0
+     ],
+     [
+      1262,
+      200
+     ],
+     [
+      1412,
+      0
+     ]
+    ],
+    "endTick": 1760
+   },
+   "expected": {
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 1760,
+    "kills": 21,
+    "bossDefeats": 0,
+    "escapes": 13,
+    "survivors": 0,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 3,
+      "after": 6
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 4,
+      "after": 2
+     }
+    ],
+    "score": 0,
+    "stars": 0,
+    "digest": "9ae31e07"
+   }
+  },
+  {
+   "name": "L24-greedy-W01",
+   "levelId": "L24",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L24",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      315,
+      -200
+     ],
+     [
+      465,
+      0
+     ],
+     [
+      779,
+      11
+     ],
+     [
+      782,
+      200
+     ],
+     [
+      929,
+      0
+     ],
+     [
+      1295,
+      -200
+     ],
+     [
+      1445,
+      0
+     ],
+     [
+      1811,
+      200
+     ],
+     [
+      1961,
+      0
+     ],
+     [
+      2698,
+      219
+     ],
+     [
+      2728,
+      0
+     ]
+    ],
+    "endTick": 2750
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2750,
+    "kills": 88,
+    "bossDefeats": 1,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 18,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1948,
+    "stars": 3,
+    "digest": "b882c3e8"
+   }
+  },
+  {
+   "name": "L24-poor-W01",
+   "levelId": "L24",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L24",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      315,
+      200
+     ],
+     [
+      465,
+      0
+     ],
+     [
+      779,
+      200
+     ],
+     [
+      929,
+      0
+     ],
+     [
+      1295,
+      200
+     ],
+     [
+      1445,
+      0
+     ]
+    ],
+    "endTick": 1775
+   },
+   "expected": {
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 1775,
+    "kills": 15,
+    "bossDefeats": 0,
+    "escapes": 18,
+    "survivors": 0,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 2,
+      "after": 4
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 2,
+      "after": 1
+     }
+    ],
+    "score": 0,
+    "stars": 0,
+    "digest": "c7adfdb3"
+   }
+  },
+  {
+   "name": "L25-greedy-W01",
+   "levelId": "L25",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L25",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      326,
+      -200
+     ],
+     [
+      476,
+      0
+     ],
+     [
+      801,
+      200
+     ],
+     [
+      951,
+      0
+     ],
+     [
+      1329,
+      -200
+     ],
+     [
+      1479,
+      0
+     ],
+     [
+      1857,
+      200
+     ],
+     [
+      2007,
+      0
+     ]
+    ],
+    "endTick": 2769
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2769,
+    "kills": 89,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 18,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1457,
+    "stars": 3,
+    "digest": "12b8f881"
+   }
+  },
+  {
+   "name": "L25-poor-W01",
+   "levelId": "L25",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L25",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      326,
+      200
+     ],
+     [
+      476,
+      0
+     ],
+     [
+      801,
+      200
+     ],
+     [
+      951,
+      0
+     ],
+     [
+      1329,
+      -200
+     ],
+     [
+      1479,
+      0
+     ],
+     [
+      1857,
+      -200
+     ],
+     [
+      2007,
+      0
+     ]
+    ],
+    "endTick": 2348
+   },
+   "expected": {
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 2348,
+    "kills": 35,
+    "bossDefeats": 0,
+    "escapes": 20,
+    "survivors": 0,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 2,
+      "after": 4
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 1,
+      "after": 10
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 10,
+      "after": 3
+     }
+    ],
+    "score": 0,
+    "stars": 0,
+    "digest": "e6945018"
+   }
+  },
+  {
+   "name": "L26-greedy-W01",
+   "levelId": "L26",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L26",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      337,
+      -200
+     ],
+     [
+      486,
+      0
+     ],
+     [
+      823,
+      200
+     ],
+     [
+      972,
+      0
+     ],
+     [
+      1363,
+      -200
+     ],
+     [
+      1512,
+      0
+     ],
+     [
+      1903,
+      200
+     ],
+     [
+      2052,
+      0
+     ]
+    ],
+    "endTick": 2849
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2849,
+    "kills": 101,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 17,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1575,
+    "stars": 3,
+    "digest": "4a392353"
+   }
+  },
+  {
+   "name": "L26-poor-W01",
+   "levelId": "L26",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L26",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      337,
+      200
+     ],
+     [
+      486,
+      0
+     ],
+     [
+      823,
+      200
+     ],
+     [
+      972,
+      0
+     ]
+    ],
+    "endTick": 1335
+   },
+   "expected": {
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 1335,
+    "kills": 12,
+    "bossDefeats": 0,
+    "escapes": 8,
+    "survivors": 0,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 1,
+      "after": 2
+     }
+    ],
+    "score": 0,
+    "stars": 0,
+    "digest": "b2d35a81"
+   }
+  },
+  {
+   "name": "L27-greedy-W01",
+   "levelId": "L27",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L27",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      347,
+      -200
+     ],
+     [
+      497,
+      0
+     ],
+     [
+      844,
+      200
+     ],
+     [
+      994,
+      0
+     ],
+     [
+      1396,
+      -200
+     ],
+     [
+      1546,
+      0
+     ],
+     [
+      1948,
+      200
+     ],
+     [
+      2098,
+      0
+     ]
+    ],
+    "endTick": 2909
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2909,
+    "kills": 101,
+    "bossDefeats": 0,
+    "escapes": 0,
+    "survivors": 23,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 17,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1553,
+    "stars": 3,
+    "digest": "1bef6f89"
+   }
+  },
+  {
+   "name": "L27-poor-W01",
+   "levelId": "L27",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L27",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      347,
+      200
+     ],
+     [
+      497,
+      0
+     ],
+     [
+      844,
+      200
+     ],
+     [
+      994,
+      0
+     ]
+    ],
+    "endTick": 1362
+   },
+   "expected": {
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 1362,
+    "kills": 12,
+    "bossDefeats": 0,
+    "escapes": 8,
+    "survivors": 0,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 1,
+      "after": 2
+     }
+    ],
+    "score": 0,
+    "stars": 0,
+    "digest": "c394be51"
+   }
+  },
+  {
+   "name": "L28-greedy-W01",
+   "levelId": "L28",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L28",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      358,
+      -200
+     ],
+     [
+      508,
+      0
+     ],
+     [
+      866,
+      200
+     ],
+     [
+      1016,
+      0
+     ],
+     [
+      1430,
+      -200
+     ],
+     [
+      1580,
+      0
+     ],
+     [
+      1994,
+      200
+     ],
+     [
+      2144,
+      0
+     ]
+    ],
+    "endTick": 2978
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2978,
+    "kills": 105,
+    "bossDefeats": 0,
+    "escapes": 1,
+    "survivors": 24,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 16,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1610,
+    "stars": 3,
+    "digest": "ba131b8d"
+   }
+  },
+  {
+   "name": "L28-poor-W01",
+   "levelId": "L28",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L28",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      358,
+      200
+     ],
+     [
+      508,
+      0
+     ],
+     [
+      866,
+      200
+     ],
+     [
+      1016,
+      0
+     ]
+    ],
+    "endTick": 1388
+   },
+   "expected": {
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 1388,
+    "kills": 13,
+    "bossDefeats": 0,
+    "escapes": 8,
+    "survivors": 0,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 1,
+      "after": 2
+     }
+    ],
+    "score": 0,
+    "stars": 0,
+    "digest": "46ca07b6"
+   }
+  },
+  {
+   "name": "L29-greedy-W01",
+   "levelId": "L29",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L29",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      369,
+      -200
+     ],
+     [
+      519,
+      0
+     ],
+     [
+      887,
+      200
+     ],
+     [
+      1037,
+      0
+     ],
+     [
+      1463,
+      -200
+     ],
+     [
+      1613,
+      0
+     ],
+     [
+      2039,
+      200
+     ],
+     [
+      2189,
+      0
+     ]
+    ],
+    "endTick": 3045
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 3045,
+    "kills": 108,
+    "bossDefeats": 0,
+    "escapes": 1,
+    "survivors": 23,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 9,
+      "after": 18
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 16,
+      "after": 24
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 24,
+      "after": 24
+     }
+    ],
+    "score": 1618,
+    "stars": 3,
+    "digest": "946d56fc"
+   }
+  },
+  {
+   "name": "L29-poor-W01",
+   "levelId": "L29",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L29",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      369,
+      200
+     ],
+     [
+      519,
+      0
+     ],
+     [
+      887,
+      200
+     ],
+     [
+      1037,
+      0
+     ]
+    ],
+    "endTick": 1415
+   },
+   "expected": {
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 1415,
+    "kills": 13,
+    "bossDefeats": 0,
+    "escapes": 9,
+    "survivors": 0,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 1,
+      "after": 2
+     }
+    ],
+    "score": 0,
+    "stars": 0,
+    "digest": "3b3ba16d"
+   }
+  },
+  {
+   "name": "L30-greedy-W01",
+   "levelId": "L30",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L30",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      369,
+      -200
+     ],
+     [
+      519,
+      0
+     ],
+     [
+      887,
+      200
+     ],
+     [
+      1037,
+      0
+     ],
+     [
+      1463,
+      -200
+     ],
+     [
+      1613,
+      0
+     ],
+     [
+      2039,
+      200
+     ],
+     [
+      2189,
+      0
+     ],
+     [
+      2998,
+      229
+     ],
+     [
+      3028,
+      0
+     ],
+     [
+      3088,
+      -89
+     ],
+     [
+      3109,
+      0
+     ]
+    ],
+    "endTick": 3159
+   },
+   "expected": {
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 3159,
+    "kills": 102,
+    "bossDefeats": 1,
+    "escapes": 7,
+    "survivors": 22,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "L",
+      "before": 1,
+      "after": 9
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 7,
+      "after": 14
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 12,
+      "after": 21
+     },
+     {
+      "stationId": 4,
+      "lane": "R",
+      "before": 21,
+      "after": 24
+     }
+    ],
+    "score": 2034,
+    "stars": 3,
+    "digest": "dab77b23"
+   }
+  },
+  {
+   "name": "L30-poor-W01",
+   "levelId": "L30",
+   "weaponId": "W01",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "L30",
+    "weaponId": "W01",
+    "inputs": [
+     [
+      369,
+      200
+     ],
+     [
+      519,
+      0
+     ],
+     [
+      887,
+      200
+     ],
+     [
+      1037,
+      0
+     ]
+    ],
+    "endTick": 1415
+   },
+   "expected": {
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 1415,
+    "kills": 10,
+    "bossDefeats": 0,
+    "escapes": 13,
+    "survivors": 0,
+    "gateChoices": [
+     {
+      "stationId": 1,
+      "lane": "R",
+      "before": 1,
+      "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 1,
+      "after": 2
+     }
+    ],
+    "score": 0,
+    "stars": 0,
+    "digest": "e518ead8"
+   }
+  },
+  {
+   "name": "STRESS-weave-W05",
+   "levelId": "STRESS",
+   "weaponId": "W05",
+   "replay": {
+    "simVersion": "0.1.0-spike",
+    "levelId": "STRESS",
+    "weaponId": "W05",
+    "inputs": [
+     [
+      0,
+      120
+     ],
+     [
+      45,
+      -235
+     ],
+     [
+      90,
+      150
+     ],
+     [
+      135,
+      -265
+     ],
+     [
+      180,
+      180
+     ],
+     [
+      225,
+      -295
+     ],
+     [
+      270,
+      210
+     ],
+     [
+      315,
+      -125
+     ],
+     [
+      360,
+      240
+     ],
+     [
+      405,
+      -155
+     ],
+     [
+      450,
+      270
+     ],
+     [
+      495,
+      -185
+     ],
+     [
+      540,
+      300
+     ],
+     [
+      585,
+      -215
+     ],
+     [
+      630,
+      130
+     ],
+     [
+      675,
+      -245
+     ],
+     [
+      720,
+      160
+     ],
+     [
+      765,
+      -275
+     ],
+     [
+      810,
+      190
+     ],
+     [
+      855,
+      -305
+     ],
+     [
+      900,
+      220
+     ],
+     [
+      945,
+      -135
+     ],
+     [
+      990,
+      250
+     ],
+     [
+      1035,
+      -165
+     ],
+     [
+      1080,
+      280
+     ],
+     [
+      1125,
+      -195
+     ],
+     [
+      1170,
+      310
+     ],
+     [
+      1215,
+      -225
+     ],
+     [
+      1260,
+      140
+     ],
+     [
+      1305,
+      -255
+     ],
+     [
+      1350,
+      170
+     ],
+     [
+      1395,
+      -285
+     ],
+     [
+      1440,
+      200
+     ],
+     [
+      1485,
+      -315
+     ],
+     [
+      1530,
+      230
+     ],
+     [
+      1575,
+      -145
+     ],
+     [
+      1620,
+      260
+     ],
+     [
+      1665,
+      -175
+     ],
+     [
+      1710,
+      290
+     ],
+     [
+      1755,
+      -205
+     ],
+     [
+      1800,
+      120
+     ],
+     [
+      1845,
+      -235
+     ],
+     [
+      1890,
+      150
+     ],
+     [
+      1935,
+      -265
+     ],
+     [
+      1980,
+      180
+     ],
+     [
+      2025,
+      -295
+     ],
+     [
+      2070,
+      210
+     ],
+     [
+      2115,
+      -125
+     ],
+     [
+      2160,
+      240
+     ],
+     [
+      2205,
+      -155
+     ],
+     [
+      2250,
+      270
+     ],
+     [
+      2295,
+      -185
+     ],
+     [
+      2340,
+      300
+     ],
+     [
+      2385,
+      -215
+     ],
+     [
+      2430,
+      130
+     ],
+     [
+      2475,
+      -245
+     ],
+     [
+      2520,
+      160
+     ],
+     [
+      2565,
+      -275
+     ],
+     [
+      2610,
+      190
+     ],
+     [
+      2655,
+      -305
+     ],
+     [
+      2700,
+      220
+     ],
+     [
+      2745,
+      -135
+     ],
+     [
+      2790,
+      250
+     ],
+     [
+      2835,
+      -165
+     ],
+     [
+      2880,
+      280
+     ],
+     [
+      2925,
+      -195
+     ],
+     [
+      2970,
+      310
+     ],
+     [
+      3015,
+      -225
+     ],
+     [
+      3060,
+      140
+     ],
+     [
+      3105,
+      -255
+     ],
+     [
+      3150,
+      170
+     ],
+     [
+      3195,
+      -285
+     ],
+     [
+      3240,
+      200
+     ],
+     [
+      3285,
+      -315
+     ],
+     [
+      3330,
+      230
+     ],
+     [
+      3375,
+      -145
+     ],
+     [
+      3420,
+      260
+     ],
+     [
+      3465,
+      -175
+     ],
+     [
+      3510,
+      290
+     ],
+     [
+      3555,
+      -205
+     ],
+     [
+      3600,
+      120
+     ],
+     [
+      3645,
+      -235
+     ],
+     [
+      3690,
+      150
+     ],
+     [
+      3735,
+      -265
+     ],
+     [
+      3780,
+      180
+     ],
+     [
+      3825,
+      -295
+     ],
+     [
+      3870,
+      210
+     ],
+     [
+      3915,
+      -125
+     ],
+     [
+      3960,
+      240
+     ],
+     [
+      4005,
+      -155
+     ],
+     [
+      4050,
+      270
+     ],
+     [
+      4095,
+      -185
+     ],
+     [
+      4140,
+      300
+     ],
+     [
+      4185,
+      -215
+     ],
+     [
+      4230,
+      130
+     ],
+     [
+      4275,
+      -245
+     ],
+     [
+      4320,
+      160
+     ],
+     [
+      4365,
+      -275
+     ],
+     [
+      4410,
+      190
+     ],
+     [
+      4455,
+      -305
+     ],
+     [
+      4500,
+      220
+     ],
+     [
+      4545,
+      -135
+     ],
+     [
+      4590,
+      250
+     ],
+     [
+      4635,
+      -165
+     ],
+     [
+      4680,
+      280
+     ],
+     [
+      4725,
+      -195
+     ],
+     [
+      4770,
+      310
+     ],
+     [
+      4815,
+      -225
+     ],
+     [
+      4860,
+      140
+     ],
+     [
+      4905,
+      -255
+     ],
+     [
+      4950,
+      170
+     ],
+     [
+      4995,
+      -285
+     ],
+     [
+      5040,
+      200
+     ],
+     [
+      5085,
+      -315
+     ],
+     [
+      5130,
+      230
+     ],
+     [
+      5175,
+      -145
+     ],
+     [
+      5220,
+      260
+     ],
+     [
+      5265,
+      -175
+     ],
+     [
+      5310,
+      290
+     ],
+     [
+      5355,
+      -205
+     ]
+    ],
+    "endTick": 5400
+   },
+   "expected": {
+    "outcome": "LOST",
+    "lossReason": "HARD_CAP",
+    "activeTicks": 5400,
+    "kills": 490,
+    "bossDefeats": 0,
+    "escapes": 2217,
+    "survivors": 24,
+    "gateChoices": [],
+    "score": 0,
+    "stars": 0,
+    "digest": "7c0aec81"
+   }
+  }
+ ]
+}

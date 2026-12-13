@@ -1,0 +1,591 @@
+/**
+ * BREAKLINE authoritative simulation (02 §2–§6, 03 §2/§5, 07 §4).
+ * Pure, integer-only, 30 Hz. No DOM, clock, renderer or Math.random.
+ * The renderer only reads `state` and `events`; it never writes.
+ */
+import { BOSSES, BOSS_BODY, BOSS_FIRST_PATTERN_AGE, BOSS_TELEGRAPH_TICKS, ENEMIES, SPITTER_TELEGRAPH_TICKS } from "./catalog";
+import { accumulate, assertInt, clamp, floorDiv, toInt } from "./fixed";
+import { normalizeSeed, xorshift32 } from "./prng";
+import type {
+  Batch, BossState, Enemy, EnemyType, GateOp, LevelConfig, LossReason, Phase, QueuedSpawn, RunResult, SimEvent, Soldier, WeaponStats,
+} from "./types";
+
+export const SIM_VERSION = "0.1.0-spike";
+export const TICK_HZ = 30;
+export const HARD_CAP_TICKS = 5400;
+export const ARENA_TICKS = 1350;
+export const ARENA_SPAWN_DELAY = 30;
+
+export const CORRIDOR_HALF = 400;
+export const ANCHOR_CLAMP = 330;
+export const LATERAL_STEP = 20; // 600 cm/s at 30 Hz
+export const FORWARD_SPEED = 500; // cm/s
+export const SOLDIER_RADIUS = 22;
+export const SOLDIER_HP = 100;
+export const SQUAD_CAP = 24;
+export const COL_SPACING = 55;
+export const ROW_SPACING = 60;
+export const LIVE_ENEMY_CAP = 120;
+export const QUEUE_CAP = 240;
+export const SPAWNS_PER_TICK = 12;
+export const SPAWN_AHEAD = 1800;
+export const BOSS_SPAWN_AHEAD = 1600;
+export const ESCAPE_BEHIND = 1200;
+export const LATERAL_TOLERANCE = 350;
+export const SPAWN_SLOTS = [-300, -180, -60, 60, 180, 300] as const;
+
+export interface SimState {
+  tick: number;
+  phase: Phase;
+  lossReason: LossReason;
+  anchorX: number;
+  anchorZ: number;
+  fwdRem: number;
+  target: number;
+  soldiers: Soldier[];
+  nextSoldierId: number;
+  enemies: Enemy[];
+  nextEnemyId: number;
+  queue: QueuedSpawn[];
+  queueHead: number;
+  prng: number;
+  stationsUsed: number;
+  wavesFired: number;
+  arenaTick: number;
+  arenaWaveSpawned: boolean;
+  boss: BossState | null;
+  bossSpawned: boolean;
+  bossDefeats: number;
+  kills: number;
+  escapes: number;
+  gateChoices: Array<{ stationId: number; lane: "L" | "R"; before: number; after: number }>;
+  hazardHits: Array<Set<number>>;
+  refillCursor: number;
+  /** Rolling FNV-1a digest of per-checkpoint state. */
+  digest: number;
+}
+
+export interface Sim {
+  readonly level: LevelConfig;
+  readonly weapon: WeaponStats;
+  readonly state: SimState;
+  /** Events produced by the most recent step(). */
+  events: SimEvent[];
+  step(targetCm: number): void;
+  isOver(): boolean;
+}
+
+// ---------- helpers ----------
+
+export function applyGate(n: number, op: GateOp): number {
+  let r: number;
+  switch (op.kind) {
+    case "add": r = n + op.n; break;
+    case "sub": r = n - op.n; break;
+    case "mul": r = floorDiv(n * op.num, op.den); break;
+    case "div": r = floorDiv(n, op.d); break;
+  }
+  return clamp(r, 0, SQUAD_CAP);
+}
+
+export function quantizeTarget(v: number): number {
+  return clamp(toInt(v), -ANCHOR_CLAMP, ANCHOR_CLAMP);
+}
+
+function scaledHp(base: number, hpPct: number): number {
+  return Math.max(1, floorDiv(base * hpPct, 100));
+}
+
+function dist2(ax: number, az: number, bx: number, bz: number): number {
+  const dx = ax - bx;
+  const dz = az - bz;
+  return dx * dx + dz * dz;
+}
+
+const FNV_PRIME = 0x01000193;
+function fnvMix(h: number, v: number): number {
+  // Mix a 32-bit signed int as 4 bytes.
+  let x = v | 0;
+  for (let i = 0; i < 4; i++) {
+    h ^= x & 0xff;
+    h = Math.imul(h, FNV_PRIME) >>> 0;
+    x >>>= 8;
+  }
+  return h;
+}
+
+export function stateDigest(s: SimState, seed = 0x811c9dc5): number {
+  let h = seed >>> 0;
+  const phaseCode = s.phase === "APPROACH" ? 0 : s.phase === "ARENA" ? 1 : s.phase === "WON" ? 2 : 3;
+  for (const v of [s.tick, phaseCode, s.anchorX, s.anchorZ, s.fwdRem, s.kills, s.escapes, s.prng | 0, s.soldiers.length, s.enemies.length]) h = fnvMix(h, v);
+  for (const so of s.soldiers) for (const v of [so.id, so.hp, so.x, so.z, so.cooldown]) h = fnvMix(h, v);
+  for (const e of s.enemies) for (const v of [e.id, e.hp, e.x, e.z, e.remX, e.remZ, e.atkCd, e.targetId]) h = fnvMix(h, v);
+  return h;
+}
+
+export const hex32 = (n: number): string => (n >>> 0).toString(16).padStart(8, "0");
+
+// ---------- construction ----------
+
+export function createSim(level: LevelConfig, weapon: WeaponStats): Sim {
+  const startSoldiers = clamp(level.startSoldiers ?? 1, 1, SQUAD_CAP);
+  const s: SimState = {
+    tick: 0,
+    phase: "APPROACH",
+    lossReason: null,
+    anchorX: 0,
+    anchorZ: 0,
+    fwdRem: 0,
+    target: 0,
+    soldiers: [],
+    nextSoldierId: 1,
+    enemies: [],
+    nextEnemyId: 1,
+    queue: [],
+    queueHead: 0,
+    prng: normalizeSeed(level.seed),
+    stationsUsed: 0,
+    wavesFired: 0,
+    arenaTick: 0,
+    arenaWaveSpawned: false,
+    boss: null,
+    bossSpawned: false,
+    bossDefeats: 0,
+    kills: 0,
+    escapes: 0,
+    gateChoices: [],
+    hazardHits: level.hazards.map(() => new Set<number>()),
+    refillCursor: 0,
+    digest: 0x811c9dc5,
+  };
+  // Validate ordering of authored content once.
+  for (let i = 1; i < level.stations.length; i++) if (level.stations[i]!.z <= level.stations[i - 1]!.z) throw new Error("stations not strictly ordered");
+  for (let i = 1; i < level.waves.length; i++) if (level.waves[i]!.z < level.waves[i - 1]!.z) throw new Error("waves not ordered");
+
+  const sim: Sim = {
+    level,
+    weapon,
+    state: s,
+    events: [],
+    step(targetCm: number) {
+      if (s.phase === "WON" || s.phase === "LOST") return;
+      sim.events = [];
+      tick(sim, quantizeTarget(targetCm));
+    },
+    isOver: () => s.phase === "WON" || s.phase === "LOST",
+  };
+  addSoldiers(sim, startSoldiers);
+  layoutFormation(s);
+  if (level.bossAtStart && level.bossId) spawnBoss(sim);
+  return sim;
+}
+
+function addSoldiers(sim: Sim, n: number): void {
+  const s = sim.state;
+  for (let i = 0; i < n; i++) {
+    const id = s.nextSoldierId++;
+    // 02 §4: first eligible shot staggered by soldier ID modulo interval.
+    s.soldiers.push({ id, hp: SOLDIER_HP, x: s.anchorX, z: s.anchorZ, cooldown: id % sim.weapon.intervalTicks });
+  }
+}
+
+function removeHighestSoldiers(s: SimState, n: number): void {
+  // Soldiers are kept sorted by ascending ID, so the highest IDs are at the end.
+  s.soldiers.splice(Math.max(0, s.soldiers.length - n), n);
+}
+
+/** Three columns (-55, 0, +55), rows 60 cm behind the anchor, rank by ascending ID. */
+function layoutFormation(s: SimState): void {
+  const lim = CORRIDOR_HALF - SOLDIER_RADIUS;
+  for (let i = 0; i < s.soldiers.length; i++) {
+    const so = s.soldiers[i]!;
+    const col = i % 3;
+    const row = floorDiv(i, 3);
+    const offX = col === 0 ? 0 : col === 1 ? -COL_SPACING : COL_SPACING;
+    so.x = clamp(s.anchorX + offX, -lim, lim);
+    so.z = s.anchorZ - ROW_SPACING * row;
+  }
+}
+
+function enqueueBatch(s: SimState, batch: Batch): void {
+  const rotation = (s.prng = xorshift32(s.prng)) % 6;
+  let k = 0;
+  for (const [type, count] of batch) {
+    for (let i = 0; i < count; i++) {
+      if (s.queue.length - s.queueHead >= QUEUE_CAP) throw new Error("spawn queue cap exceeded: content invalid");
+      s.queue.push({ type, k: k++, rotation });
+    }
+  }
+}
+
+function liveRegulars(s: SimState): number {
+  let n = 0;
+  for (const e of s.enemies) if (e.type !== "BOSS") n++;
+  return n;
+}
+
+function spawnRegular(sim: Sim, q: QueuedSpawn): void {
+  const s = sim.state;
+  const st = ENEMIES[q.type];
+  const hp = scaledHp(st.hp, sim.level.hpPct);
+  s.enemies.push({
+    id: s.nextEnemyId++,
+    type: q.type,
+    hp,
+    maxHp: hp,
+    x: SPAWN_SLOTS[(q.k + q.rotation) % 6]!,
+    z: s.anchorZ + SPAWN_AHEAD + 120 * floorDiv(q.k, 6),
+    remX: 0,
+    remZ: 0,
+    atkCd: -1,
+    targetId: 0,
+    radius: st.radius,
+  });
+}
+
+function spawnBoss(sim: Sim): void {
+  const s = sim.state;
+  const stats = BOSSES[sim.level.bossId!];
+  const id = s.nextEnemyId++;
+  s.enemies.push({ id, type: "BOSS", hp: stats.hp, maxHp: stats.hp, x: 0, z: s.anchorZ + BOSS_SPAWN_AHEAD, remX: 0, remZ: 0, atkCd: -1, targetId: 0, radius: BOSS_BODY.radius });
+  s.boss = { enemyId: id, stats, age: 0, telegraphStart: -1, regionXMin: 0, regionXMax: 0, patternIndex: 0, summonsDone: 0 };
+  s.bossSpawned = true;
+}
+
+const BOSS_AS_ENEMY = { speedX: BOSS_BODY.speedX, speedZ: BOSS_BODY.speedZ, damage: BOSS_BODY.contactDamage, attackTicks: BOSS_BODY.contactTicks, reach: BOSS_BODY.reach };
+function enemyStats(e: Enemy) {
+  return e.type === "BOSS" ? BOSS_AS_ENEMY : ENEMIES[e.type];
+}
+
+function nearestSoldier(s: SimState, x: number, z: number): Soldier | null {
+  let best: Soldier | null = null;
+  let bestD = 0;
+  for (const so of s.soldiers) {
+    if (so.hp <= 0) continue;
+    const d = dist2(x, z, so.x, so.z);
+    if (best === null || d < bestD || (d === bestD && so.id < best.id)) { best = so; bestD = d; }
+  }
+  return best;
+}
+
+// ---------- the tick (02 §5 ordering) ----------
+
+function tick(sim: Sim, target: number): void {
+  const s = sim.state;
+  const lvl = sim.level;
+  const ev = sim.events;
+  s.target = target;
+
+  // (1) input, anchor and formation movement.
+  const dx = clamp(target - s.anchorX, -LATERAL_STEP, LATERAL_STEP);
+  s.anchorX = clamp(s.anchorX + dx, -ANCHOR_CLAMP, ANCHOR_CLAMP);
+  const prevAnchorZ = s.anchorZ;
+  const prevSoldierZ = new Map<number, number>();
+  if (lvl.hazards.length > 0) for (const so of s.soldiers) prevSoldierZ.set(so.id, so.z);
+  if (s.phase === "APPROACH") {
+    const [step, rem] = accumulate(s.fwdRem, FORWARD_SPEED);
+    s.fwdRem = rem;
+    s.anchorZ = Math.min(lvl.routeLengthCm, s.anchorZ + step);
+  }
+  layoutFormation(s);
+
+  // (2) gates in ascending station Z, then hazards in stable ID order.
+  while (s.stationsUsed < lvl.stations.length) {
+    const st = lvl.stations[s.stationsUsed]!;
+    if (!(prevAnchorZ < st.z && st.z <= s.anchorZ)) break;
+    const lane: "L" | "R" = s.anchorX < 0 ? "L" : "R";
+    const before = s.soldiers.length;
+    const after = applyGate(before, lane === "L" ? st.left : st.right);
+    if (after > before) addSoldiers(sim, after - before);
+    else if (after < before) removeHighestSoldiers(s, before - after);
+    s.gateChoices.push({ stationId: st.id, lane, before, after });
+    ev.push({ t: "gate", stationId: st.id, lane, before, after });
+    s.stationsUsed++;
+    layoutFormation(s);
+  }
+  for (let h = 0; h < lvl.hazards.length; h++) {
+    const hz = lvl.hazards[h]!;
+    const hit = s.hazardHits[h]!;
+    for (const so of s.soldiers) {
+      if (hit.has(so.id)) continue;
+      const pz = prevSoldierZ.get(so.id) ?? so.z - 1;
+      if (!(pz < hz.z && hz.z <= so.z)) continue;
+      if (so.x + SOLDIER_RADIUS > hz.xMin && so.x - SOLDIER_RADIUS < hz.xMax) {
+        hit.add(so.id);
+        if (!lvl.invulnerableSquad) so.hp = Math.max(0, so.hp - hz.damage);
+        ev.push({ t: "hazard", hazardId: hz.id, soldierId: so.id, damage: hz.damage });
+      }
+    }
+  }
+
+  // (3) waves: enqueue due waves, arena wave/boss, then release FIFO within caps.
+  while (s.wavesFired < lvl.waves.length && lvl.waves[s.wavesFired]!.z <= s.anchorZ) {
+    enqueueBatch(s, lvl.waves[s.wavesFired]!.batch);
+    s.wavesFired++;
+  }
+  if (s.phase === "APPROACH" && s.anchorZ >= lvl.routeLengthCm) {
+    s.phase = "ARENA";
+    s.arenaTick = 0;
+    ev.push({ t: "arena" });
+  }
+  if (s.phase === "ARENA") {
+    s.arenaTick++;
+    if (s.arenaTick === ARENA_SPAWN_DELAY) {
+      if (lvl.arenaWave && !s.arenaWaveSpawned) { enqueueBatch(s, lvl.arenaWave); s.arenaWaveSpawned = true; }
+      if (lvl.bossId && !s.bossSpawned) spawnBoss(sim);
+    }
+  }
+  if (lvl.refillTo) {
+    const types: EnemyType[] = lvl.refillTypes ?? ["E1"];
+    while (liveRegulars(s) + (s.queue.length - s.queueHead) < lvl.refillTo) {
+      enqueueBatch(s, [[types[s.refillCursor % types.length]!, 1]]);
+      s.refillCursor++;
+    }
+  }
+  let live = liveRegulars(s);
+  let released = 0;
+  while (s.queueHead < s.queue.length && live < LIVE_ENEMY_CAP && released < SPAWNS_PER_TICK) {
+    spawnRegular(sim, s.queue[s.queueHead++]!);
+    live++;
+    released++;
+  }
+  if (s.queueHead > 512 && s.queueHead * 2 > s.queue.length) { s.queue = s.queue.slice(s.queueHead); s.queueHead = 0; }
+
+  // (4) enemy movement, contact push (ADR-0001), boss telegraphs.
+  for (const e of s.enemies) {
+    const st = enemyStats(e);
+    const tgt = nearestSoldier(s, e.x, e.z);
+    if (!tgt) break;
+    e.targetId = tgt.id;
+    const contact = e.radius + SOLDIER_RADIUS + st.reach;
+    if (dist2(e.x, e.z, tgt.x, tgt.z) > contact * contact) {
+      // Inlined accumulate() (hot path, avoids tuple allocation).
+      const tx = e.remX + st.speedX;
+      const sx = floorDiv(tx, 30);
+      e.remX = tx - sx * 30;
+      const tz = e.remZ + st.speedZ;
+      const sz = floorDiv(tz, 30);
+      e.remZ = tz - sz * 30;
+      e.x = clamp(e.x + clamp(tgt.x - e.x, -sx, sx), -CORRIDOR_HALF + e.radius, CORRIDOR_HALF - e.radius);
+      e.z = e.z + clamp(tgt.z - e.z, -sz, sz);
+    }
+    // ADR-0001: the squad is never blocked. An enemy laterally overlapping its target
+    // and not behind it is carried forward so it never ends inside the soldier.
+    const body = e.radius + SOLDIER_RADIUS;
+    if (Math.abs(e.x - tgt.x) < body && e.z >= tgt.z - body && e.z < tgt.z + body) e.z = tgt.z + body;
+  }
+  if (s.boss) bossPattern(sim);
+
+  // (5) soldier shots, ascending soldier ID, live targets selected per shot.
+  for (const so of s.soldiers) {
+    if (so.hp <= 0) continue;
+    if (so.cooldown > 0) so.cooldown--;
+    if (so.cooldown !== 0) continue;
+    const primary = selectTarget(sim, so);
+    if (!primary) continue;
+    so.cooldown = sim.weapon.intervalTicks;
+    fire(sim, so, primary);
+  }
+
+  // (6) attacks by still-live enemies and bosses, ascending IDs.
+  const inTelegraph = s.boss !== null && s.boss.telegraphStart >= 0;
+  const byId = new Map<number, Soldier>();
+  for (const so of s.soldiers) byId.set(so.id, so);
+  for (const e of s.enemies) {
+    if (e.hp <= 0) continue;
+    const st = enemyStats(e);
+    const tgt = byId.get(e.targetId) ?? null;
+    const contact = e.radius + SOLDIER_RADIUS + st.reach;
+    if (!tgt || tgt.hp <= 0 || dist2(e.x, e.z, tgt.x, tgt.z) > contact * contact) { e.atkCd = -1; continue; }
+    if (e.type === "BOSS" && inTelegraph) continue; // patterns replace contact attacks on telegraph/strike ticks
+    if (e.atkCd < 0) { e.atkCd = st.attackTicks; continue; } // first attack after a full interval
+    e.atkCd--;
+    if (e.atkCd > 0) continue;
+    e.atkCd = st.attackTicks;
+    if (!lvl.invulnerableSquad) tgt.hp = Math.max(0, tgt.hp - st.damage);
+    ev.push({ t: "soldierHit", soldierId: tgt.id, damage: st.damage });
+  }
+
+  // (7) remove dead/escaped, update counters, boss summons.
+  let changed = false;
+  const keepE: Enemy[] = [];
+  for (const e of s.enemies) {
+    if (e.hp <= 0) {
+      if (e.type === "BOSS") { s.bossDefeats++; s.boss = null; } else s.kills++;
+      ev.push({ t: "kill", enemyId: e.id, x: e.x, z: e.z });
+      continue;
+    }
+    if (s.phase === "APPROACH" && e.type !== "BOSS" && e.z < s.anchorZ - ESCAPE_BEHIND && e.atkCd < 0) { s.escapes++; continue; }
+    keepE.push(e);
+  }
+  s.enemies = keepE;
+  const keepS: Soldier[] = [];
+  for (const so of s.soldiers) {
+    if (so.hp <= 0) { ev.push({ t: "soldierDied", soldierId: so.id }); changed = true; continue; }
+    keepS.push(so);
+  }
+  s.soldiers = keepS;
+  if (changed) layoutFormation(s);
+
+  // (8) loss before win; digest checkpoint.
+  s.tick++;
+  if (s.soldiers.length === 0) end(sim, "LOST", "SQUAD_DEFEATED");
+  else if (s.phase === "ARENA" && s.arenaTick >= ARENA_TICKS && !arenaCleared(sim)) end(sim, "LOST", "ARENA_TIMEOUT");
+  else if (s.phase === "ARENA" && arenaCleared(sim)) end(sim, "WON", null);
+  else if (s.tick >= HARD_CAP_TICKS) end(sim, "LOST", "HARD_CAP");
+  if (s.tick % 300 === 0 || sim.isOver()) s.digest = stateDigest(s, s.digest);
+  assertInt(s.anchorZ, "anchorZ");
+}
+
+function arenaCleared(sim: Sim): boolean {
+  const s = sim.state;
+  const lvl = sim.level;
+  if (s.arenaTick < ARENA_SPAWN_DELAY) return false;
+  if (lvl.arenaWave && !s.arenaWaveSpawned) return false;
+  if (lvl.bossId && (!s.bossSpawned || s.boss !== null)) return false;
+  if (s.wavesFired < lvl.waves.length) return false;
+  return s.enemies.length === 0 && s.queueHead >= s.queue.length;
+}
+
+function end(sim: Sim, phase: "WON" | "LOST", reason: LossReason): void {
+  sim.state.phase = phase;
+  sim.state.lossReason = reason;
+  sim.events.push({ t: "end", phase, reason });
+}
+
+function eligible(so: Soldier, e: Enemy, range2: number): boolean {
+  return e.hp > 0 && e.z >= so.z && Math.abs(e.x - so.x) <= LATERAL_TOLERANCE && dist2(so.x, so.z, e.x, e.z) <= range2;
+}
+
+function selectTarget(sim: Sim, so: Soldier): Enemy | null {
+  const r2 = sim.weapon.rangeCm * sim.weapon.rangeCm;
+  let best: Enemy | null = null;
+  let bestD = 0;
+  for (const e of sim.state.enemies) {
+    if (!eligible(so, e, r2)) continue;
+    const d = dist2(so.x, so.z, e.x, e.z);
+    if (best === null || d < bestD || (d === bestD && e.id < best.id)) { best = e; bestD = d; }
+  }
+  return best;
+}
+
+function damageEnemy(sim: Sim, e: Enemy, dmg: number): void {
+  e.hp = Math.max(0, e.hp - dmg);
+  if (e.type === "BOSS" && sim.state.boss) checkSummons(sim, e);
+}
+
+function fire(sim: Sim, so: Soldier, primary: Enemy): void {
+  const w = sim.weapon;
+  const s = sim.state;
+  damageEnemy(sim, primary, w.damage);
+  sim.events.push({ t: "shot", soldierId: so.id, enemyId: primary.id, x1: so.x, z1: so.z, x2: primary.x, z2: primary.z });
+  if (w.mode === "PIERCE2") {
+    // Next eligible enemy within 45 cm of the ray from the soldier through the primary,
+    // beyond the primary and within range. Integer cross/dot products only.
+    const dx = primary.x - so.x;
+    const dz = primary.z - so.z;
+    const len2 = dx * dx + dz * dz;
+    const pDot = len2;
+    const r2 = w.rangeCm * w.rangeCm;
+    let best: Enemy | null = null;
+    let bestD = 0;
+    for (const e of s.enemies) {
+      if (e === primary || !eligible(so, e, r2)) continue;
+      const ex = e.x - so.x;
+      const ez = e.z - so.z;
+      const dot = ex * dx + ez * dz;
+      if (dot <= pDot) continue;
+      const cross = ex * dz - ez * dx;
+      if (cross * cross > 45 * 45 * len2) continue;
+      const d = ex * ex + ez * ez;
+      if (best === null || d < bestD || (d === bestD && e.id < best.id)) { best = e; bestD = d; }
+    }
+    if (best) damageEnemy(sim, best, floorDiv(w.damage * 60, 100));
+  } else if (w.mode === "SPLASH") {
+    const cands: Array<[number, Enemy]> = [];
+    for (const e of s.enemies) {
+      if (e === primary || e.hp <= 0) continue;
+      const d = dist2(primary.x, primary.z, e.x, e.z);
+      if (d <= 120 * 120) cands.push([d, e]);
+    }
+    cands.sort((a, b) => a[0] - b[0] || a[1].id - b[1].id);
+    for (let i = 0; i < cands.length && i < 3; i++) damageEnemy(sim, cands[i]![1], floorDiv(w.damage, 2));
+  }
+}
+
+function checkSummons(sim: Sim, bossEnemy: Enemy): void {
+  const s = sim.state;
+  const b = s.boss!;
+  const list = b.stats.summons;
+  // Multiple thresholds crossed in one tick queue in order (03 §5).
+  while (b.summonsDone < list.length && bossEnemy.hp * 100 <= bossEnemy.maxHp * list[b.summonsDone]!.atPct && bossEnemy.hp > 0) {
+    enqueueBatch(s, list[b.summonsDone]!.batch);
+    b.summonsDone++;
+  }
+}
+
+function bossPattern(sim: Sim): void {
+  const s = sim.state;
+  const b = s.boss!;
+  const st = b.stats;
+  b.age++;
+  if (b.telegraphStart < 0) {
+    const due = b.age >= BOSS_FIRST_PATTERN_AGE && (b.age - BOSS_FIRST_PATTERN_AGE) % st.intervalTicks === 0;
+    if (!due) return;
+    b.telegraphStart = b.age;
+    // Region fixed at telegraph start from the anchor position, clipped to the corridor.
+    const idx = b.patternIndex++;
+    let xMin: number;
+    let xMax: number;
+    const half = floorDiv(st.laneWidthCm, 2);
+    const centered = (): void => { xMin = s.anchorX - half; xMax = s.anchorX + half; };
+    if (st.pattern === "centered") centered();
+    else if (st.pattern === "alternateHalves") { if (idx % 2 === 0) { xMin = -CORRIDOR_HALF; xMax = 0; } else { xMin = 0; xMax = CORRIDOR_HALF; } }
+    else if (idx % 2 === 0) centered();
+    // B5 alternate: the half containing the anchor (03 wording ambiguous; see review #10).
+    else if (s.anchorX < 0) { xMin = -CORRIDOR_HALF; xMax = 0; } else { xMin = 0; xMax = CORRIDOR_HALF; }
+    b.regionXMin = clamp(xMin!, -CORRIDOR_HALF, CORRIDOR_HALF);
+    b.regionXMax = clamp(xMax!, -CORRIDOR_HALF, CORRIDOR_HALF);
+    sim.events.push({ t: "telegraph", xMin: b.regionXMin, xMax: b.regionXMax, strikeInTicks: BOSS_TELEGRAPH_TICKS });
+    return;
+  }
+  if (b.age - b.telegraphStart >= BOSS_TELEGRAPH_TICKS) {
+    for (const so of s.soldiers) {
+      if (so.x + SOLDIER_RADIUS > b.regionXMin && so.x - SOLDIER_RADIUS < b.regionXMax) {
+        if (!sim.level.invulnerableSquad) so.hp = Math.max(0, so.hp - st.strikeDamage);
+        sim.events.push({ t: "soldierHit", soldierId: so.id, damage: st.strikeDamage });
+      }
+    }
+    sim.events.push({ t: "strike", xMin: b.regionXMin, xMax: b.regionXMax });
+    b.telegraphStart = -1;
+  }
+}
+
+/** Spitter telegraph flag for the renderer (cosmetic). */
+export function isTelegraphing(e: Enemy): boolean {
+  return e.type === "E6" && e.atkCd >= 0 && e.atkCd <= SPITTER_TELEGRAPH_TICKS;
+}
+
+// ---------- results (02 §6) ----------
+
+export function result(sim: Sim): RunResult {
+  const s = sim.state;
+  if (s.phase !== "WON" && s.phase !== "LOST") throw new Error("run not finished");
+  const won = s.phase === "WON";
+  const survivors = s.soldiers.length;
+  const score = won ? 10 * s.kills + 500 * s.bossDefeats + 20 * survivors + floorDiv(Math.max(0, HARD_CAP_TICKS - s.tick), 30) : 0;
+  const stars = won ? 1 + (survivors >= 8 ? 1 : 0) + (s.tick <= sim.level.parTicks ? 1 : 0) : 0;
+  return {
+    outcome: won ? "WON" : "LOST",
+    lossReason: s.lossReason,
+    activeTicks: s.tick,
+    kills: s.kills,
+    bossDefeats: s.bossDefeats,
+    escapes: s.escapes,
+    survivors,
+    gateChoices: s.gateChoices.slice(),
+    score,
+    stars,
+    digest: hex32(s.digest),
+  };
+}
