@@ -1,0 +1,32 @@
+level  free-path(greedy)  free-path(poor)  one-weapon-behind  W01-only  W15(paid-max)
+L01    W01 W19***         LOST             W01 W19***        W19***    W19*** 
+L02    W01 W19***         LOST             W01 W19***        W19***    W19*** 
+L03    W03 W24***         W 8***           W01 W24***        W24***    W24*** 
+L04    W03 W24***         LOST             W01 W24***        W24***    W24*** 
+L05    W05 W24***         W 8***           W03 W24***        W24***    W24*** 
+L06    W05 W24***         LOST             W03 W24***        W24***    W24*** 
+L07    W05 W24***         LOST             W03 W24***        LOST      W24*** 
+L08    W05 W24***         LOST             W03 W22***        LOST      W24*** 
+L09    W05 W24***         LOST             W03 W21***        LOST      W24*** 
+L10    W05 W24***         LOST             W03 W23***        LOST      W24*** 
+L11    W08 W24***         LOST             W05 W24***        LOST      W24*** 
+L12    W08 W24***         LOST             W05 W24***        LOST      W24*** 
+L13    W08 W24***         LOST             W05 W24***        LOST      W24*** 
+L14    W08 W24***         LOST             W05 W24***        LOST      W24*** 
+L15    W10 W24***         LOST             W08 W24***        LOST      W24*** 
+L16    W10 W24***         LOST             W08 W15***        LOST      W24*** 
+L17    W10 W24***         LOST             W08 W14***        LOST      W24*** 
+L18    W10 W24***         LOST             W08 W13***        LOST      W24*** 
+L19    W10 W24***         LOST             W08 W13***        LOST      W24*** 
+L20    W10 W24***         LOST             W08 W14***        LOST      W24*** 
+L21    W13 W24***         LOST             W10 W24***        LOST      W24*** 
+L22    W13 W24***         LOST             W10 W24***        LOST      W24*** 
+L23    W13 W24***         LOST             W10 W24***        LOST      W24*** 
+L24    W13 W24***         LOST             W10 W19***        LOST      W24*** 
+L25    W13 W24***         LOST             W10 W24***        LOST      W24*** 
+L26    W13 W24***         LOST             W10 W24***        LOST      W24*** 
+L27    W15 W24***         LOST             W13 W24***        LOST      W24*** 
+L28    W15 W24***         LOST             W13 W24***        LOST      W24*** 
+L29    W15 W24***         LOST             W13 W24***        LOST      W24*** 
+L30    W15 W24***         LOST             W13 W24***        LOST      W24*** 
+wins /30: { fp: 30, poor: 2, behind: 30, w1: 6, max: 30 }

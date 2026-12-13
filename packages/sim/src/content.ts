@@ -4,7 +4,9 @@
  */
 import { floorDiv } from "./fixed";
 import { BALANCE_V2 } from "./balance-v2";
-import type { Batch, BossId, EnemyType, GateOp, Hazard, LevelConfig, Station, Wave } from "./types";
+import { BALANCE_V3 } from "./balance-v3";
+import { normalizeSeed, xorshift32 } from "./prng";
+import type { Batch, BossId, EnemyType, GateOp, Hazard, HordeSpawn, LevelConfig, Station, Wave } from "./types";
 
 const add = (n: number): GateOp => ({ kind: "add", n });
 const sub = (n: number): GateOp => ({ kind: "sub", n });
@@ -88,33 +90,99 @@ export function scaleBatch(batch: Batch, qtyPct: number): Batch {
 export const V2_DAMAGE_PCT = 200;
 export const V2_FIRST_ATTACK_TICKS = 6;
 
-export type BalanceVersion = "v1" | "v2";
-/** Balance in force for the campaign. v1 = 03 tables as written; v2 = tuned (docs/adr/0005). */
-export const CURRENT_BALANCE: BalanceVersion = "v2";
+export type BalanceVersion = "v1" | "v2" | "v3";
+/**
+ * Balance in force for the campaign. v1 = 03 tables as written; v2 = tuned discrete waves (ADR-0005);
+ * v3 = horde mode: continuous spawning along the whole road (ADR-0006, core gameplay correction).
+ */
+export const CURRENT_BALANCE: BalanceVersion = "v3";
 
-export function campaignLevel(levelId: string, balance: BalanceVersion = CURRENT_BALANCE, overrideHpPct?: number): LevelConfig {
+/** Horde segment boundaries in percent of the route; segment i uses wave-set batch i. */
+export const HORDE_SEGMENTS = [3, 20, 40, 60, 80, 97] as const;
+/**
+ * Share of the level quantity per segment, in percent. The opening is light (the squad is small
+ * until the first gates), then pressure builds to large late hordes (core gameplay correction).
+ */
+export const HORDE_SEGMENT_WEIGHT = [20, 55, 110, 190, 290] as const;
+/** First horde spawn is never closer than this to the start line (the opening pressure). */
+export const HORDE_FIRST_Z = 1400;
+/** Boss walks in with the crowd at this share of the route (horde mode). */
+export const HORDE_BOSS_PCT = 78;
+
+/**
+ * Pins a level's continuous horde (ADR-0006): each segment spreads its batch over its stretch of
+ * road, denser toward the segment end, with a deterministic type shuffle and lateral scatter.
+ */
+export function buildHorde(route: number, waveSet: string, qtyPct: number, seed: number): HordeSpawn[] {
+  const batches = WAVE_SETS[waveSet]!;
+  let r = normalizeSeed(seed ^ 0x5bd1e995);
+  const next = (): number => (r = xorshift32(r));
+  const out: HordeSpawn[] = [];
+  for (let i = 0; i < 5; i++) {
+    const start = Math.max(HORDE_FIRST_Z, floorDiv(route * HORDE_SEGMENTS[i]!, 100));
+    const end = floorDiv(route * HORDE_SEGMENTS[i + 1]!, 100);
+    const segPct = floorDiv(qtyPct * HORDE_SEGMENT_WEIGHT[i]!, 100);
+    const types: EnemyType[] = [];
+    for (const [t, n] of batches[i]!) for (let k = 0; k < Math.max(1, floorDiv(n * segPct, 100)); k++) types.push(t);
+    for (let k = types.length - 1; k > 0; k--) {
+      const j = next() % (k + 1);
+      const tmp = types[k]!;
+      types[k] = types[j]!;
+      types[j] = tmp;
+    }
+    const n = types.length;
+    const len = end - start;
+    for (let k = 0; k < n; k++) {
+      // u*(2-u) placement: spacing shrinks toward the end of the segment, so density builds.
+      const z = start + floorDiv(len * k * (2 * n - k), n * n);
+      out.push({ z, x: (next() % 601) - 300, type: types[k]! });
+    }
+  }
+  out.sort((a, b) => a.z - b.z);
+  return out;
+}
+
+export function campaignLevel(levelId: string, balance: BalanceVersion = CURRENT_BALANCE, overrideHpPct?: number, overrideQtyPct?: number): LevelConfig {
   const row = CAMPAIGN[levelId];
   if (!row) throw new Error(`unknown level ${levelId}`);
   const [lenM, gateSet, waveSet, docHpPct, qtyPct, hazardSet, bossId, parS] = row;
-  const hpPct = overrideHpPct ?? (balance === "v2" ? (BALANCE_V2[levelId] ?? docHpPct) : docHpPct);
+  const v3 = BALANCE_V3[levelId];
+  const hpPct = overrideHpPct ?? (balance === "v3" ? (v3?.hp ?? docHpPct) : balance === "v2" ? (BALANCE_V2[levelId] ?? docHpPct) : docHpPct);
   const route = lenM * 100;
   const gates = GATE_SETS[gateSet]!;
   const waves = WAVE_SETS[waveSet]!;
   const stations: Station[] = STATION_PCTS.map((p, i) => ({ id: i + 1, z: floorDiv(route * p, 100), left: gates[i]![0], right: gates[i]![1] }));
-  const waveList: Wave[] = WAVE_PCTS.map((p, i) => ({ id: i + 1, z: floorDiv(route * p, 100), batch: scaleBatch(waves[i]!, qtyPct) }));
   const hazards: Hazard[] = HAZARD_SETS[hazardSet]!.map(([p, xMin, xMax, damage], i) => ({ id: i + 1, z: floorDiv(route * p, 100), xMin, xMax, damage }));
   const levelNo = Number(levelId.slice(1));
-  return {
+  const base = {
     levelId,
     routeLengthCm: route,
     parTicks: parS * 30,
     hpPct,
     seed: 1000 + levelNo,
     stations,
-    waves: waveList,
     hazards,
-    arenaWave: bossId ? null : scaleBatch(waves[4]!, qtyPct),
     bossId,
+  };
+  if (balance === "v3") {
+    const hq = overrideQtyPct ?? v3?.q ?? 300;
+    return {
+      ...base,
+      waves: [],
+      horde: buildHorde(route, waveSet, hq, 1000 + levelNo),
+      // Finale: a survival horde at the end of the road, or the boss arriving with the crowd.
+      arenaWave: bossId ? null : scaleBatch(waves[4]!, hq),
+      ...(bossId ? { bossZ: floorDiv(route * HORDE_BOSS_PCT, 100) } : {}),
+      bossHpPct: hpPct,
+      dmgPct: V2_DAMAGE_PCT,
+      firstAttackTicks: V2_FIRST_ATTACK_TICKS,
+    };
+  }
+  const waveList: Wave[] = WAVE_PCTS.map((p, i) => ({ id: i + 1, z: floorDiv(route * p, 100), batch: scaleBatch(waves[i]!, qtyPct) }));
+  return {
+    ...base,
+    waves: waveList,
+    arenaWave: bossId ? null : scaleBatch(waves[4]!, qtyPct),
     bossHpPct: balance === "v1" && overrideHpPct === undefined ? 100 : hpPct,
     ...(balance === "v2" ? { dmgPct: V2_DAMAGE_PCT, firstAttackTicks: V2_FIRST_ATTACK_TICKS } : {}),
   };

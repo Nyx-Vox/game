@@ -11,7 +11,7 @@ import type {
   Batch, BossId, BossState, Enemy, EnemyType, GateOp, LevelConfig, LossReason, Phase, QueuedSpawn, RunResult, SimEvent, Soldier, WeaponStats,
 } from "./types";
 
-export const SIM_VERSION = "0.2.0";
+export const SIM_VERSION = "0.3.0";
 export const TICK_HZ = 30;
 export const HARD_CAP_TICKS = 5400;
 export const ARENA_TICKS = 1350;
@@ -24,8 +24,10 @@ export const FORWARD_SPEED = 500; // cm/s
 export const SOLDIER_RADIUS = 22;
 export const SOLDIER_HP = 100;
 export const SQUAD_CAP = 24;
-export const COL_SPACING = 55;
-export const ROW_SPACING = 60;
+/** Horde-mode formation (ADR-0006): wide, compact hex-packed block. Spacing > 2 radii, so no overlap. */
+export const COL_SPACING = 50;
+export const ROW_SPACING = 46;
+export const MAX_COLS = 7;
 export const LIVE_ENEMY_CAP = 120;
 export const QUEUE_CAP = 240;
 export const SPAWNS_PER_TICK = 12;
@@ -33,6 +35,10 @@ export const SPAWN_AHEAD = 1800;
 export const BOSS_SPAWN_AHEAD = 1600;
 export const ESCAPE_BEHIND = 1200;
 export const LATERAL_TOLERANCE = 350;
+/** Horde spawns enter this far ahead of the anchor (the far end of the visible road). */
+export const HORDE_AHEAD = 4200;
+/** A delayed horde spawn that the squad has nearly reached re-enters at the far end instead. */
+export const HORDE_MIN_AHEAD = 1000;
 export const SPAWN_SLOTS = [-300, -180, -60, 60, 180, 300] as const;
 
 export interface SimState {
@@ -62,6 +68,7 @@ export interface SimState {
   gateChoices: Array<{ stationId: number; lane: "L" | "R"; before: number; after: number }>;
   hazardHits: Array<Set<number>>;
   refillCursor: number;
+  hordeCursor: number;
   /** Rolling FNV-1a digest of per-checkpoint state. */
   digest: number;
 }
@@ -157,11 +164,14 @@ export function createSim(level: LevelConfig, weapon: WeaponStats): Sim {
     gateChoices: [],
     hazardHits: level.hazards.map(() => new Set<number>()),
     refillCursor: 0,
+    hordeCursor: 0,
     digest: 0x811c9dc5,
   };
   // Validate ordering of authored content once.
   for (let i = 1; i < level.stations.length; i++) if (level.stations[i]!.z <= level.stations[i - 1]!.z) throw new Error("stations not strictly ordered");
   for (let i = 1; i < level.waves.length; i++) if (level.waves[i]!.z < level.waves[i - 1]!.z) throw new Error("waves not ordered");
+  const horde = level.horde ?? [];
+  for (let i = 1; i < horde.length; i++) if (horde[i]!.z < horde[i - 1]!.z) throw new Error("horde not ordered");
 
   const sim: Sim = {
     level,
@@ -200,15 +210,34 @@ function removeHighestSoldiers(s: SimState, n: number): void {
   s.soldiers.splice(Math.max(0, s.soldiers.length - n), n);
 }
 
-/** Three columns (-55, 0, +55), rows 60 cm behind the anchor, rank by ascending ID. */
+/** Columns for a squad of n (ADR-0006): smallest c with 5c^2 >= 8n (c ~ 1.26 sqrt n), capped at MAX_COLS. */
+export function formationCols(n: number): number {
+  let c = 1;
+  while (c < MAX_COLS && c < n && 5 * c * c < 8 * n) c++;
+  return c;
+}
+
+/**
+ * Horde-mode formation (ADR-0006): a wide, shallow block that grows in width first, then depth.
+ * Rank by ascending ID, front row first; each row is centred; odd rows are offset by half a
+ * column (hex packing). The block is shifted inward so it always fits the corridor.
+ */
 function layoutFormation(s: SimState): void {
+  const n = s.soldiers.length;
+  if (n === 0) return;
+  const cols = formationCols(n);
   const lim = CORRIDOR_HALF - SOLDIER_RADIUS;
-  for (let i = 0; i < s.soldiers.length; i++) {
+  const half = floorDiv((cols - 1) * COL_SPACING + COL_SPACING, 2); // includes the hex offset
+  const cx = clamp(s.anchorX, -lim + half, lim - half);
+  for (let i = 0; i < n; i++) {
     const so = s.soldiers[i]!;
-    const col = i % 3;
-    const row = floorDiv(i, 3);
-    const offX = col === 0 ? 0 : col === 1 ? -COL_SPACING : COL_SPACING;
-    so.x = clamp(s.anchorX + offX, -lim, lim);
+    const row = floorDiv(i, cols);
+    const inRow = Math.min(cols, n - row * cols);
+    const col = i - row * cols;
+    // Centre each row: offsets in half-spacings, -(inRow-1) .. +(inRow-1).
+    const halfSteps = 2 * col - (inRow - 1);
+    const hex = row % 2 === 1 ? floorDiv(COL_SPACING, 2) : 0;
+    so.x = clamp(cx + floorDiv(halfSteps * COL_SPACING, 2) + hex, -lim, lim);
     so.z = s.anchorZ - ROW_SPACING * row;
   }
 }
@@ -239,8 +268,8 @@ function spawnRegular(sim: Sim, q: QueuedSpawn): void {
     type: q.type,
     hp,
     maxHp: hp,
-    x: SPAWN_SLOTS[(q.k + q.rotation) % 6]!,
-    z: s.anchorZ + SPAWN_AHEAD + 120 * floorDiv(q.k, 6),
+    x: q.x ?? SPAWN_SLOTS[(q.k + q.rotation) % 6]!,
+    z: q.z !== undefined ? (q.z >= s.anchorZ + HORDE_MIN_AHEAD ? q.z : s.anchorZ + HORDE_AHEAD) : s.anchorZ + SPAWN_AHEAD + 120 * floorDiv(q.k, 6),
     remX: 0,
     remZ: 0,
     atkCd: -1,
@@ -330,6 +359,15 @@ function tick(sim: Sim, target: number): void {
     enqueueBatch(s, lvl.waves[s.wavesFired]!.batch);
     s.wavesFired++;
   }
+  const horde = lvl.horde;
+  if (horde) {
+    while (s.hordeCursor < horde.length && horde[s.hordeCursor]!.z <= s.anchorZ + HORDE_AHEAD) {
+      const h = horde[s.hordeCursor++]!;
+      if (s.queue.length - s.queueHead >= QUEUE_CAP) throw new Error("spawn queue cap exceeded: content invalid");
+      s.queue.push({ type: h.type, k: 0, rotation: 0, x: h.x, z: h.z });
+    }
+  }
+  if (lvl.bossId && lvl.bossZ !== undefined && !s.bossSpawned && s.anchorZ >= lvl.bossZ) spawnBoss(sim);
   if (s.phase === "APPROACH" && s.anchorZ >= lvl.routeLengthCm) {
     s.phase = "ARENA";
     s.arenaTick = 0;
@@ -392,9 +430,14 @@ function tick(sim: Sim, target: number): void {
     if (so.hp <= 0) continue;
     if (so.cooldown > 0) so.cooldown--;
     if (so.cooldown !== 0) continue;
-    const primary = selectTarget(sim, so);
-    if (!primary) continue;
     so.cooldown = sim.weapon.intervalTicks;
+    const primary = selectTarget(sim, so);
+    // ADR-0006: soldiers fire continuously. With no eligible target the shot goes straight down
+    // the road and deals no damage (the event exists so every client draws the same gunfire).
+    if (!primary) {
+      ev.push({ t: "shot", soldierId: so.id, enemyId: 0, x1: so.x, z1: so.z, x2: so.x, z2: so.z + sim.weapon.rangeCm });
+      continue;
+    }
     fire(sim, so, primary);
   }
 
@@ -457,6 +500,7 @@ function arenaCleared(sim: Sim): boolean {
   if (lvl.arenaWave && !s.arenaWaveSpawned) return false;
   if (lvl.bossId && (!s.bossSpawned || s.boss !== null)) return false;
   if (s.wavesFired < lvl.waves.length) return false;
+  if (lvl.horde && s.hordeCursor < lvl.horde.length) return false;
   return s.enemies.length === 0 && s.queueHead >= s.queue.length;
 }
 

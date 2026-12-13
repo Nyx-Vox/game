@@ -2,18 +2,20 @@
  * Deterministic scripted players for golden fixtures and balance traces.
  * They read sim state only; their output is an ordinary replay input log.
  */
-import { CORRIDOR_HALF, applyGate, createSim, result, type Sim } from "./sim";
+import { COL_SPACING, CORRIDOR_HALF, SOLDIER_RADIUS, applyGate, createSim, formationCols, result, type Sim } from "./sim";
+import { floorDiv } from "./fixed";
 import { ReplayRecorder, type Replay } from "./replay";
 import type { LevelConfig, RunResult, WeaponStats } from "./types";
 
 export type BotKind = "greedy" | "poor" | "idle";
 
-const FORMATION_HALF = 55 + 22 + 12; // half formation width + radius + margin
 
 function botTarget(sim: Sim, kind: BotKind): number {
   const s = sim.state;
   const lvl = sim.level;
   if (kind === "idle") return 0;
+  // Half formation width + radius + margin (ADR-0006 formation grows with the squad).
+  const FORMATION_HALF = floorDiv(formationCols(s.soldiers.length) * COL_SPACING, 2) + SOLDIER_RADIUS + 12;
   let target = s.target;
   // Gates: steer early toward the better (greedy) or worse-but-nonfatal (poor) lane.
   const st = lvl.stations[s.stationsUsed];

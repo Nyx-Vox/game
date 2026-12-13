@@ -53,6 +53,13 @@ export interface Wave {
   batch: Batch;
 }
 
+/** Horde mode (ADR-0006): one pinned spawn on the road. Due when the squad is HORDE_AHEAD cm away. */
+export interface HordeSpawn {
+  z: number;
+  x: number;
+  type: EnemyType;
+}
+
 export interface Hazard {
   id: number;
   z: number;
@@ -74,6 +81,10 @@ export interface LevelConfig {
   /** Arena wave for non-boss levels; null on boss levels. */
   arenaWave: Batch | null;
   bossId: BossId | null;
+  /** Horde mode (ADR-0006): continuous pinned spawns along the road, ascending z. */
+  horde?: HordeSpawn[];
+  /** Horde mode: the boss walks in with the crowd when the anchor reaches this z (else at arena start). */
+  bossZ?: number;
   /** Balance v2: boss HP scales with this percent (03 table HP x bossHpPct / 100). Default 100. */
   bossHpPct?: number;
   /** Balance v2: regular/boss contact damage percent. Default 100. */
@@ -130,9 +141,13 @@ export interface QueuedSpawn {
   type: EnemyType;
   k: number;
   rotation: number;
+  /** Horde spawns carry their own position; batch spawns use slots. */
+  x?: number;
+  z?: number;
 }
 
 export type SimEvent =
+  /** enemyId 0 = no target in range: the soldier still fires straight ahead (cosmetic, no damage). */
   | { t: "shot"; soldierId: number; enemyId: number; x1: number; z1: number; x2: number; z2: number }
   | { t: "kill"; enemyId: number; x: number; z: number }
   | { t: "gate"; stationId: number; lane: "L" | "R"; before: number; after: number }

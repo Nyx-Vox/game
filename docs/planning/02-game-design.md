@@ -81,3 +81,7 @@ Free progression test: all levels winnable via W01 and earned-coin upgrades at t
 - GD-T06: all three quality tiers reproduce identical input-log outcome; show no misleading gate collisions.
 - GD-T07: verify splash and pierce bounds, stable tie-breaks, no duplicate damage; recruits only from legitimate stations.
 - GD-T08: L01 is understandable by eight of ten testers; each level has documented free path and three-star feasibility before release.
+
+
+## Amendment A1 (13 Dec 2026): horde mode
+The founder's Core Gameplay Correction Directive replaces discrete waves with a continuous, deterministic horde, makes soldiers fire continuously, and widens the formation. Normative details: docs/adr/0006-horde-mode.md (SIM_VERSION 0.3.0). Where this document conflicts with ADR-0006, ADR-0006 wins.

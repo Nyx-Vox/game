@@ -101,3 +101,7 @@ UTC day selects rotating authored level from L04–L10 using day index modulo 7;
 ## 7. Authoring QA and progression
 
 Generate versioned JSON from table (not runtime procedural randomization); content validator checks unique IDs, valid gates/denominators, reachability, distance, lane labels, enemy references, cap, timer, boss assets and par bounds. Produce headless scripted baseline free-loadout trace for every level; require at least one legitimate no-payment win on first-release economy path. Produce manual QA run for all 30 and physical-device samples per world. L01–L03 target novice completion; if telemetry shows repeated blocker, use new balance release, not live mutation of pinned levels. Confirm at least one achievable three-star path per level; revise par if not. Loss rate and enemy counts reviewed per cohort. Boss telegraph contrast and avoidance tested with reduced motion enabled. Document known failures and block release for impossible progression.
+
+
+## Amendment A1 (13 Dec 2026): horde mode
+The founder's Core Gameplay Correction Directive replaces discrete waves with a continuous, deterministic horde, makes soldiers fire continuously, and widens the formation. Normative details: docs/adr/0006-horde-mode.md (SIM_VERSION 0.3.0). Where this document conflicts with ADR-0006, ADR-0006 wins.

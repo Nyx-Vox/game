@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import golden from "../fixtures/golden.json";
 import {
-  ENEMIES, LIVE_ENEMY_CAP, ReplayError, WEAPONS, applyGate, campaignLevel, createSim, floorDiv, normalizeSeed, playBot,
+  ENEMIES, HORDE_AHEAD, LIVE_ENEMY_CAP, SOLDIER_RADIUS, formationCols, ReplayError, WEAPONS, applyGate, campaignLevel, createSim, floorDiv, normalizeSeed, playBot,
   result, runInputs, stressLevel, verifyReplay, xorshift32, type LevelConfig, type Replay, type WeaponId,
 } from "../src/index";
 
@@ -122,5 +122,56 @@ describe("replay validation (07 §5)", () => {
   it("enemy catalog has 8 types and 15 weapons exist", () => {
     expect(Object.keys(ENEMIES)).toHaveLength(8);
     expect(Object.keys(WEAPONS)).toHaveLength(15);
+  });
+});
+
+describe("GD-T06 horde mode (ADR-0006)", () => {
+  it("soldiers fire on every weapon cycle even with no enemy in range", () => {
+    const sim = createSim(testLevel({ startSoldiers: 6 }), WEAPONS.W01);
+    let shots = 0;
+    for (let i = 0; i < 60; i++) { sim.step(0); shots += sim.events.filter((e) => e.t === "shot").length; }
+    expect(shots).toBe(6 * 6); // 6 soldiers x (60 ticks / 10-tick interval)
+    expect(sim.state.enemies.length).toBe(0);
+  });
+  it("formation is wide, compact and never overlaps", () => {
+    expect([1, 2, 4, 10, 24].map(formationCols)).toEqual([1, 2, 3, 4, 7]);
+    for (const n of [1, 3, 7, 12, 24]) {
+      for (const x of [-330, 0, 330]) {
+        const sim = createSim(testLevel({ startSoldiers: n }), WEAPONS.W01);
+        for (let i = 0; i < 40; i++) sim.step(x);
+        const so = sim.state.soldiers;
+        for (let a = 0; a < so.length; a++) {
+          expect(Math.abs(so[a]!.x)).toBeLessThanOrEqual(400 - SOLDIER_RADIUS);
+          for (let b = a + 1; b < so.length; b++) {
+            const dx = so[a]!.x - so[b]!.x;
+            const dz = so[a]!.z - so[b]!.z;
+            expect(dx * dx + dz * dz).toBeGreaterThanOrEqual(4 * SOLDIER_RADIUS * SOLDIER_RADIUS);
+          }
+        }
+        const depth = so[0]!.z - so[so.length - 1]!.z;
+        expect(depth).toBeLessThanOrEqual(46 * 3); // 24 soldiers: at most 4 rows
+      }
+    }
+  });
+  it("campaign hordes enter at the far end continuously and grow through the level", () => {
+    const lvl = campaignLevel("L10");
+    const h = lvl.horde!;
+    expect(h.length).toBeGreaterThan(300);
+    const route = lvl.routeLengthCm;
+    const firstHalf = h.filter((e) => e.z < route / 2).length;
+    expect(h.length - firstHalf).toBeGreaterThan(firstHalf * 1.5);
+    // No empty stretch longer than 12 m of road.
+    for (let i = 1; i < h.length; i++) expect(h[i]!.z - h[i - 1]!.z).toBeLessThan(1200);
+    const sim = createSim(lvl, WEAPONS.W05);
+    let maxZ = 0;
+    for (let i = 0; i < 300; i++) { sim.step(0); for (const e of sim.state.enemies) maxZ = Math.max(maxZ, e.z - sim.state.anchorZ); }
+    expect(maxZ).toBeGreaterThan(HORDE_AHEAD - 400);
+  });
+  it("boss levels bring the boss in with the crowd before the end of the road", () => {
+    const lvl = campaignLevel("L06");
+    expect(lvl.bossZ).toBeLessThan(lvl.routeLengthCm);
+    const sim = createSim(lvl, WEAPONS.W05);
+    while (!sim.isOver() && !sim.state.bossSpawned) sim.step(0);
+    expect(sim.state.phase).toBe("APPROACH");
   });
 });
