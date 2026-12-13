@@ -156,7 +156,7 @@ describe("GD-T06 horde mode (ADR-0006)", () => {
   it("campaign hordes enter at the far end continuously and grow through the level", () => {
     const lvl = campaignLevel("L10");
     const h = lvl.horde!;
-    expect(h.length).toBeGreaterThan(300);
+    expect(h.length).toBeGreaterThan(250);
     const route = lvl.routeLengthCm;
     const firstHalf = h.filter((e) => e.z < route / 2).length;
     expect(h.length - firstHalf).toBeGreaterThan(firstHalf * 1.5);

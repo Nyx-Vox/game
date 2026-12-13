@@ -67,7 +67,7 @@ export class Game {
     if (this.opts.god) { level.invulnerableSquad = true; this.devModified = true; }
     const weapon = this.opts.weapon ?? (this.mode === "STRESS" ? "W05" : "W01");
     this.sim = createSim(level, WEAPONS[weapon]);
-    this.renderer = new GameRenderer(engine, level, this.tier);
+    this.renderer = new GameRenderer(engine, level, this.tier, WEAPONS[weapon]);
     this.renderer.snapshot();
     this.renderer.afterStep(this.sim);
     this.bindInput();

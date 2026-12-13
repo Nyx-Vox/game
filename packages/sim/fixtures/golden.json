@@ -43,13 +43,13 @@
       0
      ]
     ],
-    "endTick": 1848
+    "endTick": 1837
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 1848,
-    "kills": 144,
+    "activeTicks": 1837,
+    "kills": 145,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 19,
@@ -79,9 +79,9 @@
       "after": 19
      }
     ],
-    "score": 1938,
+    "score": 1948,
     "stars": 3,
-    "digest": "2109efc1"
+    "digest": "f0011fc3"
    }
   },
   {
@@ -126,15 +126,15 @@
       0
      ]
     ],
-    "endTick": 1469
+    "endTick": 1533
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1469,
-    "kills": 73,
+    "activeTicks": 1533,
+    "kills": 105,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 4,
     "survivors": 0,
     "gateChoices": [
      {
@@ -164,7 +164,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "c5257678"
+    "digest": "798abc64"
    }
   },
   {
@@ -209,13 +209,13 @@
       0
      ]
     ],
-    "endTick": 1909
+    "endTick": 1898
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 1909,
-    "kills": 155,
+    "activeTicks": 1898,
+    "kills": 158,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 19,
@@ -245,9 +245,9 @@
       "after": 19
      }
     ],
-    "score": 2046,
+    "score": 2076,
     "stars": 3,
-    "digest": "6e5bbb7a"
+    "digest": "dcd3ff3e"
    }
   },
   {
@@ -292,15 +292,15 @@
       0
      ]
     ],
-    "endTick": 1500
+    "endTick": 1528
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1500,
-    "kills": 77,
+    "activeTicks": 1528,
+    "kills": 107,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 1,
     "survivors": 0,
     "gateChoices": [
      {
@@ -330,7 +330,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "edf6f491"
+    "digest": "778eb171"
    }
   },
   {
@@ -375,13 +375,13 @@
       0
      ]
     ],
-    "endTick": 1972
+    "endTick": 1957
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 1972,
-    "kills": 215,
+    "activeTicks": 1957,
+    "kills": 174,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -411,9 +411,9 @@
       "after": 24
      }
     ],
-    "score": 2744,
+    "score": 2334,
     "stars": 3,
-    "digest": "d78876ee"
+    "digest": "d285dd17"
    }
   },
   {
@@ -458,13 +458,13 @@
       0
      ]
     ],
-    "endTick": 2019
+    "endTick": 1975
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2019,
-    "kills": 215,
+    "activeTicks": 1975,
+    "kills": 174,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 8,
@@ -494,9 +494,9 @@
       "after": 8
      }
     ],
-    "score": 2422,
+    "score": 2014,
     "stars": 3,
-    "digest": "833383df"
+    "digest": "c9c1b05a"
    }
   },
   {
@@ -549,13 +549,13 @@
       0
      ]
     ],
-    "endTick": 2115
+    "endTick": 2022
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2115,
-    "kills": 293,
+    "activeTicks": 2022,
+    "kills": 186,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -585,9 +585,9 @@
       "after": 24
      }
     ],
-    "score": 3519,
+    "score": 2452,
     "stars": 3,
-    "digest": "066102a5"
+    "digest": "24b8d94a"
    }
   },
   {
@@ -640,16 +640,16 @@
       0
      ]
     ],
-    "endTick": 1634
+    "endTick": 2053
    },
    "expected": {
-    "outcome": "LOST",
-    "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1634,
-    "kills": 160,
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2053,
+    "kills": 186,
     "bossDefeats": 0,
     "escapes": 0,
-    "survivors": 0,
+    "survivors": 8,
     "gateChoices": [
      {
       "stationId": 1,
@@ -676,9 +676,9 @@
       "after": 8
      }
     ],
-    "score": 0,
-    "stars": 0,
-    "digest": "75a02e4e"
+    "score": 2131,
+    "stars": 3,
+    "digest": "09ee6169"
    }
   },
   {
@@ -731,13 +731,13 @@
       0
      ]
     ],
-    "endTick": 2206
+    "endTick": 2089
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2206,
-    "kills": 385,
+    "activeTicks": 2089,
+    "kills": 261,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -767,9 +767,9 @@
       "after": 24
      }
     ],
-    "score": 4436,
+    "score": 3200,
     "stars": 3,
-    "digest": "acead5c8"
+    "digest": "8b667f3c"
    }
   },
   {
@@ -822,13 +822,13 @@
       0
      ]
     ],
-    "endTick": 2219
+    "endTick": 2121
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2219,
-    "kills": 385,
+    "activeTicks": 2121,
+    "kills": 261,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 8,
@@ -858,9 +858,9 @@
       "after": 8
      }
     ],
-    "score": 4116,
+    "score": 2879,
     "stars": 3,
-    "digest": "2c42baf5"
+    "digest": "e5b868f0"
    }
   },
   {
@@ -919,7 +919,7 @@
     "outcome": "WON",
     "lossReason": null,
     "activeTicks": 2129,
-    "kills": 444,
+    "kills": 256,
     "bossDefeats": 1,
     "escapes": 0,
     "survivors": 24,
@@ -949,9 +949,9 @@
       "after": 24
      }
     ],
-    "score": 5529,
+    "score": 3649,
     "stars": 3,
-    "digest": "7d79e013"
+    "digest": "5b34f5be"
    }
   },
   {
@@ -1010,17 +1010,25 @@
      [
       1757,
       0
+     ],
+     [
+      1847,
+      189
+     ],
+     [
+      1877,
+      0
      ]
     ],
-    "endTick": 1790
+    "endTick": 1944
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1790,
-    "kills": 300,
+    "activeTicks": 1944,
+    "kills": 222,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 1,
     "survivors": 0,
     "gateChoices": [
      {
@@ -1050,7 +1058,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "271ac835"
+    "digest": "0652a5dd"
    }
   },
   {
@@ -1107,13 +1115,13 @@
       0
      ]
     ],
-    "endTick": 2502
+    "endTick": 2141
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2502,
-    "kills": 665,
+    "activeTicks": 2141,
+    "kills": 288,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -1143,9 +1151,9 @@
       "after": 24
      }
     ],
-    "score": 7226,
+    "score": 3468,
     "stars": 3,
-    "digest": "d36b6b98"
+    "digest": "6fba913e"
    }
   },
   {
@@ -1202,16 +1210,16 @@
       0
      ]
     ],
-    "endTick": 1692
+    "endTick": 2221
    },
    "expected": {
-    "outcome": "LOST",
-    "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1692,
-    "kills": 366,
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2221,
+    "kills": 288,
     "bossDefeats": 0,
     "escapes": 0,
-    "survivors": 0,
+    "survivors": 3,
     "gateChoices": [
      {
       "stationId": 1,
@@ -1238,9 +1246,9 @@
       "after": 3
      }
     ],
-    "score": 0,
-    "stars": 0,
-    "digest": "5e8d54d2"
+    "score": 3045,
+    "stars": 2,
+    "digest": "ea730d85"
    }
   },
   {
@@ -1297,13 +1305,13 @@
       0
      ]
     ],
-    "endTick": 2570
+    "endTick": 2211
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2570,
-    "kills": 650,
+    "activeTicks": 2211,
+    "kills": 301,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -1333,9 +1341,9 @@
       "after": 24
      }
     ],
-    "score": 7074,
+    "score": 3596,
     "stars": 3,
-    "digest": "7e83152c"
+    "digest": "d1db167b"
    }
   },
   {
@@ -1392,13 +1400,13 @@
       0
      ]
     ],
-    "endTick": 1697
+    "endTick": 2056
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1697,
-    "kills": 323,
+    "activeTicks": 2056,
+    "kills": 266,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 0,
@@ -1430,7 +1438,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "ada00292"
+    "digest": "87b7543c"
    }
   },
   {
@@ -1487,13 +1495,13 @@
       0
      ]
     ],
-    "endTick": 2615
+    "endTick": 2264
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2615,
-    "kills": 631,
+    "activeTicks": 2264,
+    "kills": 305,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -1523,9 +1531,9 @@
       "after": 24
      }
     ],
-    "score": 6882,
+    "score": 3634,
     "stars": 3,
-    "digest": "17decdf4"
+    "digest": "139caad3"
    }
   },
   {
@@ -1552,18 +1560,42 @@
      [
       800,
       0
+     ],
+     [
+      1094,
+      -200
+     ],
+     [
+      1244,
+      0
+     ],
+     [
+      1442,
+      -34
+     ],
+     [
+      1535,
+      0
+     ],
+     [
+      1538,
+      -200
+     ],
+     [
+      1688,
+      0
      ]
     ],
-    "endTick": 896
+    "endTick": 2287
    },
    "expected": {
-    "outcome": "LOST",
-    "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 896,
-    "kills": 55,
+    "outcome": "WON",
+    "lossReason": null,
+    "activeTicks": 2287,
+    "kills": 305,
     "bossDefeats": 0,
     "escapes": 0,
-    "survivors": 0,
+    "survivors": 10,
     "gateChoices": [
      {
       "stationId": 1,
@@ -1576,11 +1608,23 @@
       "lane": "L",
       "before": 2,
       "after": 1
+     },
+     {
+      "stationId": 3,
+      "lane": "L",
+      "before": 1,
+      "after": 8
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 8,
+      "after": 10
      }
     ],
-    "score": 0,
-    "stars": 0,
-    "digest": "71c5a485"
+    "score": 3353,
+    "stars": 3,
+    "digest": "02cf1af9"
    }
   },
   {
@@ -1641,13 +1685,13 @@
       0
      ]
     ],
-    "endTick": 2657
+    "endTick": 2338
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2657,
-    "kills": 617,
+    "activeTicks": 2338,
+    "kills": 306,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -1677,9 +1721,9 @@
       "after": 24
      }
     ],
-    "score": 6741,
+    "score": 3642,
     "stars": 3,
-    "digest": "603b5bcb"
+    "digest": "fdb1c4ae"
    }
   },
   {
@@ -1706,15 +1750,19 @@
      [
       821,
       0
+     ],
+     [
+      1127,
+      -200
      ]
     ],
-    "endTick": 902
+    "endTick": 1215
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 902,
-    "kills": 51,
+    "activeTicks": 1215,
+    "kills": 81,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 0,
@@ -1734,7 +1782,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "43fed239"
+    "digest": "b47f78dc"
    }
   },
   {
@@ -1787,13 +1835,13 @@
       0
      ]
     ],
-    "endTick": 2408
+    "endTick": 2152
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2408,
-    "kills": 796,
+    "activeTicks": 2152,
+    "kills": 398,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -1823,9 +1871,9 @@
       "after": 24
      }
     ],
-    "score": 8539,
+    "score": 4568,
     "stars": 3,
-    "digest": "ae9bc29c"
+    "digest": "e77652be"
    }
   },
   {
@@ -1868,15 +1916,23 @@
      [
       1176,
       0
+     ],
+     [
+      1447,
+      -200
+     ],
+     [
+      1596,
+      0
      ]
     ],
-    "endTick": 1423
+    "endTick": 1653
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1423,
-    "kills": 235,
+    "activeTicks": 1653,
+    "kills": 249,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 0,
@@ -1898,11 +1954,17 @@
       "lane": "R",
       "before": 6,
       "after": 7
+     },
+     {
+      "stationId": 4,
+      "lane": "L",
+      "before": 7,
+      "after": 3
      }
     ],
     "score": 0,
     "stars": 0,
-    "digest": "83fd60bb"
+    "digest": "6d33806c"
    }
   },
   {
@@ -1965,7 +2027,7 @@
     "outcome": "WON",
     "lossReason": null,
     "activeTicks": 2189,
-    "kills": 758,
+    "kills": 468,
     "bossDefeats": 1,
     "escapes": 0,
     "survivors": 24,
@@ -1995,9 +2057,9 @@
       "after": 24
      }
     ],
-    "score": 8667,
+    "score": 5767,
     "stars": 3,
-    "digest": "7d691ea6"
+    "digest": "a8f14d4e"
    }
   },
   {
@@ -2022,17 +2084,17 @@
       -200
      ],
      [
-      773,
-      200
+      778,
+      0
      ]
     ],
-    "endTick": 778
+    "endTick": 821
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 778,
-    "kills": 59,
+    "activeTicks": 821,
+    "kills": 66,
     "bossDefeats": 0,
     "escapes": 1,
     "survivors": 0,
@@ -2046,13 +2108,13 @@
      {
       "stationId": 2,
       "lane": "L",
-      "before": 1,
-      "after": 0
+      "before": 2,
+      "after": 1
      }
     ],
     "score": 0,
     "stars": 0,
-    "digest": "0a72e810"
+    "digest": "d2a44ce2"
    }
   },
   {
@@ -2109,13 +2171,13 @@
       0
      ]
     ],
-    "endTick": 2585
+    "endTick": 2315
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2585,
-    "kills": 898,
+    "activeTicks": 2315,
+    "kills": 514,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -2145,9 +2207,9 @@
       "after": 24
      }
     ],
-    "score": 9553,
+    "score": 5722,
     "stars": 3,
-    "digest": "e2245a0a"
+    "digest": "30564cb4"
    }
   },
   {
@@ -2172,23 +2234,19 @@
       -200
      ],
      [
-      771,
-      200
-     ],
-     [
       800,
       0
      ]
     ],
-    "endTick": 842
+    "endTick": 936
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 842,
-    "kills": 63,
+    "activeTicks": 936,
+    "kills": 77,
     "bossDefeats": 0,
-    "escapes": 1,
+    "escapes": 2,
     "survivors": 0,
     "gateChoices": [
      {
@@ -2199,14 +2257,14 @@
      },
      {
       "stationId": 2,
-      "lane": "R",
-      "before": 1,
-      "after": 2
+      "lane": "L",
+      "before": 2,
+      "after": 1
      }
     ],
     "score": 0,
     "stars": 0,
-    "digest": "ba82b508"
+    "digest": "744b21b6"
    }
   },
   {
@@ -2263,13 +2321,13 @@
       0
      ]
     ],
-    "endTick": 2653
+    "endTick": 2377
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2653,
-    "kills": 923,
+    "activeTicks": 2377,
+    "kills": 515,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -2299,9 +2357,9 @@
       "after": 24
      }
     ],
-    "score": 9801,
+    "score": 5730,
     "stars": 3,
-    "digest": "56b6175b"
+    "digest": "3b6f2443"
    }
   },
   {
@@ -2326,23 +2384,19 @@
       -200
      ],
      [
-      773,
-      200
-     ],
-     [
       821,
       0
      ]
     ],
-    "endTick": 865
+    "endTick": 894
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 865,
-    "kills": 61,
+    "activeTicks": 894,
+    "kills": 73,
     "bossDefeats": 0,
-    "escapes": 1,
+    "escapes": 0,
     "survivors": 0,
     "gateChoices": [
      {
@@ -2353,14 +2407,14 @@
      },
      {
       "stationId": 2,
-      "lane": "R",
-      "before": 1,
-      "after": 2
+      "lane": "L",
+      "before": 2,
+      "after": 1
      }
     ],
     "score": 0,
     "stars": 0,
-    "digest": "a7cf7177"
+    "digest": "5b95b24b"
    }
   },
   {
@@ -2417,13 +2471,13 @@
       0
      ]
     ],
-    "endTick": 2717
+    "endTick": 2478
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2717,
-    "kills": 947,
+    "activeTicks": 2478,
+    "kills": 628,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -2453,9 +2507,9 @@
       "after": 24
      }
     ],
-    "score": 10039,
+    "score": 6857,
     "stars": 3,
-    "digest": "c5b07434"
+    "digest": "94b7266c"
    }
   },
   {
@@ -2500,17 +2554,17 @@
       9
      ],
      [
-      1530,
+      1592,
       0
      ]
     ],
-    "endTick": 1548
+    "endTick": 1619
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1548,
-    "kills": 263,
+    "activeTicks": 1619,
+    "kills": 235,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 0,
@@ -2536,7 +2590,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "de797a40"
+    "digest": "90dfc5ad"
    }
   },
   {
@@ -2593,13 +2647,13 @@
       0
      ]
     ],
-    "endTick": 2606
+    "endTick": 2538
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2606,
-    "kills": 930,
+    "activeTicks": 2538,
+    "kills": 784,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -2629,9 +2683,9 @@
       "after": 24
      }
     ],
-    "score": 9873,
+    "score": 8415,
     "stars": 3,
-    "digest": "02af33ec"
+    "digest": "c5c395c9"
    }
   },
   {
@@ -2676,17 +2730,17 @@
       9
      ],
      [
-      1552,
+      1629,
       0
      ]
     ],
-    "endTick": 1578
+    "endTick": 1650
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1578,
-    "kills": 300,
+    "activeTicks": 1650,
+    "kills": 310,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 0,
@@ -2712,7 +2766,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "4dbb4b1e"
+    "digest": "c54e869b"
    }
   },
   {
@@ -2769,13 +2823,13 @@
       0
      ]
     ],
-    "endTick": 2659
+    "endTick": 2597
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2659,
-    "kills": 907,
+    "activeTicks": 2597,
+    "kills": 788,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -2805,9 +2859,9 @@
       "after": 24
      }
     ],
-    "score": 9641,
+    "score": 8453,
     "stars": 3,
-    "digest": "59863720"
+    "digest": "81657280"
    }
   },
   {
@@ -2852,17 +2906,17 @@
       9
      ],
      [
-      1587,
+      1657,
       0
      ]
     ],
-    "endTick": 1606
+    "endTick": 1678
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1606,
-    "kills": 287,
+    "activeTicks": 1678,
+    "kills": 309,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 0,
@@ -2888,7 +2942,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "258239a3"
+    "digest": "96ce4910"
    }
   },
   {
@@ -2951,7 +3005,7 @@
     "outcome": "WON",
     "lossReason": null,
     "activeTicks": 2549,
-    "kills": 789,
+    "kills": 718,
     "bossDefeats": 1,
     "escapes": 0,
     "survivors": 24,
@@ -2981,9 +3035,9 @@
       "after": 24
      }
     ],
-    "score": 8965,
+    "score": 8255,
     "stars": 3,
-    "digest": "daebf050"
+    "digest": "fe214d77"
    }
   },
   {
@@ -3028,17 +3082,17 @@
       9
      ],
      [
-      1660,
+      1714,
       0
      ]
     ],
-    "endTick": 1675
+    "endTick": 1738
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1675,
-    "kills": 290,
+    "activeTicks": 1738,
+    "kills": 317,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 0,
@@ -3064,7 +3118,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "3e2d595e"
+    "digest": "a1fcb5bf"
    }
   },
   {
@@ -3121,13 +3175,13 @@
       0
      ]
     ],
-    "endTick": 2706
+    "endTick": 2656
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2706,
-    "kills": 870,
+    "activeTicks": 2656,
+    "kills": 789,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -3157,9 +3211,9 @@
       "after": 24
      }
     ],
-    "score": 9269,
+    "score": 8461,
     "stars": 3,
-    "digest": "4e74ed6c"
+    "digest": "6b1640e9"
    }
   },
   {
@@ -3178,27 +3232,15 @@
      [
       454,
       0
-     ],
-     [
-      666,
-      -9
-     ],
-     [
-      756,
-      0
-     ],
-     [
-      758,
-      200
      ]
     ],
-    "endTick": 873
+    "endTick": 607
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 873,
-    "kills": 53,
+    "activeTicks": 607,
+    "kills": 46,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 0,
@@ -3212,7 +3254,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "7e4fb93f"
+    "digest": "87dd8ede"
    }
   },
   {
@@ -3269,13 +3311,13 @@
       0
      ]
     ],
-    "endTick": 2763
+    "endTick": 2716
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2763,
-    "kills": 853,
+    "activeTicks": 2716,
+    "kills": 789,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -3305,9 +3347,9 @@
       "after": 24
      }
     ],
-    "score": 9097,
+    "score": 8459,
     "stars": 3,
-    "digest": "3930b4c5"
+    "digest": "0669130f"
    }
   },
   {
@@ -3326,31 +3368,15 @@
      [
       465,
       0
-     ],
-     [
-      684,
-      -9
-     ],
-     [
-      774,
-      0
-     ],
-     [
-      779,
-      200
-     ],
-     [
-      929,
-      0
      ]
     ],
-    "endTick": 999
+    "endTick": 704
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 999,
-    "kills": 70,
+    "activeTicks": 704,
+    "kills": 52,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 0,
@@ -3360,17 +3386,11 @@
       "lane": "R",
       "before": 1,
       "after": 3
-     },
-     {
-      "stationId": 2,
-      "lane": "R",
-      "before": 3,
-      "after": 6
      }
     ],
     "score": 0,
     "stars": 0,
-    "digest": "aeb045b5"
+    "digest": "62d6547a"
    }
   },
   {
@@ -3431,13 +3451,13 @@
       0
      ]
     ],
-    "endTick": 2644
+    "endTick": 2568
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2644,
-    "kills": 841,
+    "activeTicks": 2568,
+    "kills": 794,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -3467,9 +3487,9 @@
       "after": 24
      }
     ],
-    "score": 8981,
+    "score": 8514,
     "stars": 3,
-    "digest": "a999a0fd"
+    "digest": "f7bac350"
    }
   },
   {
@@ -3514,13 +3534,13 @@
       0
      ]
     ],
-    "endTick": 1568
+    "endTick": 1571
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1568,
-    "kills": 271,
+    "activeTicks": 1571,
+    "kills": 293,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 0,
@@ -3546,7 +3566,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "0b2ba366"
+    "digest": "7a4520b1"
    }
   },
   {
@@ -3603,13 +3623,13 @@
       0
      ]
     ],
-    "endTick": 2691
+    "endTick": 2629
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2691,
-    "kills": 825,
+    "activeTicks": 2629,
+    "kills": 798,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -3639,9 +3659,9 @@
       "after": 24
      }
     ],
-    "score": 8820,
+    "score": 8552,
     "stars": 3,
-    "digest": "fdf4ef21"
+    "digest": "af198760"
    }
   },
   {
@@ -3682,13 +3702,13 @@
       0
      ]
     ],
-    "endTick": 1545
+    "endTick": 1594
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1545,
-    "kills": 245,
+    "activeTicks": 1594,
+    "kills": 285,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 0,
@@ -3714,7 +3734,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "ef50dcbe"
+    "digest": "048f18e0"
    }
   },
   {
@@ -3771,13 +3791,13 @@
       0
      ]
     ],
-    "endTick": 2752
+    "endTick": 2689
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2752,
-    "kills": 825,
+    "activeTicks": 2689,
+    "kills": 803,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -3807,9 +3827,9 @@
       "after": 24
      }
     ],
-    "score": 8818,
+    "score": 8600,
     "stars": 3,
-    "digest": "13486c41"
+    "digest": "53ce9a9f"
    }
   },
   {
@@ -3830,15 +3850,15 @@
       0
      ]
     ],
-    "endTick": 618
+    "endTick": 656
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 618,
-    "kills": 25,
+    "activeTicks": 656,
+    "kills": 51,
     "bossDefeats": 0,
-    "escapes": 2,
+    "escapes": 1,
     "survivors": 0,
     "gateChoices": [
      {
@@ -3850,7 +3870,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "af8aaec4"
+    "digest": "3b8a70b9"
    }
   },
   {
@@ -3913,7 +3933,7 @@
     "outcome": "WON",
     "lossReason": null,
     "activeTicks": 2609,
-    "kills": 740,
+    "kills": 744,
     "bossDefeats": 1,
     "escapes": 0,
     "survivors": 24,
@@ -3943,9 +3963,9 @@
       "after": 24
      }
     ],
-    "score": 8473,
+    "score": 8513,
     "stars": 3,
-    "digest": "c2eb9bbe"
+    "digest": "e437a9ba"
    }
   },
   {
@@ -3966,13 +3986,13 @@
       0
      ]
     ],
-    "endTick": 717
+    "endTick": 644
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 717,
-    "kills": 31,
+    "activeTicks": 644,
+    "kills": 47,
     "bossDefeats": 0,
     "escapes": 2,
     "survivors": 0,
@@ -3986,7 +4006,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "e564418c"
+    "digest": "a7ebdc68"
    }
   },
   {
@@ -4051,13 +4071,13 @@
       0
      ]
     ],
-    "endTick": 2865
+    "endTick": 2807
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2865,
-    "kills": 795,
+    "activeTicks": 2807,
+    "kills": 808,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -4087,9 +4107,9 @@
       "after": 24
      }
     ],
-    "score": 8514,
+    "score": 8646,
     "stars": 3,
-    "digest": "3bccf84b"
+    "digest": "557dbc0f"
    }
   },
   {
@@ -4110,15 +4130,15 @@
       0
      ]
     ],
-    "endTick": 671
+    "endTick": 670
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 671,
-    "kills": 27,
+    "activeTicks": 670,
+    "kills": 49,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 1,
     "survivors": 0,
     "gateChoices": [
      {
@@ -4130,7 +4150,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "c9995801"
+    "digest": "8181b8f1"
    }
   },
   {
@@ -4195,13 +4215,13 @@
       0
      ]
     ],
-    "endTick": 2901
+    "endTick": 2868
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2901,
-    "kills": 780,
+    "activeTicks": 2868,
+    "kills": 808,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -4231,9 +4251,9 @@
       "after": 24
      }
     ],
-    "score": 8363,
+    "score": 8644,
     "stars": 3,
-    "digest": "fd3b3d42"
+    "digest": "ccc392f7"
    }
   },
   {
@@ -4254,13 +4274,13 @@
       0
      ]
     ],
-    "endTick": 812
+    "endTick": 691
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 812,
-    "kills": 34,
+    "activeTicks": 691,
+    "kills": 50,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 0,
@@ -4274,7 +4294,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "209787a4"
+    "digest": "80854860"
    }
   },
   {
@@ -4339,13 +4359,13 @@
       0
      ]
     ],
-    "endTick": 2931
+    "endTick": 2907
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2931,
-    "kills": 767,
+    "activeTicks": 2907,
+    "kills": 813,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -4375,9 +4395,9 @@
       "after": 24
      }
     ],
-    "score": 8232,
+    "score": 8693,
     "stars": 3,
-    "digest": "f0077967"
+    "digest": "b6932214"
    }
   },
   {
@@ -4402,13 +4422,13 @@
       200
      ]
     ],
-    "endTick": 924
+    "endTick": 931
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 924,
-    "kills": 35,
+    "activeTicks": 931,
+    "kills": 64,
     "bossDefeats": 0,
     "escapes": 1,
     "survivors": 0,
@@ -4422,7 +4442,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "6eb661ca"
+    "digest": "de75ee97"
    }
   },
   {
@@ -4487,13 +4507,13 @@
       0
      ]
     ],
-    "endTick": 2993
+    "endTick": 2964
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2993,
-    "kills": 752,
+    "activeTicks": 2964,
+    "kills": 813,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -4523,9 +4543,9 @@
       "after": 24
      }
     ],
-    "score": 8080,
+    "score": 8691,
     "stars": 3,
-    "digest": "f01444af"
+    "digest": "c3fdd91a"
    }
   },
   {
@@ -4544,21 +4564,17 @@
      [
       508,
       0
-     ],
-     [
-      866,
-      200
      ]
     ],
-    "endTick": 1008
+    "endTick": 703
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1008,
-    "kills": 45,
+    "activeTicks": 703,
+    "kills": 50,
     "bossDefeats": 0,
-    "escapes": 1,
+    "escapes": 0,
     "survivors": 0,
     "gateChoices": [
      {
@@ -4570,7 +4586,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "d2f82b88"
+    "digest": "c0131548"
    }
   },
   {
@@ -4635,13 +4651,13 @@
       0
      ]
     ],
-    "endTick": 3044
+    "endTick": 3033
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 3044,
-    "kills": 741,
+    "activeTicks": 3033,
+    "kills": 855,
     "bossDefeats": 0,
     "escapes": 0,
     "survivors": 24,
@@ -4671,9 +4687,9 @@
       "after": 24
      }
     ],
-    "score": 7968,
+    "score": 9108,
     "stars": 3,
-    "digest": "c4c17989"
+    "digest": "bf63236f"
    }
   },
   {
@@ -4692,25 +4708,17 @@
      [
       519,
       0
-     ],
-     [
-      887,
-      200
-     ],
-     [
-      1037,
-      0
      ]
     ],
-    "endTick": 1090
+    "endTick": 668
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1090,
-    "kills": 48,
+    "activeTicks": 668,
+    "kills": 46,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 1,
     "survivors": 0,
     "gateChoices": [
      {
@@ -4718,17 +4726,11 @@
       "lane": "R",
       "before": 1,
       "after": 3
-     },
-     {
-      "stationId": 2,
-      "lane": "R",
-      "before": 1,
-      "after": 2
      }
     ],
     "score": 0,
     "stars": 0,
-    "digest": "d621149e"
+    "digest": "a08acae5"
    }
   },
   {
@@ -4799,7 +4801,7 @@
     "outcome": "WON",
     "lossReason": null,
     "activeTicks": 2909,
-    "kills": 746,
+    "kills": 798,
     "bossDefeats": 1,
     "escapes": 0,
     "survivors": 24,
@@ -4829,9 +4831,9 @@
       "after": 24
      }
     ],
-    "score": 8523,
+    "score": 9043,
     "stars": 3,
-    "digest": "3630dc9f"
+    "digest": "adad5aab"
    }
   },
   {
@@ -4850,21 +4852,17 @@
      [
       519,
       0
-     ],
-     [
-      887,
-      200
      ]
     ],
-    "endTick": 982
+    "endTick": 745
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 982,
-    "kills": 40,
+    "activeTicks": 745,
+    "kills": 55,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 1,
     "survivors": 0,
     "gateChoices": [
      {
@@ -4876,7 +4874,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "816b1065"
+    "digest": "ec8dce9c"
    }
   },
   {

@@ -44,13 +44,15 @@ for (const id of Object.keys(CAMPAIGN)) {
   const ok = (hp: number, q: number) => {
     const a = play(hp, q);
     if (a.outcome !== "WON" || a.survivors < want) return false;
-    // Forgiveness: on L01-L02 a player who never steers still wins; later, one weapon behind still wins.
-    return n <= 2 ? play(hp, q, w, "idle").outcome === "WON" : play(hp, q, behind(n)).outcome === "WON";
+    // Forgiveness: on L01-L02 a player who never steers still wins; L03-L20, one weapon behind still wins.
+    // From L21 the current free-path weapon is required (higher levels demand better weapons).
+    if (n <= 2) return play(hp, q, w, "idle").outcome === "WON";
+    return n > 20 || play(hp, q, behind(n)).outcome === "WON";
   };
   // Smallest q meeting the density floor.
   let qMin = 20;
   // Hordes never shrink much from one level to the next (higher levels bring larger hordes).
-  const floorSpawns = Math.max(densityFloor(n) * lenM, prevSpawns * 0.97);
+  const floorSpawns = Math.max(densityFloor(n) * lenM, prevSpawns);
   while (campaignLevel(id, "v3", 100, qMin).horde!.length < floorSpawns && qMin < 3000) qMin += 10;
   const cap = Math.min(2.2 * lenM, prevSpawns ? prevSpawns * 1.3 + 20 : Infinity);
   let qMax = qMin;

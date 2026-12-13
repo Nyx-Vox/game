@@ -1,6 +1,7 @@
 import { BOSSES, CAMPAIGN, WEAPONS, dev, type BossId, type EnemyType, type Sim, type SimEvent, type WeaponId } from "@breakline/sim";
 import { Game, type Mode } from "./game";
 import type { EngineKind, Tier } from "./renderer";
+import { audio } from "./audio";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>("view");
@@ -129,7 +130,12 @@ async function startGame(mode: Mode, tier: Tier, engine: EngineKind, countdown =
   return g;
 }
 
+const soundBox = $<HTMLInputElement>("sound");
+soundBox.checked = !audio.muted;
+soundBox.addEventListener("change", () => audio.setMuted(!soundBox.checked));
+window.addEventListener("keydown", (e) => { if (e.key === "m" || e.key === "M") { audio.setMuted(!audio.muted); soundBox.checked = !audio.muted; } });
 $("start").addEventListener("click", () => {
+  audio.unlock();
   void startGame(modeSel.value, $<HTMLSelectElement>("tier").value as Tier, $<HTMLSelectElement>("engine").value as EngineKind, true,
     weaponSel.value as WeaponId, $<HTMLInputElement>("god").checked)
     .catch((e: unknown) => { report.textContent = String(e); menu.hidden = false; });
@@ -199,6 +205,7 @@ async function auto() {
     const weapon = (params.get("weapon") ?? undefined) as WeaponId | undefined;
     const g = await startGame(mode, tier, eng, false, weapon, params.has("god"));
     if (params.has("stats")) hud.hidden = false;
+    if (params.has("squad")) { dev.addSoldiers(g.sim, Math.max(0, Number(params.get("squad")) - 1)); g.devModified = true; }
     const secs = Number(params.get("bench") ?? 0);
     if (params.has("losecontext")) {
       setTimeout(() => {

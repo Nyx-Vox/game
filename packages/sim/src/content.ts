@@ -106,6 +106,8 @@ export const HORDE_SEGMENTS = [3, 20, 40, 60, 80, 97] as const;
 export const HORDE_SEGMENT_WEIGHT = [20, 55, 110, 190, 290] as const;
 /** First horde spawn is never closer than this to the start line (the opening pressure). */
 export const HORDE_FIRST_Z = 1400;
+/** Baseline trickle so no stretch of road is ever empty: one weak walker (batch type 1) per this many cm. */
+export const HORDE_TRICKLE_CM = 350;
 /** Boss walks in with the crowd at this share of the route (horde mode). */
 export const HORDE_BOSS_PCT = 78;
 
@@ -124,6 +126,8 @@ export function buildHorde(route: number, waveSet: string, qtyPct: number, seed:
     const segPct = floorDiv(qtyPct * HORDE_SEGMENT_WEIGHT[i]!, 100);
     const types: EnemyType[] = [];
     for (const [t, n] of batches[i]!) for (let k = 0; k < Math.max(1, floorDiv(n * segPct, 100)); k++) types.push(t);
+    const trickle = floorDiv(end - start, HORDE_TRICKLE_CM);
+    for (let k = 0; k < trickle; k++) types.push(batches[i]![0]![0]);
     for (let k = types.length - 1; k > 0; k--) {
       const j = next() % (k + 1);
       const tmp = types[k]!;
