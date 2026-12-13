@@ -14,9 +14,11 @@
     "typecheck": "tsc -p packages/sim && tsc -p apps/spike --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "bench:validator": "sh scripts/bench-validator.sh",
+    "bench:validator": "esbuild scripts/bench-validator.ts --bundle --platform=node --format=esm --outfile=dist/bench-validator.mjs --log-level=warning && node dist/bench-validator.mjs",
     "fixtures:update": "tsx scripts/update-fixtures.ts",
-    "parity": "tsx scripts/parity.ts"
+    "parity": "tsx scripts/parity.ts",
+    "balance:tune": "tsx scripts/tune-balance.ts",
+    "balance:report": "tsx scripts/balance-report.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

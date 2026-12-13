@@ -10,7 +10,7 @@ import type {
   Batch, BossState, Enemy, EnemyType, GateOp, LevelConfig, LossReason, Phase, QueuedSpawn, RunResult, SimEvent, Soldier, WeaponStats,
 } from "./types";
 
-export const SIM_VERSION = "0.1.0-spike";
+export const SIM_VERSION = "0.2.0";
 export const TICK_HZ = 30;
 export const HARD_CAP_TICKS = 5400;
 export const ARENA_TICKS = 1350;
@@ -247,7 +247,8 @@ function spawnBoss(sim: Sim): void {
   const s = sim.state;
   const stats = BOSSES[sim.level.bossId!];
   const id = s.nextEnemyId++;
-  s.enemies.push({ id, type: "BOSS", hp: stats.hp, maxHp: stats.hp, x: 0, z: s.anchorZ + BOSS_SPAWN_AHEAD, remX: 0, remZ: 0, atkCd: -1, targetId: 0, radius: BOSS_BODY.radius });
+  const bossHp = Math.max(1, floorDiv(stats.hp * (sim.level.bossHpPct ?? 100), 100));
+  s.enemies.push({ id, type: "BOSS", hp: bossHp, maxHp: bossHp, x: 0, z: s.anchorZ + BOSS_SPAWN_AHEAD, remX: 0, remZ: 0, atkCd: -1, targetId: 0, radius: BOSS_BODY.radius });
   s.boss = { enemyId: id, stats, age: 0, telegraphStart: -1, regionXMin: 0, regionXMax: 0, patternIndex: 0, summonsDone: 0 };
   s.bossSpawned = true;
 }
@@ -358,6 +359,10 @@ function tick(sim: Sim, target: number): void {
     if (!tgt) break;
     e.targetId = tgt.id;
     const contact = e.radius + SOLDIER_RADIUS + st.reach;
+    if (e.atkCd >= 0) {
+      // ADR-0001 rev 2: an enemy already in contact latches on and keeps pace with the squad.
+      e.z += s.anchorZ - prevAnchorZ;
+    }
     if (dist2(e.x, e.z, tgt.x, tgt.z) > contact * contact) {
       // Inlined accumulate() (hot path, avoids tuple allocation).
       const tx = e.remX + st.speedX;
@@ -398,12 +403,14 @@ function tick(sim: Sim, target: number): void {
     const contact = e.radius + SOLDIER_RADIUS + st.reach;
     if (!tgt || tgt.hp <= 0 || dist2(e.x, e.z, tgt.x, tgt.z) > contact * contact) { e.atkCd = -1; continue; }
     if (e.type === "BOSS" && inTelegraph) continue; // patterns replace contact attacks on telegraph/strike ticks
-    if (e.atkCd < 0) { e.atkCd = st.attackTicks; continue; } // first attack after a full interval
+    // v1: first attack after a full interval (02 §4). v2 balance: short wind-up (ADR-0005).
+    if (e.atkCd < 0) { e.atkCd = lvl.firstAttackTicks ?? st.attackTicks; continue; }
     e.atkCd--;
     if (e.atkCd > 0) continue;
     e.atkCd = st.attackTicks;
-    if (!lvl.invulnerableSquad) tgt.hp = Math.max(0, tgt.hp - st.damage);
-    ev.push({ t: "soldierHit", soldierId: tgt.id, damage: st.damage });
+    const dmg = Math.max(1, floorDiv(st.damage * (lvl.dmgPct ?? 100), 100));
+    if (!lvl.invulnerableSquad) tgt.hp = Math.max(0, tgt.hp - dmg);
+    ev.push({ t: "soldierHit", soldierId: tgt.id, damage: dmg });
   }
 
   // (7) remove dead/escaped, update counters, boss summons.

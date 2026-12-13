@@ -1,12 +1,15 @@
-/** Regenerates golden replay fixtures (all 30 levels x greedy/poor bot, W01) plus a stress fixture. */
+/** Regenerates golden replay fixtures (all 30 levels x greedy/poor bot on the free weapon path) plus a stress fixture. */
 import { writeFileSync, mkdirSync } from "node:fs";
+import { freeWeaponAt } from "./tune-balance-path";
 import { CAMPAIGN, WEAPONS, campaignLevel, playBot, stressLevel, createSim, runInputs, result, SIM_VERSION } from "../packages/sim/src/index";
 
 const out: unknown[] = [];
 for (const id of Object.keys(CAMPAIGN)) {
+  // Good gates on the free weapon path, and poor gates on the same weapon.
+  const w = freeWeaponAt(Number(id.slice(1)));
   for (const kind of ["greedy", "poor"] as const) {
-    const { replay, result } = playBot(campaignLevel(id), WEAPONS.W01, kind);
-    out.push({ name: `${id}-${kind}-W01`, levelId: id, weaponId: "W01", replay, expected: result });
+    const { replay, result } = playBot(campaignLevel(id), WEAPONS[w], kind);
+    out.push({ name: `${id}-${kind}-${w}`, levelId: id, weaponId: w, replay, expected: result });
   }
 }
 // Stress: full 5400-tick worst case with scripted weaving input.

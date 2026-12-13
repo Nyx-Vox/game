@@ -3,6 +3,7 @@
  * Spike note: 07 puts this in packages/content; it lives beside the sim until G4.
  */
 import { floorDiv } from "./fixed";
+import { BALANCE_V2 } from "./balance-v2";
 import type { Batch, BossId, EnemyType, GateOp, Hazard, LevelConfig, Station, Wave } from "./types";
 
 const add = (n: number): GateOp => ({ kind: "add", n });
@@ -83,10 +84,19 @@ export function scaleBatch(batch: Batch, qtyPct: number): Batch {
   return batch.map(([t, n]) => [t, Math.max(1, floorDiv(n * qtyPct, 100))]);
 }
 
-export function campaignLevel(levelId: string): LevelConfig {
+/** Balance v2 globals (ADR-0005): contact damage x2 and a 0.2 s wind-up before the first bite. */
+export const V2_DAMAGE_PCT = 200;
+export const V2_FIRST_ATTACK_TICKS = 6;
+
+export type BalanceVersion = "v1" | "v2";
+/** Balance in force for the campaign. v1 = 03 tables as written; v2 = tuned (docs/adr/0005). */
+export const CURRENT_BALANCE: BalanceVersion = "v2";
+
+export function campaignLevel(levelId: string, balance: BalanceVersion = CURRENT_BALANCE, overrideHpPct?: number): LevelConfig {
   const row = CAMPAIGN[levelId];
   if (!row) throw new Error(`unknown level ${levelId}`);
-  const [lenM, gateSet, waveSet, hpPct, qtyPct, hazardSet, bossId, parS] = row;
+  const [lenM, gateSet, waveSet, docHpPct, qtyPct, hazardSet, bossId, parS] = row;
+  const hpPct = overrideHpPct ?? (balance === "v2" ? (BALANCE_V2[levelId] ?? docHpPct) : docHpPct);
   const route = lenM * 100;
   const gates = GATE_SETS[gateSet]!;
   const waves = WAVE_SETS[waveSet]!;
@@ -105,6 +115,8 @@ export function campaignLevel(levelId: string): LevelConfig {
     hazards,
     arenaWave: bossId ? null : scaleBatch(waves[4]!, qtyPct),
     bossId,
+    bossHpPct: balance === "v1" && overrideHpPct === undefined ? 100 : hpPct,
+    ...(balance === "v2" ? { dmgPct: V2_DAMAGE_PCT, firstAttackTicks: V2_FIRST_ATTACK_TICKS } : {}),
   };
 }
 

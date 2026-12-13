@@ -10,7 +10,7 @@ const golden = JSON.parse(readFileSync("packages/sim/fixtures/golden.json", "utf
   fixtures: Array<{ name: string; levelId: string; weaponId: string; replay: Replay }>;
 };
 const runs = Number(process.argv[2] ?? 30);
-const pick = ["STRESS-weave-W05", "L30-greedy-W01", "L29-greedy-W01", "L06-greedy-W01", "L01-greedy-W01"];
+const pick = ["STRESS-weave-W05", "L30-greedy-W15", "L29-greedy-W15", "L06-greedy-W05", "L01-greedy-W01"];
 const pct = (a: number[], p: number) => a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.ceil((p / 100) * a.length) - 1)]!;
 console.log(`node ${process.version}, ${runs} runs each`);
 for (const name of pick) {

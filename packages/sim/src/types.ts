@@ -74,6 +74,12 @@ export interface LevelConfig {
   /** Arena wave for non-boss levels; null on boss levels. */
   arenaWave: Batch | null;
   bossId: BossId | null;
+  /** Balance v2: boss HP scales with this percent (03 table HP x bossHpPct / 100). Default 100. */
+  bossHpPct?: number;
+  /** Balance v2: regular/boss contact damage percent. Default 100. */
+  dmgPct?: number;
+  /** Balance v2: ticks from first contact to first attack (v1 = the enemy's full attack interval). */
+  firstAttackTicks?: number;
   /** Spike/bench extensions. Real campaign levels leave these at defaults. */
   startSoldiers?: number;
   invulnerableSquad?: boolean;
