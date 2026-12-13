@@ -5,10 +5,11 @@
 import type { AbstractEngine } from "@babylonjs/core";
 import {
   ANCHOR_CLAMP, LATERAL_STEP, ReplayRecorder, WEAPONS, campaignLevel, createSim, result, stressLevel, type LevelConfig, type Replay, type RunResult, type Sim,
+  type SimEvent, type WeaponId,
 } from "@breakline/sim";
 import { GameRenderer, createEngine, type EngineKind, type Tier } from "./renderer";
 
-export type Mode = "L01" | "L06" | "L30" | "STRESS";
+export type Mode = string; // "L01".."L30" or "STRESS"
 const STEP_MS = 1000 / 30;
 const MAX_STEPS_PER_FRAME = 5;
 const MAX_BACKLOG_MS = 250;
@@ -17,6 +18,7 @@ export interface FrameSample { t: number; frameMs: number; simMs: number; steps:
 
 export interface GameHooks {
   onHud(text: string): void;
+  onState?(sim: Sim, events: SimEvent[]): void;
   onBanner(text: string | null): void;
   onPause(reason: string): void;
   onEnd(res: RunResult, replay: Replay): void;
@@ -44,15 +46,27 @@ export class Game {
   private disposers: Array<() => void> = [];
   private ended = false;
   private hudAt = 0;
+  /** Developer time scale (1 = real time). Changes how fast ticks are fed, never the tick itself. */
+  timeScale = 1;
+  /** Set when dev tools changed the run; such runs never count as verified replays. */
+  devModified = false;
 
-  constructor(private canvas: HTMLCanvasElement, readonly mode: Mode, readonly tier: Tier, private hooks: GameHooks, private opts: { countdown: boolean } = { countdown: true }) {}
+  constructor(
+    private canvas: HTMLCanvasElement,
+    readonly mode: Mode,
+    readonly tier: Tier,
+    private hooks: GameHooks,
+    private opts: { countdown: boolean; weapon?: WeaponId; god?: boolean } = { countdown: true },
+  ) {}
 
   async init(kind: EngineKind): Promise<void> {
     const { engine, actual } = await createEngine(this.canvas, kind, this.tier);
     this.engine = engine;
     this.engineKind = actual;
     const level = levelFor(this.mode);
-    this.sim = createSim(level, this.mode === "STRESS" ? WEAPONS.W05 : WEAPONS.W01);
+    if (this.opts.god) { level.invulnerableSquad = true; this.devModified = true; }
+    const weapon = this.opts.weapon ?? (this.mode === "STRESS" ? "W05" : "W01");
+    this.sim = createSim(level, WEAPONS[weapon]);
     this.renderer = new GameRenderer(engine, level, this.tier);
     this.renderer.snapshot();
     this.renderer.afterStep(this.sim);
@@ -131,20 +145,22 @@ export class Game {
         this.hooks.onBanner(String(Math.ceil((this.countdownUntil - now) / 1000)));
       } else {
         if (this.countdownUntil) { this.countdownUntil = 0; this.hooks.onBanner(null); }
-        this.acc += dt;
+        this.acc += dt * this.timeScale;
         const t0 = performance.now();
-        while (this.acc >= STEP_MS && steps < MAX_STEPS_PER_FRAME && !this.sim.isOver()) {
+        const maxSteps = MAX_STEPS_PER_FRAME * Math.max(1, Math.ceil(this.timeScale));
+        while (this.acc >= STEP_MS && steps < maxSteps && !this.sim.isOver()) {
           if (this.keyDir !== 0) this.target = clampT(this.target + this.keyDir * LATERAL_STEP);
           const tq = Math.trunc(this.target);
           this.recorder.record(this.sim.state.tick, tq);
           this.renderer.snapshot();
           this.sim.step(tq);
           this.renderer.afterStep(this.sim);
+          this.hooks.onState?.(this.sim, this.sim.events);
           this.acc -= STEP_MS;
           steps++;
         }
         simMs = performance.now() - t0;
-        if (this.acc > MAX_BACKLOG_MS) {
+        if (this.acc > MAX_BACKLOG_MS * Math.max(1, this.timeScale)) {
           this.acc = 0;
           this.pause("Paused: this device fell behind the 30 Hz simulation (performance warning).");
         }
@@ -157,7 +173,7 @@ export class Game {
     }
     const alpha = this.paused ? 1 : Math.min(1, this.acc / STEP_MS);
     const r0 = performance.now();
-    this.renderer.render(this.sim, alpha, this.paused ? 0 : dt / 1000);
+    this.renderer.render(this.sim, alpha, this.paused ? 0 : (dt / 1000) * this.timeScale);
     const frameMs = dt;
     this.samples.push({ t: now, frameMs, simMs, steps });
     if (this.samples.length > 20000) this.samples.splice(0, 10000);

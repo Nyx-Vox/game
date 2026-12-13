@@ -1,3 +1,4 @@
+import { BOSSES, CAMPAIGN, WEAPONS, dev, type BossId, type EnemyType, type Sim, type SimEvent, type WeaponId } from "@breakline/sim";
 import { Game, type Mode } from "./game";
 import type { EngineKind, Tier } from "./renderer";
 
@@ -8,14 +9,82 @@ const banner = $("banner");
 const menu = $("menu");
 const pauseBox = $("pause");
 const report = $("report");
+const devBox = $("dev");
+const gameHud = $("gameHud");
+const ctrls = document.querySelector<HTMLElement>(".ctrls")!;
 const params = new URLSearchParams(location.search);
 
 let game: Game | null = null;
 declare global { interface Window { __bench?: unknown; __parity?: unknown; __cycles?: unknown; __game?: Game | null } }
 
+// ---------- menu population ----------
+/** Free (no-payment) weapon path, ADR-0005: the default weapon for each level. */
+const FREE_PATH: Array<[number, WeaponId]> = [[1, "W01"], [3, "W03"], [5, "W05"], [11, "W08"], [15, "W10"], [21, "W13"], [27, "W15"]];
+const freeWeaponAt = (n: number): WeaponId => FREE_PATH.filter(([l]) => l <= n).pop()![1];
+const modeSel = $<HTMLSelectElement>("mode");
+const weaponSel = $<HTMLSelectElement>("weapon");
+for (const id of Object.keys(CAMPAIGN)) {
+  const row = CAMPAIGN[id]!;
+  const o = document.createElement("option");
+  o.value = id;
+  o.textContent = `${id} · world ${Number(id.slice(1)) <= 10 ? "A" : Number(id.slice(1)) <= 20 ? "B" : "C"}${row[6] ? ` · boss ${row[6]}` : ""}`;
+  modeSel.append(o);
+}
+modeSel.append(new Option("Stress: 120 enemies + 24 squad + boss", "STRESS"));
+for (const w of Object.values(WEAPONS)) weaponSel.append(new Option(`${w.id} · ${w.mode} · dmg ${w.damage} · ${(30 / w.intervalTicks).toFixed(1)}/s`, w.id));
+const syncWeapon = () => { weaponSel.value = modeSel.value === "STRESS" ? "W05" : freeWeaponAt(Number(modeSel.value.slice(1))); };
+modeSel.addEventListener("change", syncWeapon);
+modeSel.value = params.get("mode") ?? "L01";
+syncWeapon();
+
+// ---------- HUD ----------
 function setBanner(text: string | null) {
   banner.hidden = text === null;
   if (text !== null) banner.textContent = text;
+}
+
+function pop(text: string, good: boolean) {
+  const el = document.createElement("div");
+  el.className = `pop ${good ? "good" : "bad"}`;
+  el.textContent = text;
+  $("pops").append(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
+let lastSquad = -1;
+function onState(sim: Sim, events: SimEvent[]) {
+  const s = sim.state;
+  const route = sim.level.routeLengthCm;
+  ($("hudProgress") as HTMLElement).style.width = `${Math.min(100, (s.anchorZ / route) * 100)}%`;
+  if (s.soldiers.length !== lastSquad) {
+    const badge = $("squadBadge");
+    $("hudSquad").textContent = String(s.soldiers.length);
+    badge.classList.remove("bump");
+    void badge.offsetWidth;
+    if (s.soldiers.length > lastSquad && lastSquad >= 0) badge.classList.add("bump");
+    lastSquad = s.soldiers.length;
+  }
+  for (const ev of events) {
+    if (ev.t === "gate") {
+      const d = ev.after - ev.before;
+      pop(d > 0 ? `+${d} recruits` : d < 0 ? `−${-d} soldiers` : "Squad full", d >= 0);
+    } else if (ev.t === "arena") pop("Extraction zone: clear it!", true);
+    else if (ev.t === "telegraph") pop("Dodge!", false);
+  }
+  // Keep the squad counter floating just above the front of the formation.
+  if (game) {
+    const pt = game.renderer.screenOf(s.anchorX, 2.3, s.anchorZ);
+    const badge = $("squadBadge");
+    badge.style.left = `${pt.x}px`;
+    badge.style.top = `${pt.y}px`;
+    badge.style.bottom = "auto";
+  }
+  const bossEnemy = s.boss ? s.enemies.find((e) => e.id === s.boss!.enemyId) : undefined;
+  $("bossBar").hidden = !bossEnemy;
+  if (bossEnemy && s.boss) {
+    $("bossName").textContent = `${s.boss.stats.id} · ${({ B1: "BREAKER", B2: "VENOM", B3: "IRONHIDE", B4: "BROODKEEPER", B5: "COLOSSUS" } as const)[s.boss.stats.id]}`;
+    ($("bossFill") as HTMLElement).style.width = `${(bossEnemy.hp / bossEnemy.maxHp) * 100}%`;
+  }
 }
 
 function download(name: string, data: unknown) {
@@ -27,32 +96,46 @@ function download(name: string, data: unknown) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-async function startGame(mode: Mode, tier: Tier, engine: EngineKind, countdown = true): Promise<Game> {
+function showPlaying(on: boolean) {
+  gameHud.hidden = !on;
+  ctrls.hidden = !on;
+  if (!on) { devBox.hidden = true; hud.hidden = true; }
+}
+
+async function startGame(mode: Mode, tier: Tier, engine: EngineKind, countdown = true, weapon?: WeaponId, god = false): Promise<Game> {
   game?.dispose();
+  lastSquad = -1;
+  $("pops").replaceChildren();
   const g = new Game(canvas, mode, tier, {
     onHud: (t) => (hud.textContent = t),
+    onState,
     onBanner: setBanner,
     onPause: (reason) => { $("pauseText").textContent = reason; pauseBox.hidden = false; },
     onEnd: (res) => {
-      setBanner(`${res.outcome === "WON" ? "Extraction complete" : `Defeated (${res.lossReason})`} · score ${res.score} · stars ${res.stars}`);
+      const tag = g.devModified ? " (dev-modified)" : "";
+      setBanner(`${res.outcome === "WON" ? "Extraction complete" : `Defeated: ${res.lossReason?.toLowerCase().replace("_", " ")}`}\nscore ${res.score} · ${"★".repeat(res.stars)}${"☆".repeat(3 - res.stars)}${tag}`);
       report.textContent = JSON.stringify(res, null, 1);
-      setTimeout(() => { menu.hidden = false; }, 1500);
+      setTimeout(() => { menu.hidden = false; showPlaying(false); }, 1800);
     },
-  }, { countdown });
+  }, { countdown, ...(weapon ? { weapon } : {}), god });
   await g.init(engine);
   menu.hidden = true;
+  showPlaying(true);
   g.start();
   game = g;
   window.__game = g;
+  $("hudLevel").textContent = mode === "STRESS" ? "STRESS" : mode;
+  onState(g.sim, []);
   return g;
 }
 
 $("start").addEventListener("click", () => {
-  void startGame($<HTMLSelectElement>("mode").value as Mode, $<HTMLSelectElement>("tier").value as Tier, $<HTMLSelectElement>("engine").value as EngineKind)
+  void startGame(modeSel.value, $<HTMLSelectElement>("tier").value as Tier, $<HTMLSelectElement>("engine").value as EngineKind, true,
+    weaponSel.value as WeaponId, $<HTMLInputElement>("god").checked)
     .catch((e: unknown) => { report.textContent = String(e); menu.hidden = false; });
 });
 $("resume").addEventListener("click", () => { pauseBox.hidden = true; game?.resume(); });
-$("quit").addEventListener("click", () => { pauseBox.hidden = true; game?.dispose(); game = null; setBanner(null); menu.hidden = false; });
+$("quit").addEventListener("click", () => { pauseBox.hidden = true; game?.dispose(); game = null; setBanner(null); menu.hidden = false; showPlaying(false); });
 $("trace").addEventListener("click", () => { if (game) download(`breakline-trace-${game.mode}-${game.tier}-${Date.now()}.json`, game.trace()); });
 $("btnPause").addEventListener("click", () => game?.pause("Paused."));
 for (const [id, dir] of [["btnL", -1], ["btnR", 1]] as const) {
@@ -60,6 +143,19 @@ for (const [id, dir] of [["btnL", -1], ["btnR", 1]] as const) {
   b.addEventListener("pointerdown", () => game?.setButtonDir(dir));
   for (const ev of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(ev, () => game?.setButtonDir(0));
 }
+
+// ---------- developer tools ----------
+const toggleDev = () => { if (game) devBox.hidden = !devBox.hidden; };
+$("btnDev").addEventListener("click", toggleDev);
+window.addEventListener("keydown", (e) => { if (e.key === "`") toggleDev(); });
+const touch = () => { if (game) { game.devModified = true; $("devNote").textContent = "This run is dev-modified (no rewards)."; } };
+$<HTMLSelectElement>("devSpeed").addEventListener("change", (e) => { if (game) game.timeScale = Number((e.target as HTMLSelectElement).value); });
+$("devSpawn").addEventListener("click", () => { if (game) { touch(); dev.spawn(game.sim, $<HTMLSelectElement>("devEnemy").value as EnemyType, 10); } });
+$("devBoss").addEventListener("click", () => { if (game) { touch(); dev.boss(game.sim, $<HTMLSelectElement>("devBossId").value as BossId); } });
+$("devRecruit").addEventListener("click", () => { if (game) { touch(); dev.addSoldiers(game.sim, 5); } });
+$("devKill").addEventListener("click", () => { if (game) { touch(); dev.killAll(game.sim); } });
+$("devStats").addEventListener("click", () => { hud.hidden = !hud.hidden; });
+void BOSSES;
 
 /** WP1-E: create/run/dispose 10 times and report JS heap growth (Chrome exposes performance.memory). */
 async function disposalCycles(n = 10): Promise<object> {
@@ -77,6 +173,7 @@ async function disposalCycles(n = 10): Promise<object> {
     report.textContent = rows.map((r) => `cycle ${r.cycle}: heap ${r.heapMB} MB`).join("\n");
   }
   menu.hidden = false;
+  showPlaying(false);
   const base = rows[1]?.heapMB ?? rows[0]!.heapMB;
   const last = rows[rows.length - 1]!.heapMB;
   const out = { rows, warmedBaselineMB: base, finalMB: last, growthPct: +(((last - base) / base) * 100).toFixed(1), gcExposed: !!gc };
@@ -86,7 +183,7 @@ async function disposalCycles(n = 10): Promise<object> {
 }
 $("cycle").addEventListener("click", () => void disposalCycles());
 
-// Automation hooks for local evidence runs (see README "Evidence").
+// ---------- automation hooks for local evidence runs (README "Evidence") ----------
 async function auto() {
   if (params.has("parity")) {
     const { runParity } = await import("./parity");
@@ -96,10 +193,12 @@ async function auto() {
   }
   if (params.has("cycles")) { await disposalCycles(Number(params.get("cycles")) || 10); return; }
   if (params.has("auto")) {
-    const mode = (params.get("mode") ?? "STRESS") as Mode;
+    const mode = params.get("mode") ?? "STRESS";
     const tier = (params.get("tier") ?? "low") as Tier;
     const eng = (params.get("engine") ?? "webgl2") as EngineKind;
-    const g = await startGame(mode, tier, eng, false);
+    const weapon = (params.get("weapon") ?? undefined) as WeaponId | undefined;
+    const g = await startGame(mode, tier, eng, false, weapon, params.has("god"));
+    if (params.has("stats")) hud.hidden = false;
     const secs = Number(params.get("bench") ?? 0);
     if (params.has("losecontext")) {
       setTimeout(() => {

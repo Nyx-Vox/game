@@ -4,31 +4,35 @@
  * matching 02's X lateral / Z forward / Y up convention.
  */
 import {
-  AbstractEngine, Color3, Color4, DirectionalLight, DynamicTexture, Engine, FreeCamera, HemisphericLight, Mesh, MeshBuilder,
-  Scene, SceneInstrumentation, ShadowGenerator, StandardMaterial, Vector3, WebGPUEngine,
+  AbstractEngine, Color3, Color4, DirectionalLight, DynamicTexture, Engine, FreeCamera, GlowLayer, HemisphericLight, ImageProcessingConfiguration,
+  Matrix, Mesh, MeshBuilder, Scene, SceneInstrumentation, ShadowGenerator, StandardMaterial, Vector3, WebGPUEngine,
 } from "@babylonjs/core";
 import { ENEMIES, isTelegraphing, type EnemyType, type GateOp, type LevelConfig, type Sim } from "@breakline/sim";
 import { ANIM_ATTACK, ANIM_RUN, Crowd, type CrowdLook } from "./crowd";
+import { Effects } from "./effects";
+import { buildWorld } from "./world";
 
 export type Tier = "low" | "medium" | "high";
 export type EngineKind = "webgl2" | "webgpu";
 
 const TIER = {
-  low: { scaling: 1.25, detail: 6, tracers: 32, shadows: false, aa: false },
-  medium: { scaling: 1, detail: 8, tracers: 64, shadows: false, aa: false },
-  high: { scaling: 0, detail: 10, tracers: 128, shadows: true, aa: true }, // 0 = native device pixels (capped at 2x)
+  low: { scaling: 1.25, detail: 6, tracers: 32, fx: 32, shadows: 0, glow: false, aa: false },
+  medium: { scaling: 1, detail: 8, tracers: 64, fx: 64, shadows: 1, glow: true, aa: false },
+  high: { scaling: 0, detail: 10, tracers: 128, fx: 128, shadows: 2, glow: true, aa: true }, // 0 = native pixels (max 2x)
 } as const;
 
 const ENEMY_LOOK: Record<EnemyType, Omit<CrowdLook, "detail">> = {
   E1: { color: Color3.FromHexString("#6f7a5e"), scale: 1 },
   E2: { color: Color3.FromHexString("#8a6f5a"), scale: 0.95 },
-  E3: { color: Color3.FromHexString("#5b4d45"), scale: 1.15, bulk: 1.6 },
-  E4: { color: Color3.FromHexString("#7d8794"), scale: 1.1, bulk: 1.4 },
+  E3: { color: Color3.FromHexString("#5b4d45"), scale: 1.2, bulk: 1.6 },
+  E4: { color: Color3.FromHexString("#7d8794"), scale: 1.12, bulk: 1.4 },
   E5: { color: Color3.FromHexString("#7a5f72"), scale: 1, crouch: true },
   E6: { color: Color3.FromHexString("#6c8a4e"), scale: 1.05 },
   E7: { color: Color3.FromHexString("#9a4b46"), scale: 1.05 },
-  E8: { color: Color3.FromHexString("#5e3c52"), scale: 1.3, bulk: 1.7 },
+  E8: { color: Color3.FromHexString("#5e3c52"), scale: 1.35, bulk: 1.7 },
 };
+const ENEMY_FPS: Record<EnemyType, number> = { E1: 26, E2: 44, E3: 22, E4: 24, E5: 40, E6: 26, E7: 48, E8: 22 };
+const BOSS_SCALE = 3.0;
 
 export function gateLabel(op: GateOp): string {
   switch (op.kind) {
@@ -38,9 +42,10 @@ export function gateLabel(op: GateOp): string {
     case "div": return `÷${op.d}`;
   }
 }
-const positive = (op: GateOp) => op.kind === "add" || op.kind === "mul";
+export const positiveGate = (op: GateOp) => op.kind === "add" || op.kind === "mul";
 
 interface Pos { px: number; pz: number; x: number; z: number }
+interface Corpse { kind: EnemyType | "BOSS" | "SOLDIER"; x: number; z: number; age: number; yaw: number }
 
 export async function createEngine(canvas: HTMLCanvasElement, kind: EngineKind, tier: Tier): Promise<{ engine: AbstractEngine; actual: string }> {
   const aa = TIER[tier].aa;
@@ -53,7 +58,7 @@ export async function createEngine(canvas: HTMLCanvasElement, kind: EngineKind, 
       console.warn("WebGPU init failed, falling back to WebGL2", err);
     }
   }
-  const e = new Engine(canvas, aa, { preserveDrawingBuffer: false, stencil: false, disableWebGL2Support: false, powerPreference: "high-performance" }, false);
+  const e = new Engine(canvas, aa, { preserveDrawingBuffer: false, stencil: true, disableWebGL2Support: false, powerPreference: "high-performance" }, false);
   if (e.webGLVersion < 2) {
     e.dispose();
     throw new Error("WebGL2 is required (02/07 baseline) and this browser did not provide it.");
@@ -71,12 +76,18 @@ export class GameRenderer {
   private tracerBuf: Float32Array;
   private tracerLife: Array<{ x1: number; z1: number; x2: number; z2: number; ttl: number }> = [];
   private telegraph: Mesh;
-  private gateTextures: DynamicTexture[] = [];
+  private gateTextures: Array<{ tex: DynamicTexture; op: GateOp }> = [];
+  private gatePanels = new Map<string, Mesh>();
+  private gatePulse = new Map<string, number>();
   private positions = new Map<string, Pos>();
+  private lastType = new Map<number, EnemyType | "BOSS">();
+  private corpses: Corpse[] = [];
   private readonly instr: SceneInstrumentation;
   private readonly tierCfg: (typeof TIER)[Tier];
-  /** Ticks since each enemy last attacked, for the attack animation. */
-  private animClock = 0;
+  readonly fx: Effects;
+  private camX = 0;
+  private shake = 0;
+  reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   constructor(readonly engine: AbstractEngine, readonly level: LevelConfig, readonly tier: Tier) {
     this.tierCfg = TIER[tier];
@@ -85,48 +96,64 @@ export class GameRenderer {
     const scene = new Scene(engine);
     this.scene = scene;
     this.instr = new SceneInstrumentation(scene);
-    scene.clearColor = new Color4(0.55, 0.62, 0.68, 1);
+    scene.clearColor = new Color4(0.62, 0.68, 0.74, 1);
+    scene.ambientColor = new Color3(0.3, 0.3, 0.32);
     scene.fogMode = Scene.FOGMODE_LINEAR;
-    scene.fogColor = new Color3(0.55, 0.62, 0.68);
-    scene.fogStart = 40;
-    scene.fogEnd = 80;
+    scene.fogColor = new Color3(0.62, 0.68, 0.74);
+    scene.fogStart = 45;
+    scene.fogEnd = 110;
     scene.skipPointerMovePicking = true;
-    scene.autoClear = true;
+    // Filmic grading: ACES tone mapping, slight contrast, vignette (cheap, all tiers).
+    const ip = scene.imageProcessingConfiguration;
+    ip.toneMappingEnabled = true;
+    ip.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+    ip.exposure = 1.15;
+    ip.contrast = 1.25;
+    ip.vignetteEnabled = true;
+    ip.vignetteWeight = 1.6;
+    ip.vignetteColor = new Color4(0.05, 0.07, 0.1, 0);
 
     const cam = new FreeCamera("cam", new Vector3(0, 8, -10), scene);
     cam.fov = (48 * Math.PI) / 180; // vertical FOV per 02 §1
     cam.minZ = 0.5;
-    cam.maxZ = 120;
+    cam.maxZ = 160;
     cam.inputs.clear();
     this.camera = cam;
 
-    const hemi = new HemisphericLight("hemi", new Vector3(0, 1, 0), scene);
-    hemi.intensity = 0.65;
-    hemi.groundColor = new Color3(0.25, 0.27, 0.3);
-    const sun = new DirectionalLight("sun", new Vector3(-0.4, -1, 0.6), scene);
-    sun.intensity = 0.9;
+    const hemi = new HemisphericLight("hemi", new Vector3(0.2, 1, -0.3), scene);
+    hemi.intensity = 0.55;
+    hemi.diffuse = Color3.FromHexString("#dfe8f0");
+    hemi.groundColor = Color3.FromHexString("#3a3f45");
+    const sun = new DirectionalLight("sun", new Vector3(-0.45, -1, 0.5), scene);
+    sun.intensity = 1.6;
+    sun.diffuse = Color3.FromHexString("#ffe6c4");
+    sun.position = new Vector3(20, 40, -20);
 
-    this.buildWorld();
+    buildWorld(scene, level, this.tierCfg.shadows > 0);
+    this.buildGates();
+    this.buildHazards();
 
     const detail = this.tierCfg.detail;
-    this.soldiers = new Crowd(scene, "soldier", { color: Color3.FromHexString("#2f4a5c"), scale: 1, rifle: true, detail }, 24);
+    this.soldiers = new Crowd(scene, "soldier", { color: Color3.FromHexString("#2c4a66"), scale: 1, rifle: true, detail }, 48);
     for (const t of Object.keys(ENEMIES) as EnemyType[]) {
-      this.enemies.set(t, new Crowd(scene, `enemy-${t}`, { ...ENEMY_LOOK[t], detail }, 120));
+      this.enemies.set(t, new Crowd(scene, `enemy-${t}`, { ...ENEMY_LOOK[t], detail }, 200));
     }
-    this.boss = new Crowd(scene, "boss", { color: Color3.FromHexString("#4a2f3a"), scale: 2.0, bulk: 1.8, detail }, 1);
+    this.boss = new Crowd(scene, "boss", { color: Color3.FromHexString("#4a2f3a"), scale: BOSS_SCALE, bulk: 1.8, detail }, 2);
 
-    if (this.tierCfg.shadows) {
-      sun.position = new Vector3(20, 40, -20);
-      const sg = new ShadowGenerator(1024, sun);
+    if (this.tierCfg.shadows > 0) {
+      const sg = new ShadowGenerator(this.tierCfg.shadows > 1 ? 2048 : 1024, sun);
       sg.usePercentageCloserFiltering = true;
+      sg.bias = 0.002;
+      sun.autoUpdateExtends = true;
       sg.addShadowCaster(this.soldiers.mesh);
       sg.addShadowCaster(this.boss.mesh);
+      if (this.tierCfg.shadows > 1) for (const c of this.enemies.values()) sg.addShadowCaster(c.mesh);
     }
 
-    // Tracers: one thin-instanced box mesh, pooled (05 §4 effect caps per tier).
-    const tr = MeshBuilder.CreateBox("tracer", { width: 0.04, height: 0.04, depth: 1 }, scene);
+    // Tracers: one thin-instanced emissive box mesh, pooled.
+    const tr = MeshBuilder.CreateBox("tracer", { width: 0.05, height: 0.05, depth: 1 }, scene);
     const trMat = new StandardMaterial("tracerMat", scene);
-    trMat.emissiveColor = Color3.FromHexString("#ffd27a");
+    trMat.emissiveColor = Color3.FromHexString("#ffd98a");
     trMat.disableLighting = true;
     tr.material = trMat;
     this.tracerBuf = new Float32Array(16 * this.tierCfg.tracers);
@@ -135,142 +162,121 @@ export class GameRenderer {
     tr.alwaysSelectAsActiveMesh = true;
     this.tracers = tr;
 
-    const tg = MeshBuilder.CreateGround("telegraph", { width: 1, height: 6 }, scene);
+    this.fx = new Effects(scene, this.tierCfg.fx);
+
+    const tg = MeshBuilder.CreateGround("telegraph", { width: 1, height: 1 }, scene);
     const tgMat = new StandardMaterial("tgMat", scene);
-    tgMat.emissiveColor = Color3.FromHexString("#b84c50");
+    tgMat.emissiveColor = Color3.FromHexString("#ff4a3d");
     tgMat.disableLighting = true;
-    tgMat.alpha = 0.45;
+    tgMat.alpha = 0.4;
     tg.material = tgMat;
-    tg.position.y = 0.03;
+    tg.position.y = 0.04;
     tg.isVisible = false;
     this.telegraph = tg;
 
-    scene.freezeMaterials?.call(scene); // materials never change after setup
+    if (this.tierCfg.glow) {
+      const glow = new GlowLayer("glow", scene, { mainTextureRatio: 0.35, blurKernelSize: 24 });
+      glow.intensity = 0.6;
+      // Only effects, lamps and gates glow; road paint and facades stay flat.
+      for (const m of scene.meshes) if (/^(dash|edge|bld\d|gate-)/.test(m.name)) glow.addExcludedMesh(m as Mesh);
+    }
     engine.onContextRestoredObservable.add(() => this.redrawGateLabels());
   }
 
-  private buildWorld(): void {
+  private buildGates(): void {
     const scene = this.scene;
-    const len = this.level.routeLengthCm / 100;
-    const total = len + 40;
-    const ground = MeshBuilder.CreateGround("road", { width: 8, height: total }, scene);
-    ground.position.z = total / 2 - 10;
-    const gm = new StandardMaterial("roadMat", scene);
-    gm.diffuseColor = Color3.FromHexString("#5d6266");
-    gm.specularColor = Color3.Black();
-    ground.material = gm;
-    ground.receiveShadows = true;
-    ground.freezeWorldMatrix();
-
-    const side = MeshBuilder.CreateGround("side", { width: 60, height: total }, scene);
-    side.position.set(0, -0.02, total / 2 - 10);
-    const sm = new StandardMaterial("sideMat", scene);
-    sm.diffuseColor = Color3.FromHexString("#b2ada0");
-    sm.specularColor = Color3.Black();
-    side.material = sm;
-    side.freezeWorldMatrix();
-
-    // Lane dashes + edge lines: thin instances of one box (static, frozen).
-    const dash = MeshBuilder.CreateBox("dash", { width: 0.12, height: 0.01, depth: 1.2 }, scene);
-    const dm = new StandardMaterial("dashMat", scene);
-    dm.emissiveColor = new Color3(0.85, 0.85, 0.8);
-    dm.disableLighting = true;
-    dash.material = dm;
-    const dashes: number[] = [];
-    for (let z = -10; z < len + 30; z += 4) dashes.push(0, z);
-    const dbuf = new Float32Array(16 * dashes.length / 2);
-    for (let i = 0; i < dashes.length / 2; i++) {
-      const m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, dashes[i * 2]!, 0.01, dashes[i * 2 + 1]!, 1];
-      dbuf.set(m, i * 16);
-    }
-    dash.thinInstanceSetBuffer("matrix", dbuf, 16, true);
-    for (const x of [-4, 4]) {
-      const edge = MeshBuilder.CreateBox("edge", { width: 0.15, height: 0.05, depth: total }, scene);
-      edge.position.set(x, 0.02, total / 2 - 10);
-      edge.material = dm;
-      edge.freezeWorldMatrix();
-    }
-
-    // Decorative blocks outside the corridor (never collide; 03 §1).
-    const block = MeshBuilder.CreateBox("block", { size: 1 }, scene);
-    const bm = new StandardMaterial("blockMat", scene);
-    bm.diffuseColor = Color3.FromHexString("#526272");
-    bm.specularColor = Color3.Black();
-    block.material = bm;
-    const blocks: number[] = [];
-    let seed = 1234;
-    const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff); // cosmetic only
-    for (let z = -10; z < len + 30; z += 6) {
-      for (const sideX of [-1, 1]) {
-        const w = 2 + rnd() * 3;
-        const h = 2 + rnd() * 8;
-        const x = sideX * (6 + w / 2 + rnd() * 4);
-        blocks.push(w, h, x, z + rnd() * 3);
-      }
-    }
-    const bbuf = new Float32Array(16 * blocks.length / 4);
-    for (let i = 0; i < blocks.length / 4; i++) {
-      const [w, h, x, z] = blocks.slice(i * 4, i * 4 + 4) as [number, number, number, number];
-      bbuf.set([w, 0, 0, 0, 0, h, 0, 0, 0, 0, w, 0, x, h / 2, z, 1], i * 16);
-    }
-    block.thinInstanceSetBuffer("matrix", bbuf, 16, true);
-
-    // Gates: two half-track panels per station with dynamic labels (signs + shape, not colour alone).
+    const frameMat = new StandardMaterial("gateFrame", scene);
+    frameMat.diffuseColor = Color3.FromHexString("#263442");
+    frameMat.specularColor = new Color3(0.3, 0.3, 0.3);
+    // Posts and beams for every station: two thin-instanced meshes (2 draw calls total).
+    const post = MeshBuilder.CreateBox("gatePost", { width: 0.18, height: 3.2, depth: 0.18 }, scene);
+    const beam = MeshBuilder.CreateBox("gateBeam", { width: 8.3, height: 0.2, depth: 0.2 }, scene);
+    post.material = frameMat;
+    beam.material = frameMat;
+    const posts: number[] = [];
+    const beams: number[] = [];
     for (const st of this.level.stations) {
+      for (const x of [-4.05, 0, 4.05]) posts.push(x, 1.6, st.z / 100);
+      beams.push(0, 3.2, st.z / 100);
+    }
+    const tbuf = (xyz: number[]) => {
+      const b = new Float32Array((xyz.length / 3) * 16);
+      for (let i = 0; i < xyz.length / 3; i++) b.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, xyz[i * 3]!, xyz[i * 3 + 1]!, xyz[i * 3 + 2]!, 1], i * 16);
+      return b;
+    };
+    post.thinInstanceSetBuffer("matrix", tbuf(posts), 16, true);
+    beam.thinInstanceSetBuffer("matrix", tbuf(beams), 16, true);
+    if (this.level.stations.length === 0) { post.isVisible = false; beam.isVisible = false; }
+    for (const st of this.level.stations) {
+      const z = st.z / 100;
       for (const [lane, op] of [["L", st.left], ["R", st.right]] as const) {
-        const plane = MeshBuilder.CreatePlane(`gate-${st.id}-${lane}`, { width: 3.9, height: 2 }, scene);
-        plane.position.set(lane === "L" ? -2 : 2, 1.6, st.z / 100);
-        const tex = new DynamicTexture(`gtex-${st.id}-${lane}`, { width: 256, height: 128 }, scene, false);
+        const plane = MeshBuilder.CreatePlane(`gate-${st.id}-${lane}`, { width: 3.95, height: 2.9 }, scene);
+        plane.position.set(lane === "L" ? -2.02 : 2.02, 1.55, z);
+        const tex = new DynamicTexture(`gtex-${st.id}-${lane}`, { width: 256, height: 192 }, scene, false);
         tex.hasAlpha = true;
-        (tex as DynamicTexture & { __op?: GateOp }).__op = op;
-        this.gateTextures.push(tex);
+        this.gateTextures.push({ tex, op });
         const mat = new StandardMaterial(`gmat-${st.id}-${lane}`, scene);
         mat.diffuseTexture = tex;
-        mat.emissiveColor = new Color3(1, 1, 1);
+        mat.emissiveTexture = tex;
+        mat.emissiveColor = new Color3(0.9, 0.9, 0.9);
         mat.disableLighting = true;
         mat.useAlphaFromDiffuseTexture = true;
         mat.backFaceCulling = false;
         plane.material = mat;
-        plane.freezeWorldMatrix();
+        this.gatePanels.set(`${st.id}${lane}`, plane);
       }
     }
     this.redrawGateLabels();
+  }
 
-    // Hazards: low barricades sized to their damage band.
+  private buildHazards(): void {
+    const scene = this.scene;
     const hm = new StandardMaterial("hazMat", scene);
     hm.diffuseColor = Color3.FromHexString("#eaa63c");
+    const stripe = new StandardMaterial("hazStripe", scene);
+    stripe.diffuseColor = Color3.FromHexString("#1b1f24");
+    const stripes: number[] = [];
     for (const hz of this.level.hazards) {
       const w = (hz.xMax - hz.xMin) / 100;
-      const b = MeshBuilder.CreateBox(`haz-${hz.id}`, { width: w, height: 0.6, depth: 0.5 }, scene);
-      b.position.set((hz.xMin + hz.xMax) / 200, 0.3, hz.z / 100);
+      const b = MeshBuilder.CreateBox(`haz-${hz.id}`, { width: w, height: 0.7, depth: 0.6 }, scene);
+      b.position.set((hz.xMin + hz.xMax) / 200, 0.35, hz.z / 100);
       b.material = hm;
       b.freezeWorldMatrix();
+      for (let i = 0; i < Math.floor(w / 0.8); i++) stripes.push(hz.xMin / 100 + 0.4 + i * 0.8, hz.z / 100);
     }
-    // Extraction line.
-    const ex = MeshBuilder.CreateGround("extract", { width: 8, height: 0.4 }, scene);
-    ex.position.set(0, 0.02, len);
-    const em = new StandardMaterial("exMat", scene);
-    em.emissiveColor = Color3.FromHexString("#42b8ad");
-    em.disableLighting = true;
-    ex.material = em;
+    if (stripes.length) {
+      const s = MeshBuilder.CreateBox("hazS", { width: 0.25, height: 0.72, depth: 0.62 }, scene);
+      s.material = stripe;
+      const c = Math.cos(0.5);
+      const sn = Math.sin(0.5);
+      const buf = new Float32Array((stripes.length / 2) * 16);
+      for (let i = 0; i < stripes.length / 2; i++) buf.set([c, sn, 0, 0, -sn, c, 0, 0, 0, 0, 1, 0, stripes[i * 2]!, 0.35, stripes[i * 2 + 1]!, 1], i * 16);
+      s.thinInstanceSetBuffer("matrix", buf, 16, true);
+    }
   }
 
   private redrawGateLabels(): void {
-    for (const tex of this.gateTextures) {
-      const op = (tex as DynamicTexture & { __op?: GateOp }).__op!;
+    for (const { tex, op } of this.gateTextures) {
       const ctx = tex.getContext() as CanvasRenderingContext2D;
-      ctx.clearRect(0, 0, 256, 128);
-      ctx.fillStyle = positive(op) ? "rgba(66,184,173,0.55)" : "rgba(184,76,80,0.55)";
-      ctx.fillRect(0, 0, 256, 128);
-      ctx.strokeStyle = "#fff";
-      ctx.lineWidth = 6;
-      if (positive(op)) ctx.strokeRect(6, 6, 244, 116);
-      else { ctx.setLineDash([16, 10]); ctx.strokeRect(6, 6, 244, 116); ctx.setLineDash([]); }
+      const pos = positiveGate(op);
+      ctx.clearRect(0, 0, 256, 192);
+      const g = ctx.createLinearGradient(0, 0, 0, 192);
+      g.addColorStop(0, pos ? "rgba(66,184,173,0.75)" : "rgba(200,70,70,0.75)");
+      g.addColorStop(1, pos ? "rgba(30,110,140,0.45)" : "rgba(120,30,40,0.45)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 192);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 8;
+      if (pos) ctx.strokeRect(6, 6, 244, 180);
+      else { ctx.setLineDash([18, 12]); ctx.strokeRect(6, 6, 244, 180); ctx.setLineDash([]); }
       ctx.fillStyle = "#fff";
-      ctx.font = "bold 80px system-ui, sans-serif";
+      ctx.shadowColor = "rgba(0,0,0,0.6)";
+      ctx.shadowBlur = 8;
+      ctx.font = "900 104px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(gateLabel(op), 128, 68);
+      ctx.fillText(gateLabel(op), 128, 100);
+      ctx.shadowBlur = 0;
       tex.update();
     }
   }
@@ -280,9 +286,47 @@ export class GameRenderer {
     for (const p of this.positions.values()) { p.px = p.x; p.pz = p.z; }
   }
 
-  /** After a step: copy fresh positions in as "current" (prev set by snapshot()). */
+  /** After a step: fresh positions become "current"; sim events spawn effects. */
   afterStep(sim: Sim): void {
     const s = sim.state;
+    const big = sim.weapon.mode === "SPLASH";
+    let newSoldierFrom = Infinity;
+    // Events first, while dead entities still have known positions.
+    for (const ev of sim.events) {
+      switch (ev.t) {
+        case "shot": {
+          if (this.tracerLife.length >= this.tierCfg.tracers) this.tracerLife.shift();
+          this.tracerLife.push({ x1: ev.x1 / 100 + 0.28, z1: ev.z1 / 100 + 0.6, x2: ev.x2 / 100, z2: ev.z2 / 100, ttl: 3 });
+          this.fx.muzzle(ev.x1 / 100, ev.z1 / 100);
+          this.fx.impact(ev.x2 / 100, ev.z2 / 100, big);
+          break;
+        }
+        case "kill": {
+          const type = this.lastType.get(ev.enemyId) ?? "E1";
+          this.corpses.push({ kind: type, x: ev.x / 100, z: ev.z / 100, age: 0, yaw: Math.PI });
+          this.fx.death(ev.x / 100, ev.z / 100, type === "BOSS" ? 3 : 1);
+          break;
+        }
+        case "soldierDied": {
+          const p = this.positions.get(`s${ev.soldierId}`);
+          if (p) { this.corpses.push({ kind: "SOLDIER", x: p.x / 100, z: p.z / 100, age: 0, yaw: 0 }); this.fx.death(p.x / 100, p.z / 100); }
+          break;
+        }
+        case "gate": {
+          if (ev.after > ev.before) newSoldierFrom = Math.min(newSoldierFrom, s.nextSoldierId - (ev.after - ev.before));
+          this.gatePulse.set(`${ev.stationId}${ev.lane}`, 0.4);
+          break;
+        }
+        case "strike": {
+          this.fx.strike((ev.xMin + ev.xMax) / 200, s.anchorZ / 100, (ev.xMax - ev.xMin) / 100);
+          if (!this.reducedMotion) this.shake = 0.35;
+          break;
+        }
+        default:
+          break;
+      }
+    }
+    for (const so of s.soldiers) if (so.id >= newSoldierFrom) this.fx.recruit(so.x / 100, so.z / 100);
     const seen = new Set<string>();
     const set = (key: string, x: number, z: number) => {
       seen.add(key);
@@ -291,13 +335,11 @@ export class GameRenderer {
     };
     set("anchor", s.anchorX, s.anchorZ);
     for (const so of s.soldiers) set(`s${so.id}`, so.x, so.z);
-    for (const e of s.enemies) set(`e${e.id}`, e.x, e.z);
+    for (const e of s.enemies) { set(`e${e.id}`, e.x, e.z); this.lastType.set(e.id, e.type); }
     for (const k of this.positions.keys()) if (!seen.has(k)) this.positions.delete(k);
-    for (const ev of sim.events) {
-      if (ev.t === "shot") {
-        if (this.tracerLife.length >= this.tierCfg.tracers) this.tracerLife.shift();
-        this.tracerLife.push({ x1: ev.x1 / 100, z1: ev.z1 / 100, x2: ev.x2 / 100, z2: ev.z2 / 100, ttl: 3 });
-      }
+    if (this.lastType.size > 2000) {
+      const live = new Set(s.enemies.map((e) => e.id));
+      for (const id of this.lastType.keys()) if (!live.has(id)) this.lastType.delete(id);
     }
   }
 
@@ -307,35 +349,55 @@ export class GameRenderer {
     return [(p.px + (p.x - p.px) * a) / 100, (p.pz + (p.z - p.pz) * a) / 100];
   }
 
-  render(sim: Sim, alpha: number, dtSeconds: number): void {
+  render(sim: Sim, alpha: number, dt: number): void {
     const s = sim.state;
-    this.animClock += dtSeconds;
     const [ax, az] = this.lerp("anchor", alpha);
-    this.camera.position.set(ax * 0.6, 8, az - 10);
-    this.camera.setTarget(new Vector3(ax * 0.6, 0, az + 6));
+    // Camera: 02 §1 offset (0, 8, -10) looking 6 m ahead; lateral follow is damped and partial.
+    this.camX += (ax * 0.55 - this.camX) * Math.min(1, dt * 6);
+    this.shake = Math.max(0, this.shake - dt);
+    const sh = this.shake > 0 ? Math.sin(performance.now() * 0.09) * this.shake * 0.25 : 0;
+    this.camera.position.set(this.camX + sh, 8 + sh * 0.5, az - 10);
+    this.camera.setTarget(new Vector3(this.camX, 0, az + 6));
 
     this.soldiers.begin();
     for (const so of s.soldiers) {
       const [x, z] = this.lerp(`s${so.id}`, alpha);
-      this.soldiers.push(x, z, 0, ANIM_RUN, so.id * 3);
+      this.soldiers.push(x, z, 0, ANIM_RUN, so.id * 3, s.phase === "ARENA" ? 14 : 30);
     }
-    this.soldiers.end();
-
     for (const c of this.enemies.values()) c.begin();
     this.boss.begin();
     for (const e of s.enemies) {
       const [x, z] = this.lerp(`e${e.id}`, alpha);
       const attacking = e.atkCd >= 0;
-      if (e.type === "BOSS") { this.boss.push(x, z, Math.PI, attacking ? ANIM_ATTACK : ANIM_RUN, 0, 20); continue; }
+      if (e.type === "BOSS") {
+        const winding = attacking || (s.boss?.telegraphStart ?? -1) >= 0;
+        // Visual body is larger than the 85 cm sim radius: draw it set back so it never covers the squad.
+        this.boss.push(x, z + 1.2, Math.PI, winding ? ANIM_ATTACK : ANIM_RUN, 0, 18);
+        continue;
+      }
       const range = attacking || isTelegraphing(e) ? ANIM_ATTACK : ANIM_RUN;
-      this.enemies.get(e.type)!.push(x, z, Math.PI, range, e.id * 7, e.type === "E2" || e.type === "E7" ? 45 : 28);
+      this.enemies.get(e.type)!.push(x, z, Math.PI, range, e.id * 7, ENEMY_FPS[e.type]);
     }
-    for (const c of this.enemies.values()) { c.end(); c.advance(dtSeconds); }
+    // Corpses: topple over 0.35 s, rest, then sink and vanish (no gore, 05 §1).
+    const keep: Corpse[] = [];
+    for (const c of this.corpses) {
+      c.age += dt;
+      if (c.age > 1.8) continue;
+      keep.push(c);
+      const fall = Math.min(1, c.age / 0.35);
+      const pitch = (-Math.PI / 2) * (fall * fall);
+      const y = c.age > 1.1 ? -(c.age - 1.1) * 1.2 : 0;
+      const target = c.kind === "SOLDIER" ? this.soldiers : c.kind === "BOSS" ? this.boss : this.enemies.get(c.kind)!;
+      target.push(c.x, c.z, c.yaw, ANIM_ATTACK, 0, 0.001, pitch, y);
+    }
+    this.corpses = keep.slice(-150);
+    this.soldiers.end();
+    for (const c of this.enemies.values()) { c.end(); c.advance(dt); }
     this.boss.end();
-    this.boss.advance(dtSeconds);
-    this.soldiers.advance(dtSeconds);
+    this.boss.advance(dt);
+    this.soldiers.advance(dt);
 
-    // Tracers.
+    // Tracers: a 2.5 m streak travelling along the shot line.
     let n = 0;
     for (const t of this.tracerLife) {
       const dx = t.x2 - t.x1;
@@ -344,26 +406,50 @@ export class GameRenderer {
       const yaw = Math.atan2(dx, dz);
       const c = Math.cos(yaw);
       const sn = Math.sin(yaw);
-      // Scale z by len, rotate about Y, translate to the midpoint at chest height.
-      this.tracerBuf.set([c, 0, -sn, 0, 0, 1, 0, 0, sn * len, 0, c * len, 0, (t.x1 + t.x2) / 2, 1.2, (t.z1 + t.z2) / 2, 1], n * 16);
+      const k = 1 - t.ttl / 3;
+      const seg = Math.min(len, 2.5);
+      const cx = t.x1 + dx * (0.25 + k * 0.6);
+      const cz = t.z1 + dz * (0.25 + k * 0.6);
+      this.tracerBuf.set([c, 0, -sn, 0, 0, 1, 0, 0, sn * seg, 0, c * seg, 0, cx, 1.2, cz, 1], n * 16);
       n++;
       t.ttl--;
     }
     this.tracerLife = this.tracerLife.filter((t) => t.ttl > 0);
     this.tracers.thinInstanceCount = n;
     this.tracers.thinInstanceBufferUpdated("matrix");
+    this.fx.update(dt);
+
+    // Gate pulse when crossed, then the used gate fades.
+    for (const [key, t] of this.gatePulse) {
+      const p = this.gatePanels.get(key);
+      const nt = t - dt;
+      if (p) { const k = Math.max(0, nt) / 0.4; p.scaling.setAll(1 + 0.25 * k); }
+      if (nt <= 0) { this.gatePulse.delete(key); if (p) p.visibility = 0.25; } else this.gatePulse.set(key, nt);
+    }
 
     const b = s.boss;
     if (b && b.telegraphStart >= 0) {
       const boss = s.enemies.find((e) => e.id === b.enemyId);
+      (this.telegraph.material as StandardMaterial).alpha = 0.3 + 0.25 * Math.abs(Math.sin(performance.now() * 0.012));
       this.telegraph.isVisible = true;
       this.telegraph.scaling.x = (b.regionXMax - b.regionXMin) / 100;
+      const zNear = s.anchorZ / 100 - 6;
+      const zFar = boss ? boss.z / 100 : az + 8;
+      this.telegraph.scaling.z = Math.max(2, zFar - zNear);
       this.telegraph.position.x = (b.regionXMin + b.regionXMax) / 200;
-      this.telegraph.position.z = boss ? (s.anchorZ + boss.z) / 200 : az + 4;
-      this.telegraph.scaling.z = boss ? Math.max(1, (boss.z - s.anchorZ) / 100 + 4) / 6 : 2;
+      this.telegraph.position.z = (zNear + zFar) / 2;
     } else this.telegraph.isVisible = false;
 
     this.scene.render();
+  }
+
+  /** Screen position (CSS px, relative to the canvas) of a sim point, for DOM HUD anchoring. */
+  screenOf(xCm: number, yM: number, zCm: number): { x: number; y: number } {
+    const eng = this.engine;
+    const vp = this.camera.viewport.toGlobal(eng.getRenderWidth(), eng.getRenderHeight());
+    const p = Vector3.Project(new Vector3(xCm / 100, yM, zCm / 100), Matrix.Identity(), this.scene.getTransformMatrix(), vp);
+    const scale = eng.getHardwareScalingLevel();
+    return { x: p.x * scale, y: p.y * scale };
   }
 
   /** Visible triangles: per-instance triangles x instance counts (thin instances aren't in scene totals). */

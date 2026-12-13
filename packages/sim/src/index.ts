@@ -6,3 +6,4 @@ export * from "./prng";
 export * from "./sim";
 export * from "./replay";
 export * from "./bots";
+export * from "./dev";

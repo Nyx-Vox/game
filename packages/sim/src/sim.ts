@@ -6,8 +6,9 @@
 import { BOSSES, BOSS_BODY, BOSS_FIRST_PATTERN_AGE, BOSS_TELEGRAPH_TICKS, ENEMIES, SPITTER_TELEGRAPH_TICKS } from "./catalog";
 import { accumulate, assertInt, clamp, floorDiv, toInt } from "./fixed";
 import { normalizeSeed, xorshift32 } from "./prng";
+import { registerDevInternals } from "./dev";
 import type {
-  Batch, BossState, Enemy, EnemyType, GateOp, LevelConfig, LossReason, Phase, QueuedSpawn, RunResult, SimEvent, Soldier, WeaponStats,
+  Batch, BossId, BossState, Enemy, EnemyType, GateOp, LevelConfig, LossReason, Phase, QueuedSpawn, RunResult, SimEvent, Soldier, WeaponStats,
 } from "./types";
 
 export const SIM_VERSION = "0.2.0";
@@ -177,6 +178,11 @@ export function createSim(level: LevelConfig, weapon: WeaponStats): Sim {
   addSoldiers(sim, startSoldiers);
   layoutFormation(s);
   if (level.bossAtStart && level.bossId) spawnBoss(sim);
+  registerDevInternals(sim, {
+    enqueue: (batch) => enqueueBatch(s, batch),
+    addSoldiers: (n) => { addSoldiers(sim, n); layoutFormation(s); },
+    spawnBoss: (id) => spawnBoss(sim, id),
+  });
   return sim;
 }
 
@@ -243,9 +249,9 @@ function spawnRegular(sim: Sim, q: QueuedSpawn): void {
   });
 }
 
-function spawnBoss(sim: Sim): void {
+function spawnBoss(sim: Sim, override?: BossId): void {
   const s = sim.state;
-  const stats = BOSSES[sim.level.bossId!];
+  const stats = BOSSES[override ?? sim.level.bossId!];
   const id = s.nextEnemyId++;
   const bossHp = Math.max(1, floorDiv(stats.hp * (sim.level.bossHpPct ?? 100), 100));
   s.enemies.push({ id, type: "BOSS", hp: bossHp, maxHp: bossHp, x: 0, z: s.anchorZ + BOSS_SPAWN_AHEAD, remX: 0, remZ: 0, atkCd: -1, targetId: 0, radius: BOSS_BODY.radius });

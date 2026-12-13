@@ -158,11 +158,11 @@ export class Crowd {
   }
 
   /** x, z in meters; yaw radians; animation range and phase offset (frames). */
-  push(x: number, z: number, yaw: number, range: [number, number], offset: number, fps = 30): void {
+  push(x: number, z: number, yaw: number, range: [number, number], offset: number, fps = 30, pitch = 0, y = 0): void {
     if (this.count >= this.capacity) return;
     const i = this.count++;
-    this.pos.set(x, 0, z);
-    Quaternion.RotationYawPitchRollToRef(yaw, 0, 0, this.q);
+    this.pos.set(x, y, z);
+    Quaternion.RotationYawPitchRollToRef(yaw, pitch, 0, this.q);
     Matrix.ComposeToRef(this.scaleV, this.q, this.pos, this.tmp);
     this.tmp.copyToArray(this.matrices, i * 16);
     this.anim[i * 4] = range[0];

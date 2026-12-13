@@ -4,44 +4,49 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#263442" />
-    <title>BREAKLINE spike (local)</title>
+    <title>BREAKLINE (local dev build)</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <div id="app">
-      <canvas id="view" aria-label="Game view" touch-action="none"></canvas>
-      <div id="hud" aria-live="polite"></div>
+      <canvas id="view" aria-label="Game view"></canvas>
+
+      <div id="gameHud" hidden>
+        <div class="topbar">
+          <span id="hudLevel">L01</span>
+          <div class="progress" aria-label="Route progress"><div id="hudProgress"></div></div>
+          <button id="btnPause" type="button" aria-label="Pause">II</button>
+        </div>
+        <div id="squadBadge" aria-live="polite"><span id="hudSquad">1</span><small>squad</small></div>
+        <div id="bossBar" hidden><span id="bossName">BOSS</span><div class="bar"><div id="bossFill"></div></div></div>
+        <div id="pops" aria-live="polite"></div>
+      </div>
+
+      <pre id="hud" hidden></pre>
       <div id="banner" hidden></div>
-      <div id="menu" role="dialog" aria-label="Spike menu">
-        <h1>BREAKLINE <small>WP-001 spike · placeholders</small></h1>
-        <label>Mode
-          <select id="mode">
-            <option value="L01">L01 campaign level</option>
-            <option value="L06">L06 boss level</option>
-            <option value="L30">L30 final level</option>
-            <option value="STRESS">Stress: 120 enemies + 24 squad + boss</option>
-          </select>
-        </label>
-        <label>Quality
-          <select id="tier">
-            <option value="low">Low</option>
-            <option value="medium" selected>Medium</option>
-            <option value="high">High</option>
-          </select>
-        </label>
-        <label>Engine
-          <select id="engine">
-            <option value="webgl2" selected>WebGL2</option>
-            <option value="webgpu">WebGPU (experimental)</option>
-          </select>
-        </label>
+
+      <div id="menu" role="dialog" aria-label="Main menu">
+        <h1>BREAKLINE <small>local dev build · placeholder art</small></h1>
+        <label>Level <select id="mode"></select></label>
+        <label>Weapon <select id="weapon"></select></label>
+        <div class="row2">
+          <label>Quality
+            <select id="tier"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+          </label>
+          <label>Engine
+            <select id="engine"><option value="webgl2" selected>WebGL2</option><option value="webgpu">WebGPU (exp.)</option></select>
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" id="god" /> God mode (dev, run marked as modified)</label>
         <div class="row">
           <button id="start" type="button">Play</button>
           <button id="cycle" type="button" title="10 create/dispose cycles, reports heap">Disposal test</button>
         </div>
-        <p class="hint">Drag left/right anywhere, or use A/D or arrow keys. Squad fires automatically.</p>
+        <p class="hint">Drag left/right anywhere, or A/D / arrow keys. The squad fires automatically. Press <kbd>`</kbd> for developer tools.</p>
         <pre id="report"></pre>
       </div>
+
       <div id="pause" hidden role="dialog" aria-label="Paused">
         <p id="pauseText">Paused</p>
         <div class="row">
@@ -50,9 +55,25 @@
           <button id="trace" type="button">Download trace</button>
         </div>
       </div>
-      <div class="ctrls">
+
+      <aside id="dev" hidden aria-label="Developer tools">
+        <h2>Dev tools</h2>
+        <div class="grid">
+          <label>Speed <select id="devSpeed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select></label>
+          <label>Enemy <select id="devEnemy"><option>E1</option><option>E2</option><option>E3</option><option>E4</option><option>E5</option><option>E6</option><option>E7</option><option>E8</option></select></label>
+          <button id="devSpawn" type="button">Spawn 10</button>
+          <label>Boss <select id="devBossId"><option>B1</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option></select></label>
+          <button id="devBoss" type="button">Spawn boss</button>
+          <button id="devRecruit" type="button">+5 soldiers</button>
+          <button id="devKill" type="button">Kill all</button>
+          <button id="devStats" type="button">Toggle stats</button>
+        </div>
+        <p id="devNote" class="hint">Dev actions mark the run as modified (no rewards).</p>
+      </aside>
+
+      <div class="ctrls" hidden>
         <button id="btnL" type="button" aria-label="Move left">◀</button>
-        <button id="btnPause" type="button" aria-label="Pause">II</button>
+        <button id="btnDev" type="button" aria-label="Developer tools">DEV</button>
         <button id="btnR" type="button" aria-label="Move right">▶</button>
       </div>
     </div>
