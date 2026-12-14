@@ -11,13 +11,18 @@ import {
 } from "@babylonjs/core";
 import type { ClipName, CrowdPart, CrowdSource } from "./crowd";
 
-interface RoleEntry { model: string; height: number; clips: Partial<Record<ClipName, string>>; tris: number }
+export type Variant = "lo" | "md" | "hi";
+interface RoleEntry {
+  model: string; height: number; clips: Partial<Record<ClipName, string>>; tris: number;
+  /** Higher-quality builds of the same character (quality tiers, near LOD). */
+  variants?: Partial<Record<Exclude<Variant, "lo">, { model: string; tris: number }>>;
+}
 interface Manifest { version: 1; roles: Record<string, RoleEntry> }
 
 const BASE = `${import.meta.env.BASE_URL}assets/`;
 const SAMPLE_FPS = 30;
 /** Max baked frames per clip (VAT height); long clips are truncated. */
-const MAX_FRAMES: Record<ClipName, number> = { run: 40, attack: 45, death: 75, shoot: 20 };
+const MAX_FRAMES: Record<ClipName, number> = { run: 64, attack: 60, death: 75, shoot: 24 };
 const LOOPING: Record<ClipName, boolean> = { run: true, attack: true, shoot: true, death: false };
 
 let manifestPromise: Promise<Manifest | null> | null = null;
@@ -101,7 +106,7 @@ async function retarget(file: string, scene: Scene, nodes: Map<string, Transform
   }
 }
 
-function toStandard(scene: Scene, src: Material | null, name: string): StandardMaterial {
+function toStandard(scene: Scene, src: Material | null, name: string, detail: boolean): StandardMaterial {
   const m = new StandardMaterial(name, scene);
   m.specularColor = new Color3(0.06, 0.06, 0.06);
   if (src instanceof PBRMaterial) {
@@ -115,6 +120,16 @@ function toStandard(scene: Scene, src: Material | null, name: string): StandardM
       }
     }
     m.diffuseColor = t ? Color3.White() : src.albedoColor.clone();
+    const n = src.bumpTexture as Texture | null;
+    if (detail && n) {
+      // md/hi builds: tangent-space normal map (TBN from screen derivatives, so the mirrored VAT space is fine)
+      // and a soft specular so cloth folds, straps and skin read in daylight.
+      m.bumpTexture = n;
+      m.invertNormalMapX = src.invertNormalMapX;
+      m.invertNormalMapY = src.invertNormalMapY;
+      m.specularColor = new Color3(0.16, 0.16, 0.15);
+      m.specularPower = 28;
+    }
   }
   m.emissiveColor = new Color3(0.04, 0.04, 0.04);
   return m;
@@ -209,8 +224,10 @@ function rifleMesh(scene: Scene, role: string, primary: Mesh, handNode: Transfor
   return { mesh, tip };
 }
 
-export async function loadRole(scene: Scene, role: string, entry: RoleEntry, opts: { yaw?: number; rifle?: boolean } = {}): Promise<CrowdSource> {
-  const c = await loadContainer(entry.model, scene);
+export async function loadRole(scene: Scene, role: string, entry: RoleEntry, opts: { yaw?: number; rifle?: boolean; variant?: Variant } = {}): Promise<CrowdSource> {
+  const variant = opts.variant && opts.variant !== "lo" && entry.variants?.[opts.variant] ? opts.variant : "lo";
+  const modelFile = variant === "lo" ? entry.model : entry.variants![variant]!.model;
+  const c = await loadContainer(modelFile, scene);
   c.addAllToScene();
   for (const g of c.animationGroups) g.dispose();
   const nodes = new Map<string, TransformNode>();
@@ -342,10 +359,11 @@ export async function loadRole(scene: Scene, role: string, entry: RoleEntry, opt
     mesh.position.setAll(0);
     mesh.rotationQuaternion = Quaternion.Identity();
     mesh.scaling.setAll(1);
-    mesh.name = `${role}-${i}`;
+    mesh.name = `${role}-${variant}-${i}`;
     if (mirrored) flipWinding(mesh);
-    const mat = toStandard(scene, mesh.material, `${role}-mat-${i}`);
+    const mat = toStandard(scene, mesh.material, `${role}-${variant}-mat-${i}`, variant !== "lo");
     if (mat.diffuseTexture) keepTextures.add(mat.diffuseTexture);
+    if (mat.bumpTexture) keepTextures.add(mat.bumpTexture);
     mesh.material = mat;
     parts.push({ mesh, vat });
   }
@@ -372,7 +390,7 @@ export async function loadRole(scene: Scene, role: string, entry: RoleEntry, opt
   // Ground speed (m/s) the run clip covers at its native rate; Mixamo hips sit at about 53% of body height.
   const runSpeed = runC.travel * 0.53 * entry.height;
   return {
-    parts, clips: ranges, label: entry.model,
+    parts, clips: ranges, label: modelFile,
     ...(runSpeed > 0.8 ? { runSpeed } : {}), // smaller values are in-place clips with drift, not real travel
     ...(muzzle ? { muzzle: { x: muzzle.x, y: muzzle.y, z: muzzle.z } } : {}),
   };

@@ -145,6 +145,7 @@ class Burst {
     m.isPickable = false;
     this.mesh = m;
   }
+  clear(): void { this.parts = []; this.update(0); }
   emit(p: Particle): void {
     if (this.parts.length >= this.cap) this.parts.shift();
     this.parts.push(p);
@@ -306,6 +307,11 @@ export class Effects {
 
   recruit(x: number, z: number): void { this.rings.emit(x, z, 0.2, 1.2, 0.45); }
   strike(x: number, z: number, width: number): void { this.strikeRings.emit(x, z, 0.5, width, 0.5); }
+
+  /** Drop every live particle (after a dev fast-forward, so stale flashes do not freeze on screen). */
+  clear(): void {
+    for (const b of [this.flashes, this.sparks, this.dust, this.blasts, this.hits, this.smoke]) b.clear();
+  }
 
   update(dt: number): void {
     this.flashes.update(dt);

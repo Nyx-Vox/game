@@ -192,6 +192,7 @@ export class Game {
       this.sim.step(tq);
       this.renderer.afterStep(this.sim);
     }
+    this.renderer.clearTransient();
   }
 
   pause(reason: string): void {

@@ -8,7 +8,7 @@ import { Color3, DynamicTexture, Mesh, MeshBuilder, Scene, StandardMaterial, Tex
 import type { LevelConfig } from "@breakline/sim";
 
 type Rand = () => number;
-function rng(seed: number): Rand {
+export function rng(seed: number): Rand {
   let s = seed >>> 0 || 1;
   return () => ((s = (Math.imul(s, 1103515245) + 12345) >>> 0) / 0xffffffff);
 }
@@ -33,11 +33,21 @@ function scatter(mesh: Mesh, rows: number[][]): void {
   mesh.freezeWorldMatrix();
 }
 
-function facadeTexture(scene: Scene, name: string, base: string, lit: number, rand: Rand): DynamicTexture {
+export function facadeTexture(scene: Scene, name: string, base: string, lit: number, rand: Rand, wall?: CanvasImageSource): DynamicTexture {
   const tex = new DynamicTexture(name, { width: 256, height: 512 }, scene, true);
   const ctx = tex.getContext() as CanvasRenderingContext2D;
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, 256, 512);
+  if (wall) {
+    // Licensed wall texture under a colour wash, so each facade variant keeps its own tint.
+    ctx.globalAlpha = 1;
+    ctx.drawImage(wall, 0, 0, 256, 256);
+    ctx.drawImage(wall, 0, 256, 256, 256);
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, 256, 512);
+    ctx.globalAlpha = 1;
+  }
   for (let y = 16; y < 500; y += 40) {
     for (let x = 14; x < 240; x += 38) {
       const on = rand() < lit;
@@ -86,7 +96,16 @@ function asphaltTexture(scene: Scene): DynamicTexture {
   return tex;
 }
 
-export function buildWorld(scene: Scene, level: LevelConfig, receiveShadows: boolean): void {
+/** Handles the environment dresser (env.ts) upgrades once licensed textures and props have loaded. */
+export interface WorldHandles {
+  roadMat: StandardMaterial; groundMat: StandardMaterial; curb: Mesh; concrete: StandardMaterial;
+  facades: Array<{ mat: StandardMaterial; base: string; lit: number }>;
+  placeholders: Mesh[];
+  cars: number[][]; barriers: number[][]; lamps: number[][];
+  start: number; end: number; total: number; bridgeA: number; bridgeB: number; seed: number;
+}
+
+export function buildWorld(scene: Scene, level: LevelConfig, receiveShadows: boolean): WorldHandles {
   const len = level.routeLengthCm / 100;
   const start = -15;
   const end = len + 45;
@@ -111,6 +130,7 @@ export function buildWorld(scene: Scene, level: LevelConfig, receiveShadows: boo
 
   // Ground beyond sidewalks (street level), dropped away under the bridge.
   const ground = matOf(scene, "groundMat", "#8f8b80");
+  ground.specularColor = Color3.Black();
   for (const [a, b] of [[start, bridgeA - 4], [bridgeB + 4, end]] as const) {
     const g = MeshBuilder.CreateGround("ground", { width: 90, height: b - a }, scene);
     g.position.set(0, -0.05, (a + b) / 2);
@@ -170,6 +190,7 @@ export function buildWorld(scene: Scene, level: LevelConfig, receiveShadows: boo
   scatter(rail, rails);
 
   // Buildings along the street (not on the bridge): 4 facade variants, one draw call each.
+  const facadeSpec = ["#5a6a78", "#6d6458", "#4e5a52", "#73685f"].map((c, i) => ({ base: c, lit: 0.25 + i * 0.08 }));
   const facades = ["#5a6a78", "#6d6458", "#4e5a52", "#73685f"].map((c, i) => {
     const m = new StandardMaterial(`facade${i}`, scene);
     m.diffuseTexture = facadeTexture(scene, `facadeTex${i}`, c, 0.25 + i * 0.08, rand);
@@ -251,4 +272,10 @@ export function buildWorld(scene: Scene, level: LevelConfig, receiveShadows: boo
     barriers.push([1, 1, 1, side * (onBridge(z) ? 4.6 : 4.9), 0.45, z, (rand() - 0.5) * 0.6]);
   }
   scatter(crate, barriers);
+  return {
+    roadMat, groundMat: ground, curb, concrete,
+    facades: facades.map((mat, i) => ({ mat, ...facadeSpec[i]! })),
+    placeholders: [pole, head, carBody, carTop, crate],
+    cars, barriers, lamps: poles, start, end, total, bridgeA, bridgeB, seed: level.seed,
+  };
 }

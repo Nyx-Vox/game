@@ -10,4 +10,5 @@ evidence/raw/
 # Mixamo-derived models: not redistributable as raw files (public repo)
 apps/spike/public/assets/models/
 apps/spike/public/assets/anims/
+apps/spike/public/assets/env/
 art/

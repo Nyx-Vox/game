@@ -3,12 +3,12 @@
   "total": 61,
   "matched": 61,
   "mismatches": [],
-  "ms": 831,
+  "ms": 1159,
   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
  },
  "run-L01": {
   "kind": "breakline-spike-trace",
-  "when": "2026-12-14T00:06:55.032Z",
+  "when": "2026-12-14T01:16:21.864Z",
   "mode": "L01",
   "tier": "low",
   "engine": "webgl2",
@@ -20,31 +20,31 @@
    576
   ],
   "summaryLast10s": {
-   "fps": 42.04625087596356,
-   "p50": 23.5,
-   "p95": 26.200000000186265,
-   "p99": 28.100000000093132,
+   "fps": 20.091617777063597,
+   "p50": 50,
+   "p95": 52.90000000037253,
+   "p99": 56.3000000002794,
    "simP95": 0.20000000018626451,
-   "n": 420
+   "n": 200
   },
   "summaryAll": {
-   "fps": 40.611150390591156,
-   "p50": 23.5,
-   "p95": 26.399999999906868,
-   "p99": 33.199999999953434,
+   "fps": 19.308223905503436,
+   "p50": 49.90000000037253,
+   "p95": 53.799999999813735,
+   "p99": 121.59999999962747,
    "simP95": 0.20000000018626451,
-   "n": 471
+   "n": 221
   },
   "stats": {
-   "triangles": 57008,
-   "drawCalls": 68,
-   "instances": 496
+   "triangles": 270913,
+   "drawCalls": 95,
+   "instances": 804
   },
-  "memory": 63012923
+  "memory": 80805386
  },
  "run-L06": {
   "kind": "breakline-spike-trace",
-  "when": "2026-12-14T00:07:07.918Z",
+  "when": "2026-12-14T01:16:35.445Z",
   "mode": "L06",
   "tier": "low",
   "engine": "webgl2",
@@ -56,31 +56,31 @@
    576
   ],
   "summaryLast10s": {
-   "fps": 39.99398586678695,
-   "p50": 24.800000000046566,
-   "p95": 27,
-   "p99": 31.899999999906868,
+   "fps": 19.369925430805388,
+   "p50": 51.200000000186265,
+   "p95": 56.3000000002794,
+   "p99": 59.39999999990687,
    "simP95": 0.20000000018626451,
-   "n": 399
+   "n": 193
   },
   "summaryAll": {
-   "fps": 39.214000085995615,
-   "p50": 24.600000000093132,
-   "p95": 27,
-   "p99": 62.60000000009313,
+   "fps": 18.912192119324914,
+   "p50": 51.10000000009313,
+   "p95": 57,
+   "p99": 79.59999999962747,
    "simP95": 0.20000000018626451,
-   "n": 456
+   "n": 212
   },
   "stats": {
-   "triangles": 63712,
-   "drawCalls": 66,
-   "instances": 550
+   "triangles": 327172,
+   "drawCalls": 93,
+   "instances": 958
   },
-  "memory": 76224504
+  "memory": 87879372
  },
  "run-STRESS": {
   "kind": "breakline-spike-trace",
-  "when": "2026-12-14T00:07:20.889Z",
+  "when": "2026-12-14T01:16:49.028Z",
   "mode": "STRESS",
   "tier": "low",
   "engine": "webgl2",
@@ -92,86 +92,86 @@
    576
   ],
   "summaryLast10s": {
-   "fps": 8.97602694825165,
-   "p50": 110.9000000001397,
-   "p95": 117.39999999990687,
-   "p99": 132.89999999990687,
-   "simP95": 0.29999999998835847,
-   "n": 89
+   "fps": 6.772260014353276,
+   "p50": 145.79999999981374,
+   "p95": 156.70000000018626,
+   "p99": 189.1999999997206,
+   "simP95": 0.36000000005587934,
+   "n": 67
   },
   "summaryAll": {
-   "fps": 9.06680352407817,
-   "p50": 110.30000000004657,
-   "p95": 118.9000000001397,
-   "p99": 140.30000000004657,
-   "simP95": 0.30000000004656613,
-   "n": 106
+   "fps": 6.816513440766079,
+   "p50": 145.60000000009313,
+   "p95": 157.6999999997206,
+   "p99": 250,
+   "simP95": 0.4199999999254942,
+   "n": 78
   },
   "stats": {
-   "triangles": 411386,
-   "drawCalls": 57,
-   "instances": 1801
+   "triangles": 1003879,
+   "drawCalls": 82,
+   "instances": 2793
   },
-  "memory": 92612988
+  "memory": 109283468
  },
  "contextLoss": {
   "pausedText": "Graphics context lost. Waiting for the browser to restore it.",
   "banner": "Graphics restored. Press Resume.",
   "paused": true,
-  "tickAfter": 34
+  "tickAfter": 24
  },
  "hiddenTab": {
   "paused": true,
-  "tickBefore": 21,
-  "tickAfter2s": 21,
+  "tickBefore": 10,
+  "tickAfter2s": 10,
   "extraTicks": 0
  },
  "disposal": {
   "rows": [
    {
     "cycle": 1,
-    "heapMB": 67.4
+    "heapMB": 81.4
    },
    {
     "cycle": 2,
-    "heapMB": 41.7
+    "heapMB": 47.4
    },
    {
     "cycle": 3,
-    "heapMB": 42
+    "heapMB": 47.8
    },
    {
     "cycle": 4,
-    "heapMB": 41.6
+    "heapMB": 47.8
    },
    {
     "cycle": 5,
-    "heapMB": 42.1
+    "heapMB": 48.3
    },
    {
     "cycle": 6,
-    "heapMB": 42.6
+    "heapMB": 48.6
    },
    {
     "cycle": 7,
-    "heapMB": 42.9
+    "heapMB": 48.3
    },
    {
     "cycle": 8,
-    "heapMB": 42.5
+    "heapMB": 48
    },
    {
     "cycle": 9,
-    "heapMB": 43
+    "heapMB": 48.5
    },
    {
     "cycle": 10,
-    "heapMB": 43.3
+    "heapMB": 48.9
    }
   ],
-  "warmedBaselineMB": 41.7,
-  "finalMB": 43.3,
-  "growthPct": 3.8,
+  "warmedBaselineMB": 47.4,
+  "finalMB": 48.9,
+  "growthPct": 3.2,
   "gcExposed": true
  },
  "consoleErrors": [],

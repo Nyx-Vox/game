@@ -9,7 +9,17 @@
     "shoot": "anims/x-firing-rifle.glb",
     "death": "anims/x-death-from-the-front.glb"
    },
-   "tris": 2939
+   "tris": 2939,
+   "variants": {
+    "md": {
+     "model": "models/md/swat.glb",
+     "tris": 6983
+    },
+    "hi": {
+     "model": "models/hi/swat.glb",
+     "tris": 16084
+    }
+   }
   },
   "E1": {
    "model": "models/warzombie-f-pedroso.glb",
@@ -19,7 +29,17 @@
     "attack": "anims/x-zombie-attack.glb",
     "death": "anims/x-zombie-dying.glb"
    },
-   "tris": 1799
+   "tris": 1799,
+   "variants": {
+    "md": {
+     "model": "models/md/warzombie-f-pedroso.glb",
+     "tris": 6999
+    },
+    "hi": {
+     "model": "models/hi/warzombie-f-pedroso.glb",
+     "tris": 14934
+    }
+   }
   },
   "E2": {
    "model": "models/zombiegirl-w-kurniawan.glb",
@@ -29,7 +49,17 @@
     "attack": "anims/scary-zombie-attack.glb",
     "death": "anims/scary-zombie-death.glb"
    },
-   "tris": 2004
+   "tris": 2004,
+   "variants": {
+    "md": {
+     "model": "models/md/zombiegirl-w-kurniawan.glb",
+     "tris": 6996
+    },
+    "hi": {
+     "model": "models/hi/zombiegirl-w-kurniawan.glb",
+     "tris": 7448
+    }
+   }
   },
   "E3": {
    "model": "models/mutant.glb",
@@ -39,7 +69,17 @@
     "attack": "anims/creature-mutant-punch.glb",
     "death": "anims/creature-mutant-dying.glb"
    },
-   "tris": 2391
+   "tris": 2391,
+   "variants": {
+    "md": {
+     "model": "models/md/mutant.glb",
+     "tris": 6999
+    },
+    "hi": {
+     "model": "models/hi/mutant.glb",
+     "tris": 11267
+    }
+   }
   },
   "E4": {
    "model": "models/copzombie-l-actisdato.glb",
@@ -49,7 +89,17 @@
     "attack": "anims/x-zombie-attack.glb",
     "death": "anims/x-zombie-death.glb"
    },
-   "tris": 2221
+   "tris": 2221,
+   "variants": {
+    "md": {
+     "model": "models/md/copzombie-l-actisdato.glb",
+     "tris": 7043
+    },
+    "hi": {
+     "model": "models/hi/copzombie-l-actisdato.glb",
+     "tris": 9845
+    }
+   }
   },
   "E5": {
    "model": "models/parasite-l-starkie.glb",
@@ -59,7 +109,17 @@
     "attack": "anims/x-zombie-crawl.glb",
     "death": "anims/x-zombie-dying.glb"
    },
-   "tris": 1828
+   "tris": 1828,
+   "variants": {
+    "md": {
+     "model": "models/md/parasite-l-starkie.glb",
+     "tris": 7001
+    },
+    "hi": {
+     "model": "models/hi/parasite-l-starkie.glb",
+     "tris": 10856
+    }
+   }
   },
   "E6": {
    "model": "models/prisoner-b-styperek.glb",
@@ -69,7 +129,17 @@
     "attack": "anims/scary-zombie-scream.glb",
     "death": "anims/x-zombie-death.glb"
    },
-   "tris": 1800
+   "tris": 1800,
+   "variants": {
+    "md": {
+     "model": "models/md/prisoner-b-styperek.glb",
+     "tris": 6998
+    },
+    "hi": {
+     "model": "models/hi/prisoner-b-styperek.glb",
+     "tris": 12125
+    }
+   }
   },
   "E7": {
    "model": "models/yaku-j-ignite.glb",
@@ -79,7 +149,17 @@
     "attack": "anims/scary-zombie-attack.glb",
     "death": "anims/scary-zombie-dying.glb"
    },
-   "tris": 1848
+   "tris": 1848,
+   "variants": {
+    "md": {
+     "model": "models/md/yaku-j-ignite.glb",
+     "tris": 6997
+    },
+    "hi": {
+     "model": "models/hi/yaku-j-ignite.glb",
+     "tris": 8144
+    }
+   }
   },
   "E8": {
    "model": "models/brute.glb",
@@ -89,7 +169,17 @@
     "attack": "anims/creature-mutant-swiping.glb",
     "death": "anims/creature-mutant-dying.glb"
    },
-   "tris": 3403
+   "tris": 3403,
+   "variants": {
+    "md": {
+     "model": "models/md/brute.glb",
+     "tris": 7085
+    },
+    "hi": {
+     "model": "models/hi/brute.glb",
+     "tris": 16995
+    }
+   }
   },
   "boss": {
    "model": "models/pumpkinhulk-l-shaw.glb",
@@ -99,7 +189,17 @@
     "attack": "anims/x-mutant-swiping.glb",
     "death": "anims/x-mutant-dying.glb"
    },
-   "tris": 6998
+   "tris": 6998,
+   "variants": {
+    "md": {
+     "model": "models/md/pumpkinhulk-l-shaw.glb",
+     "tris": 6998
+    },
+    "hi": {
+     "model": "models/hi/pumpkinhulk-l-shaw.glb",
+     "tris": 9619
+    }
+   }
   }
  },
  "files": [
@@ -132,6 +232,20 @@
    "source": "Mixamo animation: x-death-from-the-front"
   },
   {
+   "file": "models/md/swat.glb",
+   "sha256": "53d2878b23b500a6ecd2aaf8950c31de03b038403685db300b5d2e3f08830cee",
+   "bytes": 1668340,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Swat"
+  },
+  {
+   "file": "models/hi/swat.glb",
+   "sha256": "673092095f5affe4c467740d6431afe62857c4cebd2d1d47dedffec8c7d0f4d0",
+   "bytes": 3379852,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Swat"
+  },
+  {
    "file": "models/warzombie-f-pedroso.glb",
    "sha256": "a1b9fbeb75bc6a495b32a2a4c1693c4d4082c12b464d0bac0d58e21b95a147f9",
    "bytes": 214948,
@@ -158,6 +272,20 @@
    "bytes": 88656,
    "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
    "source": "Mixamo animation: x-zombie-dying"
+  },
+  {
+   "file": "models/md/warzombie-f-pedroso.glb",
+   "sha256": "b0e474c91e5c6733c14cd45d74bd95de0e4f43db4b3bfe5cc3d39848bee4387a",
+   "bytes": 2538876,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Warzombie F Pedroso"
+  },
+  {
+   "file": "models/hi/warzombie-f-pedroso.glb",
+   "sha256": "57634156a1bb83d3f2430fd87f9d9983ec518a3a9e4a4185d8215bbb03947825",
+   "bytes": 8868108,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Warzombie F Pedroso"
   },
   {
    "file": "models/zombiegirl-w-kurniawan.glb",
@@ -188,6 +316,20 @@
    "source": "Mixamo animation: scary-zombie-death"
   },
   {
+   "file": "models/md/zombiegirl-w-kurniawan.glb",
+   "sha256": "8f6af24dc6195656f832cd4197b51352502e6c00ff598d6cfbc591d4d59a53f2",
+   "bytes": 4672980,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Zombiegirl W Kurniawan"
+  },
+  {
+   "file": "models/hi/zombiegirl-w-kurniawan.glb",
+   "sha256": "85dd53818faa34370cbd397900498704dc05b94aebb518ee7bcd2850258aea60",
+   "bytes": 10400988,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Zombiegirl W Kurniawan"
+  },
+  {
    "file": "models/mutant.glb",
    "sha256": "c2e0b02e169d7cb2199579e541135deae46030b49133c35af0bad521c36f85b2",
    "bytes": 198776,
@@ -216,6 +358,20 @@
    "source": "Mixamo animation: creature-mutant-dying"
   },
   {
+   "file": "models/md/mutant.glb",
+   "sha256": "3dc134368b76c58c6f32b93c488d298e2e65c43ec568bbacb50d6db3c2bf293a",
+   "bytes": 3350868,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Mutant"
+  },
+  {
+   "file": "models/hi/mutant.glb",
+   "sha256": "07e291215473e98e4974819f93f227ebbe3130df1a5bc0e665e867e7b0abf97f",
+   "bytes": 14018552,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Mutant"
+  },
+  {
    "file": "models/copzombie-l-actisdato.glb",
    "sha256": "2375bc093d9d4c9cb8d5d4829a3489c98625c8fb198a735fd8d7136f2265615b",
    "bytes": 766948,
@@ -228,6 +384,20 @@
    "bytes": 58128,
    "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
    "source": "Mixamo animation: x-zombie-death"
+  },
+  {
+   "file": "models/md/copzombie-l-actisdato.glb",
+   "sha256": "cfe8667065e13aa015765981bfa6a0601e2a8a2e09cebeb7174e77aa292fe3de",
+   "bytes": 4657268,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Copzombie L Actisdato"
+  },
+  {
+   "file": "models/hi/copzombie-l-actisdato.glb",
+   "sha256": "3e35f5929b7c7435c10285fc06f914520ab20408f5643dd612395f3e0ce54a07",
+   "bytes": 12293740,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Copzombie L Actisdato"
   },
   {
    "file": "models/parasite-l-starkie.glb",
@@ -251,6 +421,20 @@
    "source": "Mixamo animation: x-zombie-crawl"
   },
   {
+   "file": "models/md/parasite-l-starkie.glb",
+   "sha256": "39cdeef09cae128457fcd705b54881beb56d547a5f0fb214245623d859896fe1",
+   "bytes": 4491848,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Parasite L Starkie"
+  },
+  {
+   "file": "models/hi/parasite-l-starkie.glb",
+   "sha256": "7afb9301707f0dc67715daf2e4cbec33ca2384a04418daf6349f0b6db772a994",
+   "bytes": 9112840,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Parasite L Starkie"
+  },
+  {
    "file": "models/prisoner-b-styperek.glb",
    "sha256": "395edcdfb1adc65a9a1ac407b3eead0cb82aeb85a36b45bc46847c327c539a04",
    "bytes": 153860,
@@ -272,6 +456,20 @@
    "source": "Mixamo animation: scary-zombie-scream"
   },
   {
+   "file": "models/md/prisoner-b-styperek.glb",
+   "sha256": "919eb16ac31c326578b0a867ec12aecde5650d8083e68abb81d321ac943aa11d",
+   "bytes": 2453484,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Prisoner B Styperek"
+  },
+  {
+   "file": "models/hi/prisoner-b-styperek.glb",
+   "sha256": "9138a19a3f19eec967c60b82ce820051b8bc7e5f4bce683f6cb3c1b858505ec1",
+   "bytes": 7228180,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Prisoner B Styperek"
+  },
+  {
    "file": "models/yaku-j-ignite.glb",
    "sha256": "5ace4f975857ffa9b3d4e1fc9ce45d927a3798cd776d79b14873f00c20d3eaed",
    "bytes": 692476,
@@ -286,6 +484,20 @@
    "source": "Mixamo animation: scary-zombie-dying"
   },
   {
+   "file": "models/md/yaku-j-ignite.glb",
+   "sha256": "5492491d6a869e94a353bdc3e7de14fcaa7421fb4ac9fe82ab49519819b3d394",
+   "bytes": 4391608,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Yaku J Ignite"
+  },
+  {
+   "file": "models/hi/yaku-j-ignite.glb",
+   "sha256": "b9ca2f1a343bcb8d9e7ec19dfa0a959adb4a80bc9bfd08fb1a92aaa18679ba17",
+   "bytes": 10978532,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Yaku J Ignite"
+  },
+  {
    "file": "models/brute.glb",
    "sha256": "eafbe3e59e8c4a5024fd8ac0d0126e7e61737737449cd385c697823a3c680758",
    "bytes": 1656856,
@@ -298,6 +510,20 @@
    "bytes": 42752,
    "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
    "source": "Mixamo animation: creature-mutant-swiping"
+  },
+  {
+   "file": "models/md/brute.glb",
+   "sha256": "13a59b5d3cca660b5da6fd1876f37c418679006871afc7df1ffc9e686183453e",
+   "bytes": 10236364,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Brute"
+  },
+  {
+   "file": "models/hi/brute.glb",
+   "sha256": "e439ed456b93621b4dbc88d20d032599c3a5d3c71e138152d20502dde642a698",
+   "bytes": 13632548,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Brute"
   },
   {
    "file": "models/pumpkinhulk-l-shaw.glb",
@@ -319,6 +545,20 @@
    "bytes": 63816,
    "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
    "source": "Mixamo animation: x-mutant-dying"
+  },
+  {
+   "file": "models/md/pumpkinhulk-l-shaw.glb",
+   "sha256": "071198eade5ab2564419e2335127bd432d5dbf589a1769e9eb98526b52d2a844",
+   "bytes": 2823732,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Pumpkinhulk L Shaw"
+  },
+  {
+   "file": "models/hi/pumpkinhulk-l-shaw.glb",
+   "sha256": "8bccff329efe47e0fdf6e48f35f0836a6099fea6aabd8aa68664dc3dfe9ccc5d",
+   "bytes": 11112492,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Pumpkinhulk L Shaw"
   }
  ]
 }

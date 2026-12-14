@@ -5,23 +5,29 @@
  */
 import {
   AbstractEngine, Color3, Color4, DirectionalLight, DynamicTexture, Engine, FreeCamera, HemisphericLight, ImageProcessingConfiguration,
-  Matrix, Mesh, MeshBuilder, Scene, SceneInstrumentation, ShadowGenerator, StandardMaterial, Vector3, WebGPUEngine,
+  Matrix, Mesh, MeshBuilder, Scene, SceneInstrumentation, ShadowGenerator, SSAO2RenderingPipeline, StandardMaterial, Vector3, WebGPUEngine,
 } from "@babylonjs/core";
 import { ENEMIES, isTelegraphing, type EnemyType, type GateOp, type LevelConfig, type Sim, type WeaponStats } from "@breakline/sim";
 import { audio } from "./audio";
 import { Crowd, proceduralSource, type CrowdLook, type CrowdSource } from "./crowd";
-import { loadManifest, loadRole } from "./assets";
+import { loadManifest, loadRole, type Variant } from "./assets";
 import { Blobs, Effects, tracerMesh } from "./effects";
-import { buildWorld } from "./world";
+import { buildWorld, type WorldHandles } from "./world";
+import { EnvDresser } from "./env";
 
-export type Tier = "low" | "medium" | "high";
+export type Tier = "low" | "medium" | "high" | "ultra";
 export type EngineKind = "webgl2" | "webgpu";
 
+/**
+ * Quality tiers (quality directive §3). far/near: character build used beyond / within nearM metres of the
+ * squad (lo 512 px base colour ~2-3k tris; md 1024 px + normal map ~7k; hi source-res + normal map <=16k).
+ */
 const TIER = {
-  low: { scaling: 1.25, detail: 6, tracers: 96, fx: 48, shadows: 0, glow: false, aa: false },
-  medium: { scaling: 1, detail: 8, tracers: 160, fx: 96, shadows: 1, glow: true, aa: false },
-  high: { scaling: 0, detail: 10, tracers: 256, fx: 160, shadows: 2, glow: true, aa: true }, // 0 = native pixels (max 2x)
-} as const;
+  low: { scaling: 1.25, detail: 6, tracers: 96, fx: 48, shadows: 0, aa: false, far: "lo", near: null, nearM: 0, ssao: false },
+  medium: { scaling: 1, detail: 8, tracers: 160, fx: 96, shadows: 1, aa: false, far: "lo", near: null, nearM: 0, ssao: false },
+  high: { scaling: 0, detail: 10, tracers: 256, fx: 160, shadows: 2, aa: true, far: "lo", near: "md", nearM: 16, ssao: false }, // 0 = native pixels (max 2x)
+  ultra: { scaling: 0, detail: 12, tracers: 320, fx: 220, shadows: 3, aa: true, far: "md", near: "hi", nearM: 22, ssao: true },
+} as const satisfies Record<string, { far: Variant; near: Variant | null } & Record<string, unknown>>;
 
 const ENEMY_LOOK: Record<EnemyType, Omit<CrowdLook, "detail">> = {
   E1: { color: Color3.FromHexString("#6f7a5e"), scale: 1 },
@@ -96,6 +102,10 @@ export class GameRenderer {
   private readonly camera: FreeCamera;
   private soldiers!: Crowd;
   private enemies = new Map<EnemyType, Crowd>();
+  /** Near-LOD crowds (High/Ultra): richer builds for zombies close to the squad. */
+  private enemiesNear = new Map<EnemyType, Crowd>();
+  private world!: WorldHandles;
+  private shadowGen: ShadowGenerator | null = null;
   private boss!: Crowd;
   private sun: DirectionalLight;
   /** Which roles use licensed models vs placeholders (dev panel / evidence). */
@@ -164,6 +174,15 @@ export class GameRenderer {
     cam.maxZ = 180;
     cam.inputs.clear();
     this.camera = cam;
+    if (this.tierCfg.ssao) {
+      // Ultra: screen-space ambient occlusion for contact darkening where characters meet the road and each other.
+      const ao = new SSAO2RenderingPipeline("ssao", scene, { ssaoRatio: 0.5, blurRatio: 1 }, [cam], true);
+      ao.radius = 0.9;
+      ao.totalStrength = 0.85;
+      ao.samples = 16;
+      ao.maxZ = 60;
+      ao.expensiveBlur = true;
+    }
 
     // Sky fill from above with a warm asphalt bounce, plus a warm sun from behind the camera and to the
     // left so the squad's backs and the horde's faces both catch light.
@@ -178,7 +197,7 @@ export class GameRenderer {
     sun.specular = Color3.FromHexString("#fff1dc").scale(0.3);
     sun.position = new Vector3(-20, 40, -20);
 
-    buildWorld(scene, level, this.tierCfg.shadows > 0);
+    this.world = buildWorld(scene, level, this.tierCfg.shadows > 0);
     this.buildGates();
     this.buildHazards();
 
@@ -212,6 +231,19 @@ export class GameRenderer {
   static async create(engine: AbstractEngine, level: LevelConfig, tier: Tier, weapon: WeaponStats, useModels = true): Promise<GameRenderer> {
     const r = new GameRenderer(engine, level, tier, weapon);
     await r.buildCrowds(useModels);
+    if (useModels) {
+      // Licensed environment (Poly Haven, CC0) when installed; procedural placeholders otherwise.
+      const env = new EnvDresser(r.scene, tier === "high" || tier === "ultra");
+      try {
+        const t0 = performance.now();
+        if (await env.dress(r.world)) {
+          r.assetReport.env = `${Object.keys(env.report).length} props, ${Math.round(performance.now() - t0)} ms`;
+          if (r.shadowGen) for (const m of env.casters) r.shadowGen.addShadowCaster(m);
+        }
+      } catch (err) {
+        console.warn("environment assets failed, keeping placeholders", err);
+      }
+    }
     return r;
   }
 
@@ -220,12 +252,13 @@ export class GameRenderer {
     const t0 = performance.now();
     const detail = this.tierCfg.detail;
     const manifest = useModels ? await loadManifest() : null;
-    const source = async (role: string, fallback: () => CrowdSource): Promise<CrowdSource> => {
+    const tc = this.tierCfg;
+    const source = async (role: string, fallback: () => CrowdSource, variant: Variant = tc.far): Promise<CrowdSource> => {
       const entry = manifest?.roles[role];
       if (entry) {
         try {
-          const src = await loadRole(scene, role, entry, { rifle: role === "soldier" });
-          this.assetReport[role] = src.label + (src.runSpeed ? ` (clip ${src.runSpeed.toFixed(2)} m/s)` : "");
+          const src = await loadRole(scene, role, entry, { rifle: role === "soldier", variant });
+          this.assetReport[variant === tc.far ? role : `${role}/${variant}`] = src.label + (src.runSpeed ? ` (clip ${src.runSpeed.toFixed(2)} m/s)` : "");
           return src;
         } catch (err) {
           console.warn(`model for ${role} failed, using placeholder`, err);
@@ -234,26 +267,33 @@ export class GameRenderer {
       this.assetReport[role] = "placeholder";
       return fallback();
     };
-    const soldierSrc = await source("soldier", () => proceduralSource(scene, "soldier", { color: Color3.FromHexString("#2c4a66"), scale: 1, rifle: true, detail }));
+    // Soldiers and the boss are always close to the camera: they use the near build when the tier has one.
+    const best = tc.near ?? tc.far;
+    const soldierSrc = await source("soldier", () => proceduralSource(scene, "soldier", { color: Color3.FromHexString("#2c4a66"), scale: 1, rifle: true, detail }), best);
     this.soldiers = new Crowd(scene, soldierSrc, 1, 48);
     MUZZLE = soldierSrc.muzzle ?? { x: 0.24, y: 1.22, z: 0.78 };
     for (const t of Object.keys(ENEMIES) as EnemyType[]) {
       const src = await source(t, () => proceduralSource(scene, `enemy-${t}`, { ...ENEMY_LOOK[t], detail }));
       // Models carry their own size; placeholders use the look scale.
       this.enemies.set(t, new Crowd(scene, src, src.label === "procedural" ? ENEMY_LOOK[t].scale : 1, 200));
+      if (tc.near && src.label !== "procedural") {
+        const near = await source(t, () => src, tc.near);
+        if (near !== src) this.enemiesNear.set(t, new Crowd(scene, near, 1, 120));
+      }
     }
-    const bossSrc = await source("boss", () => proceduralSource(scene, "boss", { color: Color3.FromHexString("#4a2f3a"), scale: 1, bulk: 1.8, detail }));
+    const bossSrc = await source("boss", () => proceduralSource(scene, "boss", { color: Color3.FromHexString("#4a2f3a"), scale: 1, bulk: 1.8, detail }), best);
     this.boss = new Crowd(scene, bossSrc, BOSS_SCALE, 2);
     this.assetReport.loadMs = String(Math.round(performance.now() - t0));
 
     if (this.tierCfg.shadows > 0) {
-      const sg = new ShadowGenerator(this.tierCfg.shadows > 1 ? 2048 : 1024, this.sun);
+      const sg = new ShadowGenerator(this.tierCfg.shadows > 2 ? 4096 : this.tierCfg.shadows > 1 ? 2048 : 1024, this.sun);
       sg.usePercentageCloserFiltering = true;
       sg.bias = 0.002;
       sg.darkness = 0.45; // soft daylight shadows, never pitch black
+      this.shadowGen = sg;
       this.sun.autoUpdateExtends = true;
       for (const m of [...this.soldiers.meshes, ...this.boss.meshes]) sg.addShadowCaster(m);
-      if (this.tierCfg.shadows > 1) for (const c of this.enemies.values()) for (const m of c.meshes) sg.addShadowCaster(m);
+      if (this.tierCfg.shadows > 1) for (const c of [...this.enemies.values(), ...this.enemiesNear.values()]) for (const m of c.meshes) sg.addShadowCaster(m);
     }
   }
 
@@ -356,6 +396,13 @@ export class GameRenderer {
     }
   }
 
+  /** Dev fast-forward: drop transient effects (tracers, flashes) that piled up without frames in between. */
+  clearTransient(): void {
+    this.tracerLife = [];
+    this.tracers.thinInstanceCount = 0;
+    this.fx.clear();
+  }
+
   /** Call before each sim.step() so interpolation has the previous positions. */
   snapshot(): void {
     for (const p of this.positions.values()) { p.px = p.x; p.pz = p.z; }
@@ -433,6 +480,11 @@ export class GameRenderer {
     }
   }
 
+  /** LOD pick: the near build within nearM metres ahead of (or behind) the squad, else the far build. */
+  private crowdFor(type: EnemyType, ahead: number): Crowd {
+    return (ahead < this.tierCfg.nearM && this.enemiesNear.get(type)) || this.enemies.get(type)!;
+  }
+
   private lerp(key: string, a: number): [number, number] {
     const p = this.positions.get(key);
     if (!p) return [0, 0];
@@ -472,6 +524,7 @@ export class GameRenderer {
     }
     for (const id of this.soldierVis.keys()) if (!liveIds.has(id)) this.soldierVis.delete(id);
     for (const c of this.enemies.values()) c.begin();
+    for (const c of this.enemiesNear.values()) c.begin();
     this.boss.begin();
     const seenE = new Set<number>();
     for (const e of s.enemies) {
@@ -485,7 +538,7 @@ export class GameRenderer {
         this.boss.push(x, z + 1.2 + hb * 0.3, Math.PI, this.boss.clip(winding ? "attack" : "run"), 0, 22, -hb * 0.15);
         continue;
       }
-      const crowd = this.enemies.get(e.type)!;
+      const crowd = this.crowdFor(e.type, z - az);
       const range = crowd.clip(attacking || isTelegraphing(e) ? "attack" : "run");
       // Hit reaction: a short knock back and recoil of the torso.
       const h = (this.hitReact.get(e.id) ?? 0) / 0.14;
@@ -518,7 +571,7 @@ export class GameRenderer {
     const keep: Corpse[] = [];
     for (const c of this.corpses) {
       c.age += dt;
-      const target = c.kind === "SOLDIER" ? this.soldiers : c.kind === "BOSS" ? this.boss : this.enemies.get(c.kind)!;
+      const target = c.kind === "SOLDIER" ? this.soldiers : c.kind === "BOSS" ? this.boss : this.crowdFor(c.kind, c.z - az);
       const death = target.clips.death;
       const life = death ? (death[1] - death[0]) / 30 + 0.9 : 1.8;
       if (c.age > life) continue;
@@ -535,6 +588,7 @@ export class GameRenderer {
     this.corpses = keep.slice(-150);
     this.soldiers.end();
     for (const c of this.enemies.values()) { c.end(); c.advance(dt); }
+    for (const c of this.enemiesNear.values()) { c.end(); c.advance(dt); }
     this.boss.end();
     this.boss.advance(dt);
     this.soldiers.advance(dt);
