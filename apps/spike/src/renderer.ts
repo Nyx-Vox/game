@@ -9,7 +9,8 @@ import {
 } from "@babylonjs/core";
 import { ENEMIES, isTelegraphing, type EnemyType, type GateOp, type LevelConfig, type Sim, type WeaponStats } from "@breakline/sim";
 import { audio } from "./audio";
-import { ANIM_ATTACK, ANIM_RUN, Crowd, type CrowdLook } from "./crowd";
+import { Crowd, proceduralSource, type CrowdLook, type CrowdSource } from "./crowd";
+import { loadManifest, loadRole } from "./assets";
 import { Effects } from "./effects";
 import { buildWorld } from "./world";
 
@@ -34,6 +35,8 @@ const ENEMY_LOOK: Record<EnemyType, Omit<CrowdLook, "detail">> = {
 };
 const ENEMY_FPS: Record<EnemyType, number> = { E1: 26, E2: 44, E3: 22, E4: 24, E5: 40, E6: 26, E7: 48, E8: 22 };
 const BOSS_SCALE = 3.0;
+/** VAT playback rate (frames/s, clips sampled at 30) for model zombies: faster types animate faster. */
+const MODEL_FPS: Record<EnemyType, number> = { E1: 26, E2: 32, E3: 26, E4: 24, E5: 30, E6: 28, E7: 38, E8: 24 };
 
 export function gateLabel(op: GateOp): string {
   switch (op.kind) {
@@ -58,7 +61,7 @@ const TRACER_STYLE = {
 /** Muzzle offset from the soldier origin (rifle tip), metres. */
 /** Camera rig (ADR-0006): high chase camera, squad in the lower third, long view of the road. */
 const CAM = { y: 13, z: -10.5, look: 7.5 };
-const MUZZLE = { x: 0.24, y: 1.22, z: 0.78 };
+let MUZZLE = { x: 0.24, y: 1.22, z: 0.78 };
 interface Corpse { kind: EnemyType | "BOSS" | "SOLDIER"; x: number; z: number; age: number; yaw: number }
 
 export async function createEngine(canvas: HTMLCanvasElement, kind: EngineKind, tier: Tier): Promise<{ engine: AbstractEngine; actual: string }> {
@@ -83,9 +86,12 @@ export async function createEngine(canvas: HTMLCanvasElement, kind: EngineKind, 
 export class GameRenderer {
   readonly scene: Scene;
   private readonly camera: FreeCamera;
-  private soldiers: Crowd;
+  private soldiers!: Crowd;
   private enemies = new Map<EnemyType, Crowd>();
-  private boss: Crowd;
+  private boss!: Crowd;
+  private sun: DirectionalLight;
+  /** Which roles use licensed models vs placeholders (dev panel / evidence). */
+  readonly assetReport: Record<string, string> = {};
   private tracers: Mesh;
   private tracerBuf: Float32Array;
   private tracerLife: Tracer[] = [];
@@ -158,22 +164,7 @@ export class GameRenderer {
     this.buildGates();
     this.buildHazards();
 
-    const detail = this.tierCfg.detail;
-    this.soldiers = new Crowd(scene, "soldier", { color: Color3.FromHexString("#2c4a66"), scale: 1, rifle: true, detail }, 48);
-    for (const t of Object.keys(ENEMIES) as EnemyType[]) {
-      this.enemies.set(t, new Crowd(scene, `enemy-${t}`, { ...ENEMY_LOOK[t], detail }, 200));
-    }
-    this.boss = new Crowd(scene, "boss", { color: Color3.FromHexString("#4a2f3a"), scale: BOSS_SCALE, bulk: 1.8, detail }, 2);
-
-    if (this.tierCfg.shadows > 0) {
-      const sg = new ShadowGenerator(this.tierCfg.shadows > 1 ? 2048 : 1024, sun);
-      sg.usePercentageCloserFiltering = true;
-      sg.bias = 0.002;
-      sun.autoUpdateExtends = true;
-      sg.addShadowCaster(this.soldiers.mesh);
-      sg.addShadowCaster(this.boss.mesh);
-      if (this.tierCfg.shadows > 1) for (const c of this.enemies.values()) sg.addShadowCaster(c.mesh);
-    }
+    this.sun = sun;
 
     // Tracers: one thin-instanced emissive box mesh, pooled.
     const tr = MeshBuilder.CreateBox("tracer", { width: this.style.width, height: this.style.width, depth: 1 }, scene);
@@ -206,6 +197,54 @@ export class GameRenderer {
       for (const m of scene.meshes) if (/^(dash|edge|bld\d|gate-)/.test(m.name)) glow.addExcludedMesh(m as Mesh);
     }
     engine.onContextRestoredObservable.add(() => this.redrawGateLabels());
+  }
+
+  /** Construct and load character crowds (licensed models where available, else placeholders). */
+  static async create(engine: AbstractEngine, level: LevelConfig, tier: Tier, weapon: WeaponStats, useModels = true): Promise<GameRenderer> {
+    const r = new GameRenderer(engine, level, tier, weapon);
+    await r.buildCrowds(useModels);
+    return r;
+  }
+
+  private async buildCrowds(useModels: boolean): Promise<void> {
+    const scene = this.scene;
+    const t0 = performance.now();
+    const detail = this.tierCfg.detail;
+    const manifest = useModels ? await loadManifest() : null;
+    const source = async (role: string, fallback: () => CrowdSource): Promise<CrowdSource> => {
+      const entry = manifest?.roles[role];
+      if (entry) {
+        try {
+          const src = await loadRole(scene, role, entry, { rifle: role === "soldier" });
+          this.assetReport[role] = src.label;
+          return src;
+        } catch (err) {
+          console.warn(`model for ${role} failed, using placeholder`, err);
+        }
+      }
+      this.assetReport[role] = "placeholder";
+      return fallback();
+    };
+    const soldierSrc = await source("soldier", () => proceduralSource(scene, "soldier", { color: Color3.FromHexString("#2c4a66"), scale: 1, rifle: true, detail }));
+    this.soldiers = new Crowd(scene, soldierSrc, 1, 48);
+    MUZZLE = soldierSrc.muzzle ?? { x: 0.24, y: 1.22, z: 0.78 };
+    for (const t of Object.keys(ENEMIES) as EnemyType[]) {
+      const src = await source(t, () => proceduralSource(scene, `enemy-${t}`, { ...ENEMY_LOOK[t], detail }));
+      // Models carry their own size; placeholders use the look scale.
+      this.enemies.set(t, new Crowd(scene, src, src.label === "procedural" ? ENEMY_LOOK[t].scale : 1, 200));
+    }
+    const bossSrc = await source("boss", () => proceduralSource(scene, "boss", { color: Color3.FromHexString("#4a2f3a"), scale: 1, bulk: 1.8, detail }));
+    this.boss = new Crowd(scene, bossSrc, BOSS_SCALE, 2);
+    this.assetReport.loadMs = String(Math.round(performance.now() - t0));
+
+    if (this.tierCfg.shadows > 0) {
+      const sg = new ShadowGenerator(this.tierCfg.shadows > 1 ? 2048 : 1024, this.sun);
+      sg.usePercentageCloserFiltering = true;
+      sg.bias = 0.002;
+      this.sun.autoUpdateExtends = true;
+      for (const m of [...this.soldiers.meshes, ...this.boss.meshes]) sg.addShadowCaster(m);
+      if (this.tierCfg.shadows > 1) for (const c of this.enemies.values()) for (const m of c.meshes) sg.addShadowCaster(m);
+    }
   }
 
   private buildGates(): void {
@@ -330,7 +369,7 @@ export class GameRenderer {
           const ty = hit ? (this.lastType.get(ev.enemyId) === "BOSS" ? 2.6 : 1.05) : MUZZLE.y - 0.15;
           const len = Math.max(0.01, Math.hypot(tx - x, ty - MUZZLE.y, tz - z));
           this.tracerLife.push({ x, y: MUZZLE.y, z, dx: (tx - x) / len, dy: (ty - MUZZLE.y) / len, dz: (tz - z) / len, dist: len, t: 0, hit });
-          this.fx.muzzle(x, z, this.style.flash, big);
+          this.fx.muzzle(x, MUZZLE.y, z, this.style.flash * 0.8, big);
           this.recoil.set(ev.soldierId, 0.09);
           if (hit) this.hitReact.set(ev.enemyId, 0.14);
           this.frameShots++;
@@ -413,7 +452,8 @@ export class GameRenderer {
       const z = az + v.z;
       const rc = this.recoil.get(so.id) ?? 0;
       const k = rc > 0 ? rc / 0.09 : 0;
-      this.soldiers.push(x, z - 0.07 * k, 0, ANIM_RUN, so.id * 3, s.phase === "ARENA" ? 14 : 30, -0.06 * k);
+      const arena = s.phase === "ARENA";
+      this.soldiers.push(x, z - 0.07 * k, 0, this.soldiers.clip(arena ? "shoot" : "run"), so.id * 3, arena && !this.soldiers.clips.shoot ? 14 : 30, -0.06 * k);
     }
     for (const id of this.soldierVis.keys()) if (!liveIds.has(id)) this.soldierVis.delete(id);
     for (const c of this.enemies.values()) c.begin();
@@ -425,25 +465,33 @@ export class GameRenderer {
         const winding = attacking || (s.boss?.telegraphStart ?? -1) >= 0;
         // Visual body is larger than the 85 cm sim radius: draw it set back so it never covers the squad.
         const hb = this.hitReact.get(e.id) ?? 0;
-        this.boss.push(x, z + 1.2 + hb * 0.3, Math.PI, winding ? ANIM_ATTACK : ANIM_RUN, 0, 18, -hb * 0.15);
+        this.boss.push(x, z + 1.2 + hb * 0.3, Math.PI, this.boss.clip(winding ? "attack" : "run"), 0, 22, -hb * 0.15);
         continue;
       }
-      const range = attacking || isTelegraphing(e) ? ANIM_ATTACK : ANIM_RUN;
+      const crowd = this.enemies.get(e.type)!;
+      const range = crowd.clip(attacking || isTelegraphing(e) ? "attack" : "run");
       // Hit reaction: a short knock back and recoil of the torso.
       const h = (this.hitReact.get(e.id) ?? 0) / 0.14;
-      this.enemies.get(e.type)!.push(x, z + 0.18 * h, Math.PI, range, e.id * 7, ENEMY_FPS[e.type], -0.3 * h);
+      const fps = crowd.label === "procedural" ? ENEMY_FPS[e.type] : MODEL_FPS[e.type];
+      crowd.push(x, z + 0.18 * h, Math.PI, range, e.id * 7, fps, -0.3 * h);
     }
-    // Corpses: topple over 0.35 s, rest, then sink and vanish (no gore, 05 §1).
+    // Corpses: play the death clip once (models) or topple (placeholders), rest, then sink and vanish (no gore, 05 §1).
     const keep: Corpse[] = [];
     for (const c of this.corpses) {
       c.age += dt;
-      if (c.age > 1.8) continue;
-      keep.push(c);
-      const fall = Math.min(1, c.age / 0.35);
-      const pitch = (-Math.PI / 2) * (fall * fall);
-      const y = c.age > 1.1 ? -(c.age - 1.1) * 1.2 : 0;
       const target = c.kind === "SOLDIER" ? this.soldiers : c.kind === "BOSS" ? this.boss : this.enemies.get(c.kind)!;
-      target.push(c.x, c.z, c.yaw, ANIM_ATTACK, 0, 0.001, pitch, y);
+      const death = target.clips.death;
+      const life = death ? (death[1] - death[0]) / 30 + 0.9 : 1.8;
+      if (c.age > life) continue;
+      keep.push(c);
+      const y = c.age > life - 0.7 ? -(c.age - (life - 0.7)) * 1.2 : 0;
+      if (death) {
+        const f = Math.min(death[1], death[0] + Math.floor(c.age * 30));
+        target.push(c.x, c.z, c.yaw, [f, f], 0, 0, 0, y);
+      } else {
+        const fall = Math.min(1, c.age / 0.35);
+        target.push(c.x, c.z, c.yaw, target.clip("attack"), 0, 0, (-Math.PI / 2) * (fall * fall), y);
+      }
     }
     this.corpses = keep.slice(-150);
     this.soldiers.end();

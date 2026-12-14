@@ -147,9 +147,9 @@ export class Effects {
   }
 
   /** Muzzle flash at the rifle tip (x, z already include the muzzle offset). */
-  muzzle(x: number, z: number, size = 0.45, big = false): void {
-    this.flashes.emit({ x, y: 1.22, z: z + 0.1, vx: 0, vy: 0, vz: 0, life: 0.06, max: 0.06, size: size * (0.8 + this.r() * 0.4), grow: -0.7 });
-    if (big && this.r() < 0.5) this.smoke.emit({ x, y: 1.3, z: z + 0.2, vx: 0, vy: 0.8, vz: 0.6, life: 0.35, max: 0.35, size: 0.25, grow: 2 });
+  muzzle(x: number, y: number, z: number, size = 0.45, big = false): void {
+    this.flashes.emit({ x, y, z: z + 0.05, vx: 0, vy: 0, vz: 0, life: 0.06, max: 0.06, size: size * (0.8 + this.r() * 0.4), grow: -0.7 });
+    if (big && this.r() < 0.5) this.smoke.emit({ x, y: y + 0.08, z: z + 0.2, vx: 0, vy: 0.8, vz: 0.6, life: 0.35, max: 0.35, size: 0.25, grow: 2 });
   }
 
   impact(x: number, z: number, big: boolean, y = 1.1): void {

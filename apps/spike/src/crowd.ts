@@ -6,8 +6,22 @@
  */
 import {
   Animation, AnimationRange, BakedVertexAnimationManager, Bone, Color3, Matrix, Mesh, Quaternion, Scene, Skeleton, StandardMaterial, Vector3,
-  VertexAnimationBaker, VertexData,
+  VertexAnimationBaker, VertexData, type BaseTexture,
 } from "@babylonjs/core";
+
+export type ClipName = "run" | "attack" | "death" | "shoot";
+
+/** One drawable part (a skinned mesh) and its baked animation texture. */
+export interface CrowdPart { mesh: Mesh; vat: BaseTexture }
+/** What a Crowd draws: parts sharing one VAT frame layout, and named frame ranges. */
+export interface CrowdSource {
+  parts: CrowdPart[];
+  clips: Partial<Record<ClipName, [number, number]>>;
+  /** "procedural" or the model file, for the dev panel. */
+  label: string;
+  /** Rifle muzzle position in instance space (metres), if the model carries a rifle. */
+  muzzle?: { x: number; y: number; z: number };
+}
 
 export interface CrowdLook {
   color: Color3;
@@ -111,53 +125,73 @@ function buildSkeleton(scene: Scene, name: string, look: CrowdLook): Skeleton {
   return sk;
 }
 
+/** Placeholder source: procedural humanoid with run + attack clips. */
+export function proceduralSource(scene: Scene, name: string, look: CrowdLook): CrowdSource {
+  const mesh = new Mesh(name, scene);
+  buildGeometry(look).applyToMesh(mesh, false);
+  mesh.skeleton = buildSkeleton(scene, name, look);
+  const mat = new StandardMaterial(`${name}-mat`, scene);
+  mat.diffuseColor = look.color;
+  mat.specularColor = new Color3(0.08, 0.08, 0.08);
+  mesh.material = mat;
+  const baker = new VertexAnimationBaker(scene, mesh);
+  const data = baker.bakeVertexDataSync([new AnimationRange("all", 0, FRAMES_RUN + FRAMES_ATTACK - 1)], false);
+  return { parts: [{ mesh, vat: baker.textureFromBakedVertexData(data) }], clips: { run: ANIM_RUN, attack: ANIM_ATTACK }, label: "procedural" };
+}
+
 export class Crowd {
-  readonly mesh: Mesh;
+  readonly meshes: Mesh[];
   readonly trianglesPerInstance: number;
+  readonly clips: Partial<Record<ClipName, [number, number]>>;
+  readonly label: string;
+  readonly muzzle: { x: number; y: number; z: number } | undefined;
   private matrices: Float32Array;
   private anim: Float32Array;
   private capacity: number;
+  private managers: BakedVertexAnimationManager[] = [];
   count = 0;
   private readonly tmp = new Matrix();
   private readonly scaleV: Vector3;
   private readonly q = new Quaternion();
   private readonly pos = new Vector3();
 
-  constructor(scene: Scene, name: string, look: CrowdLook, capacity: number) {
+  constructor(scene: Scene, source: CrowdSource, scale: number, capacity: number) {
     this.capacity = capacity;
-    const mesh = new Mesh(name, scene);
-    buildGeometry(look).applyToMesh(mesh, false);
-    mesh.skeleton = buildSkeleton(scene, name, look);
-    const mat = new StandardMaterial(`${name}-mat`, scene);
-    mat.diffuseColor = look.color;
-    mat.specularColor = new Color3(0.08, 0.08, 0.08);
-    mesh.material = mat;
-    this.mesh = mesh;
-    this.trianglesPerInstance = mesh.getTotalIndices() / 3;
-    this.scaleV = new Vector3(look.scale, look.scale, look.scale);
-
-    const baker = new VertexAnimationBaker(scene, mesh);
-    const data = baker.bakeVertexDataSync([new AnimationRange("all", 0, FRAMES_RUN + FRAMES_ATTACK - 1)], false);
-    const manager = new BakedVertexAnimationManager(scene);
-    manager.texture = baker.textureFromBakedVertexData(data);
-    mesh.bakedVertexAnimationManager = manager;
-
+    this.clips = source.clips;
+    this.label = source.label;
+    this.muzzle = source.muzzle;
+    this.scaleV = new Vector3(scale, scale, scale);
     this.matrices = new Float32Array(16 * capacity);
     this.anim = new Float32Array(4 * capacity);
-    mesh.thinInstanceSetBuffer("matrix", this.matrices, 16, false);
-    mesh.thinInstanceRegisterAttribute("bakedVertexAnimationSettingsInstanced", 4);
-    mesh.thinInstanceSetBuffer("bakedVertexAnimationSettingsInstanced", this.anim, 4, false);
-    mesh.thinInstanceCount = 0;
-    mesh.alwaysSelectAsActiveMesh = true; // bounding box of thin instances changes every frame
-    mesh.isPickable = false;
-    mesh.doNotSyncBoundingInfo = true;
+    this.meshes = source.parts.map((p) => p.mesh);
+    let tris = 0;
+    for (const { mesh, vat } of source.parts) {
+      tris += mesh.getTotalIndices() / 3;
+      const manager = new BakedVertexAnimationManager(scene);
+      manager.texture = vat;
+      mesh.bakedVertexAnimationManager = manager;
+      this.managers.push(manager);
+      mesh.thinInstanceSetBuffer("matrix", this.matrices, 16, false);
+      mesh.thinInstanceRegisterAttribute("bakedVertexAnimationSettingsInstanced", 4);
+      mesh.thinInstanceSetBuffer("bakedVertexAnimationSettingsInstanced", this.anim, 4, false);
+      mesh.thinInstanceCount = 0;
+      mesh.alwaysSelectAsActiveMesh = true; // bounding box of thin instances changes every frame
+      mesh.isPickable = false;
+      mesh.doNotSyncBoundingInfo = true;
+    }
+    this.trianglesPerInstance = tris;
+  }
+
+  /** Frame range for a clip, falling back to run. */
+  clip(name: ClipName): [number, number] {
+    return this.clips[name] ?? this.clips.run!;
   }
 
   begin(): void {
     this.count = 0;
   }
 
-  /** x, z in meters; yaw radians; animation range and phase offset (frames). */
+  /** x, z in meters; yaw radians; animation range and phase offset (frames); fps 0 holds range[0]. */
   push(x: number, z: number, yaw: number, range: [number, number], offset: number, fps = 30, pitch = 0, y = 0): void {
     if (this.count >= this.capacity) return;
     const i = this.count++;
@@ -172,13 +206,14 @@ export class Crowd {
   }
 
   end(): void {
-    this.mesh.thinInstanceCount = this.count;
-    this.mesh.thinInstanceBufferUpdated("matrix");
-    this.mesh.thinInstanceBufferUpdated("bakedVertexAnimationSettingsInstanced");
+    for (const m of this.meshes) {
+      m.thinInstanceCount = this.count;
+      m.thinInstanceBufferUpdated("matrix");
+      m.thinInstanceBufferUpdated("bakedVertexAnimationSettingsInstanced");
+    }
   }
 
   advance(dtSeconds: number): void {
-    const m = this.mesh.bakedVertexAnimationManager;
-    if (m) m.time += dtSeconds;
+    for (const m of this.managers) m.time += dtSeconds;
   }
 }

@@ -3,12 +3,12 @@
   "total": 61,
   "matched": 61,
   "mismatches": [],
-  "ms": 621,
+  "ms": 831,
   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
  },
  "run-L01": {
   "kind": "breakline-spike-trace",
-  "when": "2026-12-13T20:56:08.594Z",
+  "when": "2026-12-14T00:06:55.032Z",
   "mode": "L01",
   "tier": "low",
   "engine": "webgl2",
@@ -20,31 +20,31 @@
    576
   ],
   "summaryLast10s": {
-   "fps": 60.001800054001905,
-   "p50": 16.699999999953434,
-   "p95": 16.899999999906868,
-   "p99": 17.099999999976717,
-   "simP95": 0.10000000009313226,
-   "n": 600
+   "fps": 42.04625087596356,
+   "p50": 23.5,
+   "p95": 26.200000000186265,
+   "p99": 28.100000000093132,
+   "simP95": 0.20000000018626451,
+   "n": 420
   },
   "summaryAll": {
-   "fps": 58.55546433896818,
-   "p50": 16.699999999953434,
-   "p95": 16.800000000046566,
-   "p99": 17.600000000093132,
-   "simP95": 0.19999999995343387,
-   "n": 699
+   "fps": 40.611150390591156,
+   "p50": 23.5,
+   "p95": 26.399999999906868,
+   "p99": 33.199999999953434,
+   "simP95": 0.20000000018626451,
+   "n": 471
   },
   "stats": {
-   "triangles": 6166,
-   "drawCalls": 23,
-   "instances": 224
+   "triangles": 57008,
+   "drawCalls": 68,
+   "instances": 496
   },
-  "memory": 38810907
+  "memory": 63012923
  },
  "run-L06": {
   "kind": "breakline-spike-trace",
-  "when": "2026-12-13T20:56:21.039Z",
+  "when": "2026-12-14T00:07:07.918Z",
   "mode": "L06",
   "tier": "low",
   "engine": "webgl2",
@@ -56,31 +56,31 @@
    576
   ],
   "summaryLast10s": {
-   "fps": 60.016804705317774,
-   "p50": 16.699999999953434,
-   "p95": 16.800000000046566,
-   "p99": 17.099999999976717,
-   "simP95": 0.10000000009313226,
-   "n": 600
+   "fps": 39.99398586678695,
+   "p50": 24.800000000046566,
+   "p95": 27,
+   "p99": 31.899999999906868,
+   "simP95": 0.20000000018626451,
+   "n": 399
   },
   "summaryAll": {
-   "fps": 58.67014341590636,
-   "p50": 16.699999999953434,
-   "p95": 16.899999999906868,
-   "p99": 17.20000000006985,
-   "simP95": 0.10000000009313226,
-   "n": 702
+   "fps": 39.214000085995615,
+   "p50": 24.600000000093132,
+   "p95": 27,
+   "p99": 62.60000000009313,
+   "simP95": 0.20000000018626451,
+   "n": 456
   },
   "stats": {
-   "triangles": 6178,
-   "drawCalls": 22,
-   "instances": 253
+   "triangles": 63712,
+   "drawCalls": 66,
+   "instances": 550
   },
-  "memory": 36846607
+  "memory": 76224504
  },
  "run-STRESS": {
   "kind": "breakline-spike-trace",
-  "when": "2026-12-13T20:56:33.504Z",
+  "when": "2026-12-14T00:07:20.889Z",
   "mode": "STRESS",
   "tier": "low",
   "engine": "webgl2",
@@ -92,90 +92,88 @@
    576
   ],
   "summaryLast10s": {
-   "fps": 45.0639908670315,
-   "p50": 21.400000000023283,
-   "p95": 26.699999999953434,
-   "p99": 35.59999999997672,
-   "simP95": 0.40000000002328306,
-   "n": 450
+   "fps": 8.97602694825165,
+   "p50": 110.9000000001397,
+   "p95": 117.39999999990687,
+   "p99": 132.89999999990687,
+   "simP95": 0.29999999998835847,
+   "n": 89
   },
   "summaryAll": {
-   "fps": 44.596340599341474,
-   "p50": 21.300000000046566,
-   "p95": 27,
-   "p99": 35.79999999993015,
-   "simP95": 0.40000000002328306,
-   "n": 535
+   "fps": 9.06680352407817,
+   "p50": 110.30000000004657,
+   "p95": 118.9000000001397,
+   "p99": 140.30000000004657,
+   "simP95": 0.30000000004656613,
+   "n": 106
   },
   "stats": {
-   "triangles": 56358,
-   "drawCalls": 17,
-   "instances": 760
+   "triangles": 411386,
+   "drawCalls": 57,
+   "instances": 1801
   },
-  "memory": 38528601
+  "memory": 92612988
  },
  "contextLoss": {
   "pausedText": "Graphics context lost. Waiting for the browser to restore it.",
   "banner": "Graphics restored. Press Resume.",
   "paused": true,
-  "tickAfter": 44
+  "tickAfter": 34
  },
  "hiddenTab": {
   "paused": true,
-  "tickBefore": 46,
-  "tickAfter2s": 46,
+  "tickBefore": 21,
+  "tickAfter2s": 21,
   "extraTicks": 0
  },
  "disposal": {
   "rows": [
    {
     "cycle": 1,
-    "heapMB": 24.4
+    "heapMB": 67.4
    },
    {
     "cycle": 2,
-    "heapMB": 24.6
+    "heapMB": 41.7
    },
    {
     "cycle": 3,
-    "heapMB": 25
+    "heapMB": 42
    },
    {
     "cycle": 4,
-    "heapMB": 24.8
+    "heapMB": 41.6
    },
    {
     "cycle": 5,
-    "heapMB": 25
+    "heapMB": 42.1
    },
    {
     "cycle": 6,
-    "heapMB": 25.3
+    "heapMB": 42.6
    },
    {
     "cycle": 7,
-    "heapMB": 25.4
+    "heapMB": 42.9
    },
    {
     "cycle": 8,
-    "heapMB": 25.5
+    "heapMB": 42.5
    },
    {
     "cycle": 9,
-    "heapMB": 25.7
+    "heapMB": 43
    },
    {
     "cycle": 10,
-    "heapMB": 25.4
+    "heapMB": 43.3
    }
   ],
-  "warmedBaselineMB": 24.6,
-  "finalMB": 25.4,
-  "growthPct": 3.3,
+  "warmedBaselineMB": 41.7,
+  "finalMB": 43.3,
+  "growthPct": 3.8,
   "gcExposed": true
  },
- "consoleErrors": [
-  "Failed to load resource: the server responded with a status of 404 (Not Found)"
- ],
+ "consoleErrors": [],
  "note": "Headless Chrome with SwiftShader (CPU rendering, no GPU). Frame times here are not device evidence."
 }

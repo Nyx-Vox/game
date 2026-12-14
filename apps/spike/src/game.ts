@@ -56,7 +56,7 @@ export class Game {
     readonly mode: Mode,
     readonly tier: Tier,
     private hooks: GameHooks,
-    private opts: { countdown: boolean; weapon?: WeaponId; god?: boolean } = { countdown: true },
+    private opts: { countdown: boolean; weapon?: WeaponId; god?: boolean; models?: boolean } = { countdown: true },
   ) {}
 
   async init(kind: EngineKind): Promise<void> {
@@ -67,7 +67,7 @@ export class Game {
     if (this.opts.god) { level.invulnerableSquad = true; this.devModified = true; }
     const weapon = this.opts.weapon ?? (this.mode === "STRESS" ? "W05" : "W01");
     this.sim = createSim(level, WEAPONS[weapon]);
-    this.renderer = new GameRenderer(engine, level, this.tier, WEAPONS[weapon]);
+    this.renderer = await GameRenderer.create(engine, level, this.tier, WEAPONS[weapon], this.opts.models !== false);
     this.renderer.snapshot();
     this.renderer.afterStep(this.sim);
     this.bindInput();
@@ -162,7 +162,8 @@ export class Game {
         simMs = performance.now() - t0;
         if (this.acc > MAX_BACKLOG_MS * Math.max(1, this.timeScale)) {
           this.acc = 0;
-          this.pause("Paused: this device fell behind the 30 Hz simulation (performance warning).");
+          // Warm-up grace: first frames compile shaders and upload model textures; drop that backlog silently.
+          if (this.sim.state.tick >= 90) this.pause("Paused: this device fell behind the 30 Hz simulation (performance warning).");
         }
         if (this.sim.isOver() && !this.ended) {
           this.ended = true;

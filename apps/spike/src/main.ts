@@ -118,7 +118,7 @@ async function startGame(mode: Mode, tier: Tier, engine: EngineKind, countdown =
       report.textContent = JSON.stringify(res, null, 1);
       setTimeout(() => { menu.hidden = false; showPlaying(false); }, 1800);
     },
-  }, { countdown, ...(weapon ? { weapon } : {}), god });
+  }, { countdown, ...(weapon ? { weapon } : {}), god, models: !($<HTMLInputElement>("placeholders").checked || params.get("models") === "off") });
   await g.init(engine);
   menu.hidden = true;
   showPlaying(true);
@@ -191,6 +191,12 @@ $("cycle").addEventListener("click", () => void disposalCycles());
 
 // ---------- automation hooks for local evidence runs (README "Evidence") ----------
 async function auto() {
+  if (params.has("viewer")) {
+    menu.hidden = true;
+    const { runViewer } = await import("./viewer");
+    (window as unknown as { __viewer: unknown }).__viewer = await runViewer(canvas, params.get("viewer") || "all");
+    return;
+  }
   if (params.has("parity")) {
     const { runParity } = await import("./parity");
     window.__parity = await runParity();
