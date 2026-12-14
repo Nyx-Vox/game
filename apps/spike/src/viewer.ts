@@ -68,7 +68,7 @@ export async function runViewer(canvas: HTMLCanvasElement, which: string): Promi
       crowd.begin();
       let col = 0;
       const solo = q.get("clip");
-      for (const clip of ["run", "attack", "shoot", "death"] as const) {
+      for (const clip of ["run", "attack", "shoot", "death", "strafeL", "strafeR"] as const) {
         if (solo && clip !== solo) continue;
         const r = src.clips[clip];
         if (!r) continue;
@@ -83,6 +83,7 @@ export async function runViewer(canvas: HTMLCanvasElement, which: string): Promi
     cam.target.set(0, 1, (row - 1) * 1.1);
     cam.radius = Number(q.get("radius") ?? 6 + row * 1.5);
   }
+  (window as unknown as { __scene: Scene }).__scene = scene; // dev evidence scripts
   engine.runRenderLoop(() => { for (const c of crowds) c.advance(engine.getDeltaTime() / 1000); scene.render(); });
   return info;
 }

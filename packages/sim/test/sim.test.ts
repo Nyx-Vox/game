@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import golden from "../fixtures/golden.json";
 import {
-  ENEMIES, HORDE_AHEAD, LIVE_ENEMY_CAP, SOLDIER_RADIUS, formationCols, ReplayError, WEAPONS, applyGate, campaignLevel, createSim, floorDiv, normalizeSeed, playBot,
-  result, runInputs, stressLevel, verifyReplay, xorshift32, type LevelConfig, type Replay, type WeaponId,
+  BREACH_Z, ENEMIES, FRONT_Z, LIVE_ENEMY_CAP, SOLDIER_RADIUS, SPAWN_Z, SQUAD_CAP, formationCols, ReplayError, WEAPONS, applyGate, campaignLevel, createSim, dev, floorDiv,
+  itemZ, normalizeSeed, playBot, result, runInputs, stressLevel, verifyReplay, xorshift32, type GateOp, type LevelConfig, type Replay, type WeaponId,
 } from "../src/index";
 
 const add = (n: number) => ({ kind: "add" as const, n });
@@ -11,7 +11,7 @@ const sub = (n: number) => ({ kind: "sub" as const, n });
 function testLevel(over: Partial<LevelConfig> = {}): LevelConfig {
   return {
     levelId: "TEST", routeLengthCm: 3000, parTicks: 3000, hpPct: 100, seed: 7,
-    stations: [], waves: [], hazards: [], arenaWave: null, bossId: null, ...over,
+    stations: [], waves: [], barricades: [], arenaWave: null, bossId: null, ...over,
   };
 }
 
@@ -34,7 +34,7 @@ describe("fixed-point helpers", () => {
 describe("GD-T01 gate arithmetic", () => {
   it("applies 02 §3 examples", () => {
     expect(applyGate(7, { kind: "mul", num: 3, den: 2 })).toBe(10);
-    expect(applyGate(23, add(5))).toBe(24);
+    expect(applyGate(45, add(5))).toBe(SQUAD_CAP);
     expect(applyGate(1, sub(1))).toBe(0);
     expect(applyGate(5, { kind: "div", d: 2 })).toBe(2);
   });
@@ -66,7 +66,7 @@ describe("GD-T02 determinism", () => {
       const res = verifyReplay(lvl, WEAPONS[f.weaponId as WeaponId], f.replay as Replay);
       expect(res, f.name).toEqual(f.expected);
     }
-  });
+  }, 60_000); // 61 full replays; frontline hordes run to ~7000 ticks
 });
 
 describe("GD-T03 tick ordering", () => {
@@ -164,15 +164,15 @@ describe("GD-T06 horde mode (ADR-0006)", () => {
     for (let i = 1; i < h.length; i++) expect(h[i]!.z - h[i - 1]!.z).toBeLessThan(1200);
     const sim = createSim(lvl, WEAPONS.W05);
     let maxZ = 0;
-    for (let i = 0; i < 300; i++) { sim.step(0); for (const e of sim.state.enemies) maxZ = Math.max(maxZ, e.z - sim.state.anchorZ); }
-    expect(maxZ).toBeGreaterThan(HORDE_AHEAD - 400);
+    for (let i = 0; i < 300; i++) { sim.step(0); for (const e of sim.state.enemies) maxZ = Math.max(maxZ, e.z); }
+    expect(maxZ).toBeGreaterThanOrEqual(SPAWN_Z);
   });
-  it("boss levels bring the boss in with the crowd before the end of the road", () => {
+  it("boss levels bring the boss in with the crowd before the final wave", () => {
     const lvl = campaignLevel("L06");
     expect(lvl.bossZ).toBeLessThan(lvl.routeLengthCm);
     const sim = createSim(lvl, WEAPONS.W05);
     while (!sim.isOver() && !sim.state.bossSpawned) sim.step(0);
-    expect(sim.state.phase).toBe("APPROACH");
+    expect(sim.state.phase).toBe("ASSAULT");
   });
 });
 
@@ -184,7 +184,7 @@ describe("GD-T07 crowd movement (ADR-0008)", () => {
     for (let i = 0; i < 480; i++) {
       sim.step(steer);
       if (i < 60 || i % 10 !== 0) continue;
-      for (const e of sim.state.enemies) if (e.type !== "BOSS" && e.z - sim.state.anchorZ > 600) { sum += e.x; n++; }
+      for (const e of sim.state.enemies) if (e.type !== "BOSS" && e.z > 600) { sum += e.x; n++; }
     }
     return { mean: sum / n, n, soldierX: sim.state.soldiers[0]!.x };
   };
@@ -231,3 +231,151 @@ describe("GD-T07 crowd movement (ADR-0008)", () => {
   });
 });
 
+
+describe("GD-T08 stationary frontline (ADR-0010 acceptance)", () => {
+  const both = (op: GateOp) => ({ left: op, right: op });
+  /** Steps until the barricade with this id is behind the squad (or the run ends). */
+  const passBarricade = (sim: ReturnType<typeof createSim>, id: number, steer = 0) => {
+    for (let i = 0; i < 600 && !sim.isOver(); i++) { sim.step(steer); if (sim.state.barricades.find((b) => b.id === id)!.done) break; }
+  };
+
+  it("AT1/AT2: the squad never moves forward; only X changes", () => {
+    const sim = createSim({ ...campaignLevel("L12"), startSoldiers: 12 }, WEAPONS.W08);
+    let maxZ = -Infinity;
+    for (let i = 0; i < 1800 && !sim.isOver(); i++) {
+      sim.step(i % 240 < 120 ? -330 : 330);
+      for (const so of sim.state.soldiers) maxZ = Math.max(maxZ, so.z);
+      const front = sim.state.soldiers.find((so) => so.slot === 0);
+      if (front && i > 60 && !sim.state.frozen) expect(front.z).toBe(FRONT_Z);
+    }
+    expect(maxZ).toBe(FRONT_Z);
+  });
+
+  it("AT4: zombies travel toward the line from the far end", () => {
+    const sim = createSim({ ...campaignLevel("L12"), invulnerableSquad: true }, WEAPONS.W01);
+    const first = new Map<number, number>();
+    let closer = 0;
+    let total = 0;
+    for (let i = 0; i < 900; i++) {
+      sim.step(0);
+      for (const e of sim.state.enemies) {
+        if (e.type === "BOSS") continue;
+        if (!first.has(e.id)) { first.set(e.id, e.z); expect(e.z).toBeGreaterThanOrEqual(SPAWN_Z - 20); continue; }
+        if (i % 60 === 0) { total++; if (e.z < first.get(e.id)!) closer++; }
+      }
+    }
+    expect(total).toBeGreaterThan(100);
+    expect(closer / total).toBeGreaterThan(0.95);
+  });
+
+  it("AT6: gates slide toward the squad and touch the front line exactly at their timeline point", () => {
+    const st = { id: 1, z: 7000, ...both({ kind: "add" as const, n: 1 }) };
+    const sim = createSim(testLevel({ routeLengthCm: 20000, stations: [st] }), WEAPONS.W01);
+    let prev = itemZ(st.z, 0);
+    while (sim.state.stationsUsed === 0) {
+      sim.step(0);
+      const z = itemZ(st.z, sim.state.progress);
+      expect(z).toBeLessThanOrEqual(prev);
+      prev = z;
+    }
+    expect(sim.state.progress).toBeGreaterThanOrEqual(st.z);
+    expect(itemZ(st.z, sim.state.progress)).toBeLessThanOrEqual(FRONT_Z);
+    expect(itemZ(st.z, sim.state.progress)).toBeGreaterThan(-20);
+  });
+
+  it("AT7/AT8: 8 +10 = 18, x2 = 36, -6 = 30, /2 = 15, each gate applied exactly once", () => {
+    const ops: GateOp[] = [{ kind: "add", n: 10 }, { kind: "mul", num: 2, den: 1 }, { kind: "sub", n: 6 }, { kind: "div", d: 2 }];
+    const stations = ops.map((op, i) => ({ id: i + 1, z: 2000 + 2500 * i, ...both(op) }));
+    const sim = createSim(testLevel({ routeLengthCm: 20000, startSoldiers: 8, stations }), WEAPONS.W01);
+    const gateEvents: number[] = [];
+    for (let i = 0; i < 1500; i++) { sim.step(i % 90 < 45 ? -200 : 200); for (const e of sim.events) if (e.t === "gate") gateEvents.push(e.stationId); }
+    expect(sim.state.gateChoices.map((g) => [g.before, g.after])).toEqual([[8, 18], [18, 36], [36, 30], [30, 15]]);
+    expect(gateEvents).toEqual([1, 2, 3, 4]);
+    expect(sim.state.soldiers.length).toBe(15);
+    expect(SQUAD_CAP).toBeGreaterThanOrEqual(36);
+    // Paired gate rule: the formation centre picks the lane (X < 0 left, X = 0 right).
+    const pair = createSim(testLevel({ stations: [{ id: 1, z: 900, left: { kind: "add", n: 1 }, right: { kind: "add", n: 5 } }] }), WEAPONS.W01);
+    runInputs(pair, [[0, -120]], 200);
+    expect(pair.state.gateChoices[0]).toEqual({ stationId: 1, lane: "L", before: 1, after: 2 });
+  });
+
+  it("AT9: a barricade that physically hits 5 of 8 soldiers leaves exactly 3", () => {
+    // 8 soldiers form 4 + 4 (hex): x = -75 -25 25 75 / -50 0 50 100. A barricade on [-400, 10] overlaps 5 bodies.
+    const sim = createSim(testLevel({ routeLengthCm: 20000, startSoldiers: 8, barricades: [{ id: 1, z: 1500, xMin: -400, xMax: 10 }] }), WEAPONS.W01);
+    const expectedHit = sim.state.soldiers.filter((so) => so.x - SOLDIER_RADIUS < 10).map((so) => so.id);
+    expect(expectedHit).toHaveLength(5);
+    const hits: number[] = [];
+    const deaths: number[] = [];
+    for (let i = 0; i < 600 && !sim.state.barricades[0]!.done; i++) {
+      sim.step(0);
+      for (const e of sim.events) { if (e.t === "barricade") hits.push(e.soldierId); if (e.t === "soldierDied") deaths.push(e.soldierId); }
+    }
+    expect(hits.sort((a, b) => a - b)).toEqual(expectedHit);
+    expect(deaths.sort((a, b) => a - b)).toEqual(expectedHit);
+    expect(sim.state.soldiers.length).toBe(3);
+    expect(sim.state.barricades[0]!.hits).toBe(5);
+    // Survivors close up only after the barricade has passed.
+    for (let i = 0; i < 60; i++) sim.step(0);
+    expect(new Set(sim.state.soldiers.map((so) => so.slot))).toEqual(new Set([0, 1, 2]));
+  });
+
+  it("AT10: an avoided barricade causes no casualties", () => {
+    const sim = createSim(testLevel({ routeLengthCm: 20000, startSoldiers: 8, barricades: [{ id: 1, z: 2500, xMin: 100, xMax: 400 }] }), WEAPONS.W01);
+    passBarricade(sim, 1, -250);
+    expect(sim.state.barricades[0]!.done).toBe(true);
+    expect(sim.state.barricades[0]!.hits).toBe(0);
+    expect(sim.state.soldiers.length).toBe(8);
+  });
+
+  it("AT11: zombie contact damages only the soldier it targets, on its attack interval", () => {
+    const sim = createSim(testLevel({ startSoldiers: 6, hpPct: 10000 }), WEAPONS.W01);
+    const s = sim.state;
+    const victim = s.soldiers[3]!; // front-row right flank: the zombie's nearest soldier
+    s.enemies.push({ id: 900, type: "E1", hp: 999999, maxHp: 999999, x: victim.x, z: victim.z + 60, remX: 0, remZ: 0, atkCd: -1, targetId: victim.id, radius: 28 });
+    const hitsOn = new Map<number, number>();
+    for (let i = 0; i < 120; i++) { sim.step(s.anchorX); for (const e of sim.events) if (e.t === "soldierHit") hitsOn.set(e.soldierId, (hitsOn.get(e.soldierId) ?? 0) + 1); }
+    expect([...hitsOn.keys()]).toEqual([victim.id]);
+    // E1 bites every 30 ticks: about 4 bites in 120 ticks, never one per frame.
+    expect(hitsOn.get(victim.id)!).toBeGreaterThanOrEqual(3);
+    expect(hitsOn.get(victim.id)!).toBeLessThanOrEqual(5);
+    for (const so of s.soldiers) if (so.id !== victim.id) expect(so.hp).toBe(100);
+  });
+
+  it("AT12: eliminating soldiers reduces squad count and firepower", () => {
+    const shotsPerSecond = (sim: ReturnType<typeof createSim>) => { let n = 0; for (let i = 0; i < 30; i++) { sim.step(0); n += sim.events.filter((e) => e.t === "shot").length; } return n; };
+    const sim = createSim(testLevel({ routeLengthCm: 20000, startSoldiers: 8, barricades: [{ id: 1, z: 1500, xMin: -400, xMax: 10 }] }), WEAPONS.W01);
+    const before = shotsPerSecond(sim);
+    passBarricade(sim, 1);
+    const after = shotsPerSecond(sim);
+    expect(before).toBe(8 * 3);
+    expect(after).toBe(3 * 3);
+  });
+
+  it("AT13: zombies crossing the breach line count against the line and lose the level at the limit", () => {
+    const sim = createSim(testLevel({ routeLengthCm: 200000, breachLimit: 4 }), WEAPONS.W01);
+    const s = sim.state;
+    for (let k = 0; k < 4; k++) s.enemies.push({ id: 800 + k, type: "E2", hp: 99999, maxHp: 99999, x: 370, z: BREACH_Z + 60 + 10 * k, remX: 0, remZ: 0, atkCd: -1, targetId: 0, radius: 28, laneX: 370, pace: 100, phase: 0 });
+    const breaches: number[] = [];
+    for (let i = 0; i < 120 && !sim.isOver(); i++) { sim.step(-330); for (const e of sim.events) if (e.t === "breach") breaches.push(e.enemyId); }
+    expect(breaches).toHaveLength(4);
+    expect(result(sim).outcome).toBe("LOST");
+    expect(result(sim).lossReason).toBe("LINE_BREACHED");
+    expect(result(sim).breaches).toBe(4);
+  });
+
+  it("AT14: soldiers keep firing on every weapon cycle while strafing", () => {
+    const sim = createSim(testLevel({ startSoldiers: 5 }), WEAPONS.W01);
+    let shots = 0;
+    for (let i = 0; i < 120; i++) { sim.step(i % 40 < 20 ? -330 : 330); shots += sim.events.filter((e) => e.t === "shot").length; }
+    expect(shots).toBe(5 * 12);
+  });
+
+  it("dev panel can send gates and barricades that behave like authored ones", () => {
+    const sim = createSim(testLevel({ routeLengthCm: 20000, startSoldiers: 4 }), WEAPONS.W01);
+    dev.gate(sim, { kind: "add", n: 10 }, { kind: "add", n: 10 }, 1000);
+    dev.barricade(sim, -400, 400, 3000);
+    for (let i = 0; i < 600 && !sim.isOver(); i++) sim.step(0);
+    expect(sim.state.gateChoices).toEqual([{ stationId: 1, lane: "R", before: 4, after: 14 }]);
+    expect(result(sim).outcome).toBe("LOST"); // a full-width barricade eliminates the whole squad
+  });
+});

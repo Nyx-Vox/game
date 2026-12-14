@@ -103,7 +103,7 @@
   },
   "E5": {
    "model": "models/parasite-l-starkie.glb",
-   "height": 1.75,
+   "height": 0.95,
    "clips": {
     "run": "anims/scary-running-crawl.glb",
     "attack": "anims/x-zombie-crawl.glb",
@@ -204,13 +204,6 @@
  },
  "files": [
   {
-   "file": "models/swat.glb",
-   "sha256": "f9ee51d8fa0bc8d3136464afed32b742df8ce401fab3a75b5c72ad8f00843050",
-   "bytes": 269880,
-   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
-   "source": "Mixamo: Swat"
-  },
-  {
    "file": "anims/x-rifle-run.glb",
    "sha256": "a21947e44553dc0bdcc87e9443027af70b37597a43fbdca6f9b18dc5eba3e999",
    "bytes": 29372,
@@ -230,20 +223,6 @@
    "bytes": 69648,
    "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
    "source": "Mixamo animation: x-death-from-the-front"
-  },
-  {
-   "file": "models/md/swat.glb",
-   "sha256": "53d2878b23b500a6ecd2aaf8950c31de03b038403685db300b5d2e3f08830cee",
-   "bytes": 1668340,
-   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
-   "source": "Mixamo: Swat"
-  },
-  {
-   "file": "models/hi/swat.glb",
-   "sha256": "673092095f5affe4c467740d6431afe62857c4cebd2d1d47dedffec8c7d0f4d0",
-   "bytes": 3379852,
-   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
-   "source": "Mixamo: Swat"
   },
   {
    "file": "models/warzombie-f-pedroso.glb",
@@ -559,6 +538,27 @@
    "bytes": 11112492,
    "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
    "source": "Mixamo: Pumpkinhulk L Shaw"
+  },
+  {
+   "file": "models/swat.glb",
+   "sha256": "3daeb6fcc3cc8c55333e03291732e26dade9dac9971dc14f799f0a07999bb723",
+   "bytes": 282432,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Swat"
+  },
+  {
+   "file": "models/md/swat.glb",
+   "sha256": "247a02cf0a8c6106a128270963160d7227754403d052b81ca166c4654e130cf3",
+   "bytes": 1737740,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Swat"
+  },
+  {
+   "file": "models/hi/swat.glb",
+   "sha256": "e852bd3ccb5e3a174446603054e7556d5afdb694454e48ca2c9cc5757542e5ad",
+   "bytes": 3443580,
+   "license": "Mixamo (Adobe) terms: royalty-free in games, no raw redistribution",
+   "source": "Mixamo: Swat"
   }
  ]
 }

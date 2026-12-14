@@ -1,0 +1,6 @@
+node v22.23.5, 30 runs each
+STRESS-weave-W05     ticks=5400  p50=123.1ms  p95=127.3ms  max=127.5ms  per-tick-p95=23.6us
+L30-greedy-W15       ticks=5583  p50=107.4ms  p95=128.7ms  max=134.3ms  per-tick-p95=23.0us
+L29-greedy-W15       ticks=6122  p50=116.6ms  p95=125.7ms  max=129.2ms  per-tick-p95=20.5us
+L06-greedy-W05       ticks=5495  p50=88.2ms  p95=107.7ms  max=115.5ms  per-tick-p95=19.6us
+L01-greedy-W01       ticks=3305  p50=29.2ms  p95=31.5ms  max=31.7ms  per-tick-p95=9.5us

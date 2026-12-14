@@ -3,6 +3,8 @@
 **BREAKLINE · v0.1.0 · Proposed**  
 Execution contract for founder, Claude Code and independent reviewer. Scope and timing estimates are planning assumptions, not a delivery promise. No infrastructure, repo, code, asset purchase or deployment is authorized by this document alone.
 
+> **ADR-0010 amendment (14 Dec 2026, founder directive).** 14 Dec founder directive inserted a frontline correction before commercial features and level production: one polished vertical slice level (L12) with a giant boss comes first. Founder approval still required for paid assets, infrastructure spend, protected merges, production deploys and live payments.
+
 ## 1. Roles and governance
 
 Founder: product owner, commercial/brand decisions, budget, final approval for protected repository operations, infrastructure, database migrations, deployments and live payment. Claude Code: implementation, tests, documentation, evidence; does not self-approve milestone. ChatGPT/independent reviewer: architecture, product, security and release oversight, independently checks accessible evidence, makes scoped recommendation. A separate human art/QA/compliance specialist may be required; founder decides procurement. Reuse familiar GitHub/Vercel/Neon/R2 stack only after actual project names, account/regions and budget approved. Separate this game from other founder projects; no reuse of their DB, auth accounts, merchant secrets, or code without review.

@@ -42,3 +42,14 @@ kbd { padding: 0 4px; border: 1px solid var(--steel); border-radius: 4px; }
 .ctrls { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); display: flex; gap: 12px; }
 .ctrls button { width: 56px; opacity: .8; background: rgba(20,28,36,.75); }
 [hidden] { display: none !important; }
+/* ADR-0010 frontline integrity meter and breach flash */
+#hudLine { position: absolute; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 11px; letter-spacing: .14em; text-shadow: 0 1px 3px #000; pointer-events: none; }
+#hudLine .bar { flex: 1; height: 7px; background: rgba(0,0,0,.45); border-radius: 4px; overflow: hidden; }
+#hudLineFill { height: 100%; width: 100%; background: linear-gradient(90deg, #7fe0a0, #c8f59a); transition: width .25s; }
+#hudLine.low #hudLineFill { background: linear-gradient(90deg, #ff5a4a, #ffa04a); }
+#breachFlash { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 -60px 60px -30px rgba(255, 40, 30, 0); }
+#breachFlash.on { animation: breach .6s ease-out; }
+@keyframes breach { 0% { box-shadow: inset 0 -90px 80px -30px rgba(255, 40, 30, .75); } 100% { box-shadow: inset 0 -60px 60px -30px rgba(255, 40, 30, 0); } }
+#dev h3 { margin: 10px 0 4px; font-size: 12px; color: var(--amber); text-transform: uppercase; letter-spacing: .06em; }
+#dev input[type=number] { width: 100%; min-height: 32px; font-size: 13px; }
+#dev { max-height: calc(100vh - 140px); overflow-y: auto; }

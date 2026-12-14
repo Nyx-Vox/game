@@ -1,4 +1,4 @@
-import { BOSSES, CAMPAIGN, WEAPONS, dev, type BossId, type EnemyType, type Sim, type SimEvent, type WeaponId } from "@breakline/sim";
+import { BOSSES, CAMPAIGN, WEAPONS, dev, type BossId, type EnemyType, type GateOp, type Sim, type SimEvent, type WeaponId } from "@breakline/sim";
 import { Game, type Mode } from "./game";
 import type { EngineKind, Tier } from "./renderer";
 import { audio } from "./audio";
@@ -52,11 +52,26 @@ function pop(text: string, good: boolean) {
   setTimeout(() => el.remove(), 1200);
 }
 
+function flashEdge() {
+  const el = $("breachFlash");
+  el.classList.remove("on");
+  void el.offsetWidth;
+  el.classList.add("on");
+}
+
 let lastSquad = -1;
 function onState(sim: Sim, events: SimEvent[]) {
   const s = sim.state;
   const route = sim.level.routeLengthCm;
-  ($("hudProgress") as HTMLElement).style.width = `${Math.min(100, (s.anchorZ / route) * 100)}%`;
+  ($("hudProgress") as HTMLElement).style.width = `${Math.min(100, (s.progress / route) * 100)}%`;
+  // ADR-0010 frontline integrity: breach points left before the line falls.
+  const line = $("hudLine");
+  if (s.breachLimit > 0) {
+    const left = Math.max(0, s.breachLimit - s.breaches);
+    line.hidden = false;
+    ($("hudLineFill") as HTMLElement).style.width = `${(left / s.breachLimit) * 100}%`;
+    line.classList.toggle("low", left * 3 <= s.breachLimit);
+  } else line.hidden = true;
   if (s.soldiers.length !== lastSquad) {
     const badge = $("squadBadge");
     $("hudSquad").textContent = String(s.soldiers.length);
@@ -69,12 +84,13 @@ function onState(sim: Sim, events: SimEvent[]) {
     if (ev.t === "gate") {
       const d = ev.after - ev.before;
       pop(d > 0 ? `+${d} recruits` : d < 0 ? `−${-d} soldiers` : "Squad full", d >= 0);
-    } else if (ev.t === "arena") pop("Extraction zone: clear it!", true);
+    } else if (ev.t === "final") pop(sim.level.bossId ? "Final wave: stop the boss!" : "Final wave: hold the line!", true);
     else if (ev.t === "telegraph") pop("Dodge!", false);
+    else if (ev.t === "breach") { pop(`Breach! ${Math.max(0, s.breachLimit - ev.total)} left`, false); flashEdge(); }
   }
   // Keep the squad counter floating just above the front of the formation.
   if (game) {
-    const pt = game.renderer.screenOf(s.anchorX, 2.3, s.anchorZ);
+    const pt = game.renderer.screenOf(s.anchorX, 2.3, 30);
     const badge = $("squadBadge");
     badge.style.left = `${pt.x}px`;
     badge.style.top = `${pt.y}px`;
@@ -114,7 +130,7 @@ async function startGame(mode: Mode, tier: Tier, engine: EngineKind, countdown =
     onPause: (reason) => { $("pauseText").textContent = reason; pauseBox.hidden = false; },
     onEnd: (res) => {
       const tag = g.devModified ? " (dev-modified)" : "";
-      setBanner(`${res.outcome === "WON" ? "Extraction complete" : `Defeated: ${res.lossReason?.toLowerCase().replace("_", " ")}`}\nscore ${res.score} · ${"★".repeat(res.stars)}${"☆".repeat(3 - res.stars)}${tag}`);
+      setBanner(`${res.outcome === "WON" ? "Line held" : res.lossReason === "LINE_BREACHED" ? "The line was breached" : `Defeated: ${res.lossReason?.toLowerCase().replace("_", " ")}`}\nscore ${res.score} · ${"★".repeat(res.stars)}${"☆".repeat(3 - res.stars)}${tag}`);
       report.textContent = JSON.stringify(res, null, 1);
       setTimeout(() => { menu.hidden = false; showPlaying(false); }, 1800);
     },
@@ -125,6 +141,7 @@ async function startGame(mode: Mode, tier: Tier, engine: EngineKind, countdown =
   g.start();
   game = g;
   window.__game = g;
+  (window as unknown as { __dev: typeof dev }).__dev = dev; // dev evidence scripts
   $("hudLevel").textContent = mode === "STRESS" ? "STRESS" : mode;
   onState(g.sim, []);
   return g;
@@ -161,6 +178,36 @@ $("devBoss").addEventListener("click", () => { if (game) { touch(); dev.boss(gam
 $("devRecruit").addEventListener("click", () => { if (game) { touch(); dev.addSoldiers(game.sim, 5); } });
 $("devKill").addEventListener("click", () => { if (game) { touch(); dev.killAll(game.sim); } });
 $("devStats").addEventListener("click", () => { hud.hidden = !hud.hidden; });
+// ADR-0010 frontline dev controls: squad size, health, weapon, incoming gates and barricades, breach rule, collision view.
+const parseGate = (v: string): GateOp =>
+  v.startsWith("+") ? { kind: "add", n: Number(v.slice(1)) }
+  : v.startsWith("-") ? { kind: "sub", n: Number(v.slice(1)) }
+  : v.startsWith("x") ? { kind: "mul", num: Number(v.slice(1)), den: 1 }
+  : { kind: "div", d: Number(v.slice(1)) };
+const devWeapon = $<HTMLSelectElement>("devWeapon");
+for (const id of Object.keys(WEAPONS)) devWeapon.add(new Option(`${id} ${WEAPONS[id as WeaponId].mode}`, id));
+$("devSquad").addEventListener("click", () => { if (game) { touch(); dev.setSquad(game.sim, Number($<HTMLInputElement>("devSquadN").value)); } });
+$("devHp").addEventListener("click", () => { if (game) { touch(); dev.setHealth(game.sim, Number($<HTMLInputElement>("devHpPct").value)); } });
+$("devWeaponSet").addEventListener("click", () => {
+  if (!game) return;
+  touch();
+  const w = WEAPONS[devWeapon.value as WeaponId];
+  dev.setWeapon(game.sim, w);
+  game.renderer.setWeapon(w);
+});
+$("devGate").addEventListener("click", () => {
+  if (game) { touch(); dev.gate(game.sim, parseGate($<HTMLSelectElement>("devGateL").value), parseGate($<HTMLSelectElement>("devGateR").value)); }
+});
+$("devBar").addEventListener("click", () => {
+  if (!game) return;
+  touch();
+  const w = Number($<HTMLInputElement>("devBarW").value);
+  const cx = Number($<HTMLInputElement>("devBarX").value);
+  dev.barricade(game.sim, Math.round(cx - w / 2), Math.round(cx + w / 2));
+});
+$<HTMLSelectElement>("devBreach").addEventListener("change", (e) => { if (game) { touch(); dev.setBreachLimit(game.sim, Number((e.target as HTMLSelectElement).value)); } });
+$<HTMLInputElement>("devColliders").addEventListener("change", (e) => { if (game) game.renderer.showColliders = (e.target as HTMLInputElement).checked; });
+$("devAnims").addEventListener("click", () => { window.open(`${location.pathname}?viewer=all`, "_blank"); });
 void BOSSES;
 
 /** WP1-E: create/run/dispose 10 times and report JS heap growth (Chrome exposes performance.memory). */
@@ -213,6 +260,7 @@ async function auto() {
     if (params.has("capture")) g.fixedStep = true;
     if (params.has("skip")) { g.fastForward(Number(params.get("skip")) || 0); g.devModified = true; }
     if (params.has("stats")) hud.hidden = false;
+    if (params.has("colliders")) g.renderer.showColliders = true;
     if (params.has("squad")) { dev.addSoldiers(g.sim, Math.max(0, Number(params.get("squad")) - 1)); g.devModified = true; }
     const secs = Number(params.get("bench") ?? 0);
     if (params.has("losecontext")) {

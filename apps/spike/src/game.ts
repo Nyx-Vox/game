@@ -135,7 +135,25 @@ export class Game {
     this.engine.runRenderLoop(() => this.frame());
   }
 
+  /** Dev recording (?record): the render loop idles and an evidence script drives frames one by one. */
+  manual = false;
+  /** Dev recording: step `ticks` sim ticks toward targetCm, then render one frame (30 fps video = 1 tick/frame). */
+  captureFrame(targetCm: number, ticks = 1): void {
+    for (let i = 0; i < ticks && !this.sim.isOver(); i++) {
+      this.target = clampT(targetCm);
+      const tq = Math.trunc(this.target);
+      this.recorder.record(this.sim.state.tick, tq);
+      this.renderer.snapshot();
+      this.sim.step(tq);
+      this.renderer.afterStep(this.sim);
+      this.hooks.onState?.(this.sim, this.sim.events);
+    }
+    this.renderer.render(this.sim, 1, (STEP_MS / 1000) * ticks);
+    this.hooks.onHud(this.hudText(0));
+  }
+
   private frame(): void {
+    if (this.manual) return;
     const now = performance.now();
     const dt = Math.min(250, now - this.last);
     this.last = now;
@@ -231,7 +249,7 @@ export class Game {
       `${this.sim.level.levelId}  ${s.phase}  tick ${s.tick}  squad ${s.soldiers.length}  enemies ${regs}${boss ? `  boss ${boss.hp}` : ""}`,
       `FPS ${sm.fps.toFixed(0)}  frame p50 ${sm.p50.toFixed(1)} p95 ${sm.p95.toFixed(1)} ms  sim/tick p95 ${sm.simP95.toFixed(2)} ms`,
       `draws ${st.drawCalls}  tris ${(st.triangles / 1000).toFixed(0)}k  cpu render ${renderCpuMs.toFixed(1)} ms  ${this.engineKind}/${this.tier}`,
-      `kills ${s.kills}  escapes ${s.escapes}`,
+      `kills ${s.kills}  breaches ${s.breaches}/${s.breachLimit || "∞"}  timeline ${(s.progress / 100).toFixed(0)}/${this.sim.level.routeLengthCm / 100} m`,
     ].join("\n");
   }
 

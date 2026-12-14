@@ -3,6 +3,8 @@
 **BREAKLINE · v0.1.0 · Proposed**  
 Performance and acceptance owner. These are measurable targets, not achieved results. Evidence must identify build, release, hardware, OS/browser version, network, graphics tier and test date. 02/03 rules, 05 asset budgets, 07/08 protocol and 09 security are dependencies.
 
+> **ADR-0010 amendment (14 Dec 2026, founder directive).** New acceptance tests GD-T08 (frontline 1-14, ADR-0010). Validator budget still 150 ms p95: stress 127 ms, L30 132 ms. Visual acceptance needs a recording and close-ups judged against the founder's reference pack, plus a 24 soldiers + 120 zombies + boss trace on real hardware.
+
 ## 1. Compatibility and device matrix
 
 Baseline modern WebGL2-capable mobile/desktop browsers; WebGPU experimental until per-browser/device proof. Do not assume WebGL2 exists merely because device is recent. Probe initialization and graphics capabilities, shader compilation, texture compression, audio gesture, storage availability. Unsupported devices receive graceful message, no paid checkout. Select current stable and prior supported major browser versions at test time rather than stale version claims. Physical devices required for thermal/memory/graphics acceptance; emulator useful only for viewport/input coverage.

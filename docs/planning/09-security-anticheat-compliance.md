@@ -3,6 +3,8 @@
 **BREAKLINE · v0.1.0 · Proposed**  
 Security requirements and threat model. Legal/compliance items are review gates, not legal advice or a conclusion of compliance. Founder selects operating entity, territories, age/consumer policy and obtains qualified review before commercial launch.
 
+> **ADR-0010 amendment (14 Dec 2026, founder directive).** Replay validation unchanged in method; the result now carries breaches and breachLimit instead of escapes (ADR-0010). Dev-panel edits (squad size, health, weapon swap, gates, barricades, breach limit) mark the run dev-modified and can never earn rewards.
+
 ## 1. Assets, actors and trust boundaries
 
 Protect identity/session, account progress, coin ledger, paid ownership, price catalog, order references, replay integrity, admin privileges, release manifests, secrets, licensed art, financial/support records and availability. Actors: guest, authenticated player, malicious client/bot, compromised account, dishonest payment callback, unauthorized admin, compromised dependency, third-party provider. Browser, assets and input logs are untrusted; CDN is public distribution; server verifies identity/authorization; DB holds authority; payment provider verified independently. Admin UI hidden links are not security. Threat model covers client→API, API→DB, provider→webhook, CI→deploy/CDN, admin→sensitive services. Use OWASP API Security Top 10 as checklist, not certification.

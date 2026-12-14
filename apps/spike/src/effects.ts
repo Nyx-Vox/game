@@ -70,20 +70,36 @@ export function tracerMesh(scene: Scene, style: { head: string; tail: string; wi
   vd.uvs = uvs;
   vd.indices = indices;
   vd.applyToMesh(m);
-  const tex = new DynamicTexture(`tracer-tex-${style.tail}`, { width: 16, height: 128 }, scene, true);
+  // Teardrop streak (reference: short discrete warm projectiles, not beams): a round hot cream head that
+  // tapers into a thin golden-orange tail. v=1 is the head.
+  const H = 256;
+  const Wd = 32;
+  const tex = new DynamicTexture(`tracer-tex-${style.tail}`, { width: Wd, height: H }, scene, true);
   const ctx = tex.getContext() as CanvasRenderingContext2D;
   const head = Color3.FromHexString(style.head);
   const tail = Color3.FromHexString(style.tail);
-  for (let y = 0; y < 128; y++) {
-    const k = 1 - y / 127; // canvas y=0 is v=1 (head)
-    const c = Color3.Lerp(tail, head, Math.pow(k, 2.2));
-    const a = Math.pow(k, 1.6);
-    for (let x = 0; x < 16; x++) {
-      const across = 1 - Math.abs((x + 0.5) / 8 - 1);
-      ctx.fillStyle = `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${(a * Math.pow(across, 0.7)).toFixed(3)})`;
-      ctx.fillRect(x, y, 1, 1);
+  const img = ctx.createImageData(Wd, H);
+  for (let y = 0; y < H; y++) {
+    const k = 1 - y / (H - 1); // 1 at the head end
+    // Width profile: rounded cap over the last 12%, then a long taper.
+    const cap = k > 0.88 ? Math.sqrt(Math.max(0, 1 - ((k - 0.88) / 0.12) ** 2)) : 1;
+    const halfW = cap * (0.18 + 0.82 * Math.pow(Math.min(1, k / 0.88), 1.8));
+    const c = Color3.Lerp(tail, head, Math.pow(Math.min(1, k / 0.88), 1.6));
+    const a = Math.pow(Math.min(1, k / 0.88), 0.9);
+    for (let x = 0; x < Wd; x++) {
+      const across = Math.abs((x + 0.5) / (Wd / 2) - 1); // 0 centre .. 1 edge
+      const inside = halfW <= 0 ? 0 : Math.max(0, 1 - across / halfW);
+      const core = Math.pow(inside, 0.6);
+      const i = (y * Wd + x) * 4;
+      // The core whitens toward the head so it reads hot against the pale road.
+      const wht = 0.3 * core * core * core * Math.min(1, k * 1.1);
+      img.data[i] = Math.round(255 * Math.min(1, c.r + (1 - c.r) * wht));
+      img.data[i + 1] = Math.round(255 * Math.min(1, c.g + (1 - c.g) * wht));
+      img.data[i + 2] = Math.round(255 * Math.min(1, c.b + (1 - c.b) * wht * 0.8));
+      img.data[i + 3] = Math.round(255 * a * core);
     }
   }
+  ctx.putImageData(img, 0, 0);
   tex.update();
   tex.hasAlpha = true;
   tex.wrapU = Texture.CLAMP_ADDRESSMODE;
@@ -92,11 +108,15 @@ export function tracerMesh(scene: Scene, style: { head: string; tail: string; wi
   mat.disableLighting = true;
   mat.emissiveTexture = tex;
   mat.opacityTexture = tex;
-  mat.emissiveColor = Color3.White();
+  // Babylon adds the emissive texture to emissiveColor, so the colour must be black or the streak bleaches to
+  // white. The texture level keeps the hot head under the neutral tone mapper's highlight knee.
+  mat.emissiveColor = Color3.Black();
+  tex.level = 1.0;
   mat.diffuseColor = Color3.Black();
   mat.specularColor = Color3.Black();
   mat.backFaceCulling = false;
-  mat.alphaMode = Constants.ALPHA_ADD;
+  // Alpha blend rather than additive: on the pale daylight road additive streaks wash out to white.
+  mat.alphaMode = Constants.ALPHA_COMBINE;
   mat.disableDepthWrite = true;
   m.material = mat;
   m.isPickable = false;
@@ -243,6 +263,44 @@ export class Blobs {
   end(): void {
     this.mesh.thinInstanceCount = this.n;
     this.mesh.thinInstanceBufferUpdated("matrix");
+  }
+}
+
+/** Dev collision view (ADR-0010): flat rings at true sim body radii; green soldiers, red zombies. */
+export class ColliderRings {
+  readonly mesh: Mesh;
+  private buf: Float32Array;
+  private col: Float32Array;
+  private n = 0;
+  constructor(scene: Scene, private cap: number) {
+    const m = MeshBuilder.CreateTorus("dev-ring", { diameter: 2, thickness: 0.05, tessellation: 24 }, scene);
+    const mat = new StandardMaterial("dev-ring-mat", scene);
+    mat.disableLighting = true;
+    mat.emissiveColor = Color3.White();
+    mat.disableDepthWrite = true;
+    mat.zOffset = -4;
+    m.material = mat;
+    m.isPickable = false;
+    this.buf = new Float32Array(16 * cap);
+    this.col = new Float32Array(4 * cap);
+    m.thinInstanceSetBuffer("matrix", this.buf, 16, false);
+    m.thinInstanceSetBuffer("color", this.col, 4, false);
+    m.thinInstanceCount = 0;
+    m.alwaysSelectAsActiveMesh = true;
+    m.setEnabled(false);
+    this.mesh = m;
+  }
+  begin(): void { this.n = 0; }
+  add(x: number, z: number, r: number, red: boolean): void {
+    if (this.n >= this.cap) return;
+    this.buf.set([r, 0, 0, 0, 0, 1, 0, 0, 0, 0, r, 0, x, 0.06, z, 1], this.n * 16);
+    this.col.set(red ? [1, 0.25, 0.2, 1] : [0.3, 1, 0.45, 1], this.n * 4);
+    this.n++;
+  }
+  end(on: boolean): void {
+    this.mesh.setEnabled(on);
+    this.mesh.thinInstanceCount = on ? this.n : 0;
+    if (on) { this.mesh.thinInstanceBufferUpdated("matrix"); this.mesh.thinInstanceBufferUpdated("color"); }
   }
 }
 

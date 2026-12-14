@@ -1,0 +1,46 @@
+{
+ "low": {
+  "triangles": 390455,
+  "drawCalls": 85,
+  "instances": 701,
+  "enemies": 121,
+  "soldiers": 24,
+  "boss": true,
+  "frameMsP50": 102.3,
+  "frameMsP95": 108.5,
+  "heapMB": 131
+ },
+ "medium": {
+  "triangles": 390461,
+  "drawCalls": 112,
+  "instances": 702,
+  "enemies": 121,
+  "soldiers": 24,
+  "boss": true,
+  "frameMsP50": 148.9,
+  "frameMsP95": 161.1,
+  "heapMB": 128
+ },
+ "high": {
+  "triangles": 693310,
+  "drawCalls": 196,
+  "instances": 728,
+  "enemies": 121,
+  "soldiers": 24,
+  "boss": true,
+  "frameMsP50": 250,
+  "frameMsP95": 250,
+  "heapMB": 252
+ },
+ "ultra": {
+  "triangles": 1607467,
+  "drawCalls": 305,
+  "instances": 730,
+  "enemies": 121,
+  "soldiers": 24,
+  "boss": true,
+  "frameMsP50": 250,
+  "frameMsP95": 250,
+  "heapMB": 363
+ }
+}

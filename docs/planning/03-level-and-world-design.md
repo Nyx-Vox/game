@@ -3,6 +3,8 @@
 **BREAKLINE · v0.1.0 · Proposed**  
 Canonical campaign content specification; data is a starting balance sheet and requires playtests. 02 defines mechanics, 04 weapons, 05 art. Levels are authored, not procedurally infinite.
 
+> **ADR-0010 amendment (14 Dec 2026, founder directive).** Level content is a timeline consumed at 350 cm/s (ADR-0010). Station and barricade z values are timeline positions; on screen they roll toward the fixed line at 4 m/s. Hazards are now barricades with an x span (`BARRICADE_SETS`), not lane hazards. The finale wave is capped at 160 zombies. Balance v3 is retuned for the frontline (see ADR-0010); route lengths are unchanged.
+
 ## 1. Worlds and visual progression
 
 | World | Levels | Location / mood | Visual signature | Mechanical emphasis |

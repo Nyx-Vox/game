@@ -3,6 +3,8 @@
 **BREAKLINE · v0.1.0 · Proposed**  
 Defines artistic quality and asset pipeline. Technical budgets are hypotheses pending prototype measurements (07/10). No assets have been bought, generated or licensed by preparing this document.
 
+> **ADR-0010 amendment (14 Dec 2026, founder directive).** Founder visual reference pack (14 Dec): bright cool daylight, pale concrete street, blue uniform with olive gear, grey civilian zombies with red hit flash, short cream-gold tracers, giant boss, blue +N gates. Original art only. Camera is fixed portrait (squad in the lower fifth, horde in the upper two-thirds). Soldiers: standing fire at rest, side-step while firing. Target 8/10 graphics and shooting; successful builds, FPS and tests are not evidence of visual quality.
+
 ## 1. Visual identity
 
 Realistic-stylized post-apocalyptic action, clean readable silhouettes and polished lighting, not photorealistic gore. Aim for convincing materials, natural poses, strong animation and clear combat feedback like a premium mobile game. Avoid generic neon UI, exaggerated toy proportions, excessive lens flare or clutter. Color palette: slate/steel (#263442, #526272), concrete (#B2ADA0), hazard amber (#EAA63C), rescue teal (#42B8AD), enemy crimson accents (#B84C50). Do not encode meaning by color alone: +/× positive, −/÷ risk signs with distinct shapes and white contrasting text. Gate lane material must remain transparent enough to show threats. Black/white text contrast measured in 06/10. Public logo, name, badges and typographic system subject to original design and clearance.

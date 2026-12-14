@@ -3,6 +3,8 @@
 **BREAKLINE · v0.1.0 · 13 December 2026 · Proposed**  
 Normative gameplay design; 03 owns content, 04 owns weapon/economy values, 07 owns deterministic implementation. All values are tuning candidates, not experimentally balanced results. IDs persist through revisions.
 
+> **ADR-0010 amendment (14 Dec 2026, founder directive).** Gameplay is a stationary frontline defence (ADR-0010). The squad holds the line at z = 0 and moves on X only; zombies, gates, barricades and the boss approach it. Gates apply once on reaching the line; barricades eliminate exactly the soldiers whose bodies they overlap; each soldier has its own body (22 cm) and 100 HP; zombie bites hit only the latched soldier; 12 breach points lose the level. Sections below that describe the squad advancing, camera follow or hazards as lanes are superseded where they conflict.
+
 ## 1. Core loop and camera
 
 Choose level and owned weapon → start a run with one soldier → advance and auto-fire → steer through gates and obstacles → clear waves → defeat any boss / reach extraction → results → claim server-verified coins and progression → equip/upgrade or replay. Each standard run has 60–96 seconds of approach plus up to 45 seconds at extraction; hard simulation cap 180 active seconds. One equipped weapon is shared by every soldier. No manual aiming, grenades, paid revives, reload consumables, armor purchases or stamina in MVP.

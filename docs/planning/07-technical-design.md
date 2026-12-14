@@ -3,6 +3,8 @@
 **BREAKLINE · v0.1.0 · Proposed**  
 Architecture owner. 02–04 define normative content; 08 persistence/API transaction semantics; 09 trust boundaries; 10 measurable budgets; 11 execution. This is a design, not implemented or benchmarked code.
 
+> **ADR-0010 amendment (14 Dec 2026, founder directive).** SIM 0.5.0 (ADR-0010): timeline `progress`, physical item z, per-soldier slots frozen during barricade crossings, breach line at -400 cm, phases ASSAULT/FINAL/WON/LOST, loss reasons SQUAD_DEFEATED/LINE_BREACHED/FINAL_TIMEOUT/HARD_CAP. Replays and fixtures regenerated (61). Determinism and integer-only rules unchanged.
+
 ## 1. Architecture decisions
 
 | ADR | Proposal | Rationale / gate |

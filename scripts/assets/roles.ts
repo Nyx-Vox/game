@@ -5,6 +5,7 @@
  * to git (see .gitignore) and live only in local installs and game builds.
  */
 export type ClipName = "run" | "attack" | "death" | "shoot";
+export type Recolor = "olive-gear";
 export interface RoleSpec {
   /** Character GLB name in the converted folder (without char- prefix). */
   model: string;
@@ -17,10 +18,12 @@ export interface RoleSpec {
   clips: Partial<Record<ClipName, string>>;
   /** Mixamo display name, for the license record. */
   source: string;
+  /** Base colour recolour applied at build time (original look). */
+  recolor?: Recolor;
 }
 
 export const ROLES: Record<string, RoleSpec> = {
-  soldier: { model: "swat", height: 1.8, tris: 2600, tex: 512, source: "Mixamo: Swat",
+  soldier: { model: "swat", height: 1.8, tris: 2600, tex: 512, source: "Mixamo: Swat", recolor: "olive-gear",
     clips: { run: "x-rifle-run", shoot: "x-firing-rifle", death: "x-death-from-the-front" } },
   E1: { model: "warzombie-f-pedroso", height: 1.8, tris: 1800, tex: 512, source: "Mixamo: Warzombie F Pedroso",
     clips: { run: "scary-zombie-walk", attack: "x-zombie-attack", death: "x-zombie-dying" } },
@@ -30,7 +33,7 @@ export const ROLES: Record<string, RoleSpec> = {
     clips: { run: "creature-mutant-walking", attack: "creature-mutant-punch", death: "creature-mutant-dying" } },
   E4: { model: "copzombie-l-actisdato", height: 1.85, tris: 1800, tex: 512, source: "Mixamo: Copzombie L Actisdato",
     clips: { run: "scary-zombie-walk", attack: "x-zombie-attack", death: "x-zombie-death" } },
-  E5: { model: "parasite-l-starkie", height: 1.75, tris: 1800, tex: 512, source: "Mixamo: Parasite L Starkie",
+  E5: { model: "parasite-l-starkie", height: 0.95, /* crawl posture: fit height is measured on the crawl frame */ tris: 1800, tex: 512, source: "Mixamo: Parasite L Starkie",
     clips: { run: "scary-running-crawl", attack: "x-zombie-crawl", death: "x-zombie-dying" } },
   E6: { model: "prisoner-b-styperek", height: 1.8, tris: 1800, tex: 512, source: "Mixamo: Prisoner B Styperek",
     clips: { run: "x-zombie-run", attack: "scary-zombie-scream", death: "x-zombie-death" } },

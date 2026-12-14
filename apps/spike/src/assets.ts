@@ -22,8 +22,8 @@ interface Manifest { version: 1; roles: Record<string, RoleEntry> }
 const BASE = `${import.meta.env.BASE_URL}assets/`;
 const SAMPLE_FPS = 30;
 /** Max baked frames per clip (VAT height); long clips are truncated. */
-const MAX_FRAMES: Record<ClipName, number> = { run: 64, attack: 60, death: 75, shoot: 24 };
-const LOOPING: Record<ClipName, boolean> = { run: true, attack: true, shoot: true, death: false };
+const MAX_FRAMES: Record<ClipName, number> = { run: 64, attack: 60, death: 75, shoot: 24, strafeL: 64, strafeR: 64 };
+const LOOPING: Record<ClipName, boolean> = { run: true, attack: true, shoot: true, death: false, strafeL: true, strafeR: true };
 
 let manifestPromise: Promise<Manifest | null> | null = null;
 const bytes = new Map<string, Promise<Uint8Array>>();
@@ -49,7 +49,9 @@ function fetchBytes(file: string): Promise<Uint8Array> {
 }
 
 async function loadContainer(file: string, scene: Scene): Promise<AssetContainer> {
-  return LoadAssetContainerAsync(await fetchBytes(file), scene, { pluginExtension: ".glb", name: file });
+  // useSRGBBuffers off: we render with StandardMaterial, which expects base colour sampled as stored (sRGB).
+  // With sRGB GPU buffers the sampler linearizes the texels and every character came out ~2.2 gamma too dark.
+  return LoadAssetContainerAsync(await fetchBytes(file), scene, { pluginExtension: ".glb", name: file, pluginOptions: { gltf: { useSRGBBuffers: false } } });
 }
 
 const boneKey = (name: string) => name.replace(/^.*:/, "").toLowerCase();
@@ -59,6 +61,11 @@ interface Clip {
   tracks: Track[]; frames: number; fps: number; startKey: number; upper?: { clip: Clip; nodes: Set<TransformNode> };
   /** Root travel of the source clip in hips-heights per second (0 for in-place clips): used to stop foot sliding. */
   travel: number;
+  /**
+   * Strafe synthesis (radians): the legs and pelvis turn by this yaw about world up while the torso is
+   * turned back (half at the spine, the rest at spine1), so the soldier side-steps while aiming forward.
+   */
+  yaw?: number;
 }
 
 /** Retarget one animation GLB onto the character's nodes: rotations by bone name, hips height scaled, no root drift. */
@@ -184,6 +191,7 @@ function posedBounds(parts: Array<{ mesh: Mesh; frame0: Float32Array }>): { minY
  * Procedural rifle (original placeholder prop; Mixamo characters carry no weapons), skinned 100% to the
  * right hand. Oriented from the aiming pose itself: `aim` is the hand's final matrix on the first run frame,
  * so the barrel points exactly down +Z (the squad's forward) whatever the rig's bone axes are.
+ * `aim` is the hand's matrix on the first standing-fire frame.
  */
 function rifleMesh(scene: Scene, role: string, primary: Mesh, handNode: TransformNode, handIndex: number, pWorld: Matrix, aim: Matrix): { mesh: Mesh; tip: Vector3 } {
   // Rest pose: nodes were reset before this call.
@@ -224,6 +232,44 @@ function rifleMesh(scene: Scene, role: string, primary: Mesh, handNode: Transfor
   return { mesh, tip };
 }
 
+function rotM(n: TransformNode, out: Matrix): Matrix {
+  Matrix.FromQuaternionToRef(n.rotationQuaternion ?? Quaternion.Identity(), out);
+  return out;
+}
+/**
+ * Turn hips (legs and pelvis) by `yaw` about world up, then give the torso back half of it at the spine and
+ * the rest at spine1 so the chest and rifle keep facing forward. Babylon composes world = local x parent.
+ */
+function applyStrafeYaw(hips: TransformNode, spine: TransformNode, spine1: TransformNode, yaw: number, upright: { hips: Quaternion; spine: Quaternion }): void {
+  // Work in the hips' parent space (the armature root can carry the glTF mirror, a 90-degree tilt and a
+  // 0.01 scale, so world rotations are not decomposed): world up expressed there is the turning axis.
+  // Row-vector convention: a child's rotation composes as child x parent.
+  const parent = hips.parent as TransformNode | null;
+  const axis = new Vector3(0, 1, 0);
+  if (parent) Vector3.TransformNormalToRef(axis, Matrix.Invert(parent.computeWorldMatrix(true)), axis);
+  axis.normalize();
+  // Legs and pelvis: the run, turned by yaw. Torso: the upright standing-fire pose (the rifle run leans
+  // forward), with half the turn left at the spine so the waist twist is shared.
+  const Rh = rotM(hips, new Matrix());
+  const R1 = rotM(spine1, new Matrix());
+  const Rh2 = Rh.multiply(Matrix.RotationAxis(axis, yaw));
+  const Cs = new Matrix();
+  Matrix.FromQuaternionToRef(upright.spine, Cs);
+  const Ush = new Matrix();
+  Matrix.FromQuaternionToRef(upright.hips, Ush);
+  const CsUp = Cs.multiply(Ush);
+  const Rs2 = CsUp.multiply(Matrix.RotationAxis(axis, yaw / 2)).multiply(Matrix.Invert(Rh2));
+  const R12 = R1.multiply(CsUp).multiply(Matrix.Invert(Rs2.multiply(Rh2)));
+  const set = (n: TransformNode, m: Matrix) => {
+    const r = new Quaternion();
+    Quaternion.FromRotationMatrixToRef(m, r);
+    if (n.rotationQuaternion) n.rotationQuaternion.copyFrom(r); else n.rotationQuaternion = r;
+  };
+  set(hips, Rh2);
+  set(spine, Rs2);
+  set(spine1, R12);
+}
+
 export async function loadRole(scene: Scene, role: string, entry: RoleEntry, opts: { yaw?: number; rifle?: boolean; variant?: Variant } = {}): Promise<CrowdSource> {
   const variant = opts.variant && opts.variant !== "lo" && entry.variants?.[opts.variant] ? opts.variant : "lo";
   const modelFile = variant === "lo" ? entry.model : entry.variants![variant]!.model;
@@ -257,6 +303,11 @@ export async function loadRole(scene: Scene, role: string, entry: RoleEntry, opt
     const lcm = (runC.frames * shootC.frames) / gcd(runC.frames, shootC.frames);
     const composite: Clip = { ...runC, frames: lcm <= 48 ? lcm : runC.frames, upper: { clip: shootC, nodes: upper } };
     clips.splice(clips.findIndex((x) => x.name === "run"), 1, { name: "run", clip: composite });
+    // No in-place strafe clips in the asset set yet: build them from the firing run (ADR-0010).
+    if (nodes.get("spine")) {
+      clips.push({ name: "strafeR", clip: { ...composite, yaw: Math.PI / 2 } });
+      clips.push({ name: "strafeL", clip: { ...composite, yaw: -Math.PI / 2 } });
+    }
   }
 
   const skinned = c.meshes.filter((m): m is Mesh => m instanceof Mesh && !!m.skeleton && m.getTotalVertices() > 0);
@@ -327,6 +378,18 @@ export async function loadRole(scene: Scene, role: string, entry: RoleEntry, opt
           if (t.node.rotationQuaternion) t.node.rotationQuaternion.copyFrom(val); else t.node.rotationQuaternion = val.clone();
         }
       }
+      // Every soldier clip built on the firing run keeps the upright standing-fire torso (rifle level); the
+      // strafe clips also turn the legs (ADR-0010).
+      if (clip.upper && nodes.get("spine")) {
+        const u = clip.upper.clip;
+        const ukey = u.startKey + ((f % u.frames) / SAMPLE_FPS) * u.fps;
+        const spine0 = nodes.get("spine")!;
+        const pick = (n: TransformNode) => {
+          const t = u.tracks.find((x) => x.kind === "rot" && x.node === n);
+          return t ? (t.anim.evaluate(ukey) as Quaternion) : (rest.get(n)!.q ?? Quaternion.Identity());
+        };
+        applyStrafeYaw(hips, spine0, spine!, clip.yaw ?? 0, { hips: pick(hips), spine: pick(spine0) });
+      }
       pSk.prepare(true);
       const mats = pSk.getTransformMatrices(primary);
       for (let bi = 0; bi < stride / 16; bi++) {
@@ -372,12 +435,15 @@ export async function loadRole(scene: Scene, role: string, entry: RoleEntry, opt
     const hand = pSk.bones.find((bn) => boneKey(bn.name) === "righthand");
     const node = hand?.getTransformNode();
     if (hand && node) {
-      const aim = Matrix.FromArray(data, runStart * stride + hand.getIndex() * 16);
+      // ADR-0010: soldiers hold the line, so the rifle is aligned on the standing fire pose (the rifle run
+      // leans forward ~35 degrees and would leave the barrel pointing at the sky while standing).
+      const aimRow = ranges.shoot?.[0] ?? runStart;
+      const aim = Matrix.FromArray(data, aimRow * stride + hand.getIndex() * 16);
       const { mesh, tip } = rifleMesh(scene, role, primary, node, hand.getIndex(), pWorld, aim);
       if (mirrored) flipWinding(mesh);
       parts.push({ mesh, vat });
       // Muzzle in instance space on the first run frame, so tracers leave the barrel.
-      Matrix.FromArrayToRef(data, runStart * stride + hand.getIndex() * 16, tmpM);
+      Matrix.FromArrayToRef(data, aimRow * stride + hand.getIndex() * 16, tmpM);
       muzzle = Vector3.TransformCoordinates(tip, tmpM);
     }
   }

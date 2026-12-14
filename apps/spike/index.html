@@ -15,9 +15,11 @@
       <div id="gameHud" hidden>
         <div class="topbar">
           <span id="hudLevel">L01</span>
-          <div class="progress" aria-label="Route progress"><div id="hudProgress"></div></div>
+          <div class="progress" aria-label="Assault progress"><div id="hudProgress"></div></div>
           <button id="btnPause" type="button" aria-label="Pause">II</button>
         </div>
+        <div id="hudLine" title="Frontline integrity"><span>LINE</span><div class="bar"><div id="hudLineFill"></div></div></div>
+        <div id="breachFlash"></div>
         <div id="squadBadge" aria-live="polite"><span id="hudSquad">1</span><small>squad</small></div>
         <div id="bossBar" hidden><span id="bossName">BOSS</span><div class="bar"><div id="bossFill"></div></div></div>
         <div id="pops" aria-live="polite"></div>
@@ -69,6 +71,30 @@
           <button id="devRecruit" type="button">+5 soldiers</button>
           <button id="devKill" type="button">Kill all</button>
           <button id="devStats" type="button">Toggle stats</button>
+        </div>
+        <h3>Squad</h3>
+        <div class="grid">
+          <label>Soldiers <input id="devSquadN" type="number" min="1" max="48" value="8" /></label>
+          <button id="devSquad" type="button">Set squad</button>
+          <label>Health % <input id="devHpPct" type="number" min="1" max="100" value="100" /></label>
+          <button id="devHp" type="button">Set health</button>
+          <label>Weapon <select id="devWeapon"></select></label>
+          <button id="devWeaponSet" type="button">Swap weapon</button>
+        </div>
+        <h3>Incoming</h3>
+        <div class="grid">
+          <label>Left gate <select id="devGateL"><option>+10</option><option>+5</option><option>x2</option><option>-6</option><option>/2</option></select></label>
+          <label>Right gate <select id="devGateR"><option>x2</option><option>+10</option><option>+5</option><option>-6</option><option>/2</option></select></label>
+          <button id="devGate" type="button">Send gates</button>
+          <label>Barricade width cm <input id="devBarW" type="number" min="40" max="800" step="10" value="240" /></label>
+          <label>Barricade centre cm <input id="devBarX" type="number" min="-400" max="400" step="10" value="-160" /></label>
+          <button id="devBar" type="button">Send barricade</button>
+        </div>
+        <h3>Rules and view</h3>
+        <div class="grid">
+          <label>Breach limit <select id="devBreach"><option value="0">Off</option><option value="6">6</option><option value="12" selected>12</option><option value="24">24</option></select></label>
+          <label class="check"><input type="checkbox" id="devColliders" /> Collision bodies</label>
+          <button id="devAnims" type="button">Animation previews</button>
         </div>
         <p id="devNote" class="hint">Dev actions mark the run as modified (no rewards).</p>
       </aside>

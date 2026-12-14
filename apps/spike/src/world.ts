@@ -50,17 +50,26 @@ export function facadeTexture(scene: Scene, name: string, base: string, lit: num
   }
   for (let y = 16; y < 500; y += 40) {
     for (let x = 14; x < 240; x += 38) {
-      const on = rand() < lit;
-      ctx.fillStyle = on ? (rand() < 0.5 ? "#f2d18b" : "#cfe3f0") : "#1d2630";
+      // Daylight glass (ADR-0010 look pass): sky reflection fading down, a pale frame and sill; some panes
+      // have blinds drawn (lighter) so the grid never reads as lit-at-night windows.
+      const blinds = rand() < lit;
+      const gl = ctx.createLinearGradient(0, y, 0, y + 26);
+      gl.addColorStop(0, blinds ? "#c9c4b6" : "#9fb9cc");
+      gl.addColorStop(1, blinds ? "#a7a294" : "#4f6576");
+      ctx.fillStyle = "#e4e0d6";
+      ctx.fillRect(x - 2, y - 2, 28, 31);
+      ctx.fillStyle = gl;
       ctx.fillRect(x, y, 24, 26);
-      ctx.fillStyle = "rgba(0,0,0,0.25)";
-      ctx.fillRect(x, y + 26, 24, 3);
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      ctx.fillRect(x, y, 24, 2);
+      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      ctx.fillRect(x - 2, y + 28, 28, 3);
     }
   }
   // Grime band at street level.
   const g = ctx.createLinearGradient(0, 420, 0, 512);
   g.addColorStop(0, "rgba(0,0,0,0)");
-  g.addColorStop(1, "rgba(0,0,0,0.45)");
+  g.addColorStop(1, "rgba(0,0,0,0.22)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 420, 256, 92);
   tex.update();
@@ -106,16 +115,17 @@ export interface WorldHandles {
 }
 
 export function buildWorld(scene: Scene, level: LevelConfig, receiveShadows: boolean): WorldHandles {
-  const len = level.routeLengthCm / 100;
-  const start = -15;
-  const end = len + 45;
+  // ADR-0010: a fixed defensive street. Nothing scrolls: the street spans from behind the squad to past the
+  // far spawn end (zombies enter around 34-38 m), then continues into the haze. No bridge on the slice.
+  const start = -22;
+  const end = 95;
   const total = end - start;
   const mid = (start + end) / 2;
   const rand = rng(level.seed);
-  // Bridge stretch between 40% and 70% of the route.
-  const bridgeA = len * 0.4;
-  const bridgeB = len * 0.7;
-  const onBridge = (z: number) => z > bridgeA - 4 && z < bridgeB + 4;
+  const bridgeA = 1e6;
+  const bridgeB = 1e6;
+  const hasBridge = false;
+  const onBridge = (z: number) => hasBridge && z > bridgeA - 4 && z < bridgeB + 4;
 
   // Road.
   const road = MeshBuilder.CreateGround("road", { width: 8, height: total, subdivisions: 1 }, scene);
@@ -131,27 +141,26 @@ export function buildWorld(scene: Scene, level: LevelConfig, receiveShadows: boo
   // Ground beyond sidewalks (street level), dropped away under the bridge.
   const ground = matOf(scene, "groundMat", "#8f8b80");
   ground.specularColor = Color3.Black();
-  for (const [a, b] of [[start, bridgeA - 4], [bridgeB + 4, end]] as const) {
+  for (const [a, b] of [[start, end]] as const) {
     const g = MeshBuilder.CreateGround("ground", { width: 90, height: b - a }, scene);
     g.position.set(0, -0.05, (a + b) / 2);
     g.material = ground;
     g.freezeWorldMatrix();
   }
+  if (hasBridge) {
   const water = MeshBuilder.CreateGround("water", { width: 120, height: bridgeB - bridgeA + 8 }, scene);
   water.position.set(0, -9, (bridgeA + bridgeB) / 2);
   const wm = matOf(scene, "waterMat", "#2c4656", 0.6);
   wm.specularPower = 64;
   water.material = wm;
   water.freezeWorldMatrix();
+  }
 
   // Sidewalk curbs (not on the bridge).
   const curb = MeshBuilder.CreateBox("curb", { size: 1 }, scene);
   curb.material = matOf(scene, "curbMat", "#a9a49a");
   const curbRows: number[][] = [];
-  for (const side of [-1, 1]) {
-    curbRows.push([3, 0.18, bridgeA - 4 - start, side * 5.5, 0.09, (start + bridgeA - 4) / 2]);
-    curbRows.push([3, 0.18, end - bridgeB - 4, side * 5.5, 0.09, (bridgeB + 4 + end) / 2]);
-  }
+  for (const side of [-1, 1]) curbRows.push([3, 0.18, total, side * 5.5, 0.09, mid]);
   scatter(curb, curbRows);
 
   // Lane markings: center dashes + solid edges.
@@ -170,6 +179,7 @@ export function buildWorld(scene: Scene, level: LevelConfig, receiveShadows: boo
 
   // Bridge: deck sides, railings, posts and piers.
   const concrete = matOf(scene, "concrete", "#9a978f");
+  if (hasBridge) {
   const deck = MeshBuilder.CreateBox("deck", { size: 1 }, scene);
   deck.material = concrete;
   const bl = bridgeB - bridgeA + 8;
@@ -188,14 +198,15 @@ export function buildWorld(scene: Scene, level: LevelConfig, receiveShadows: boo
     for (let z = bridgeA - 4; z < bridgeB + 4; z += 2.5) rails.push([0.1, 0.8, 0.1, x, 0.9, z]);
   }
   scatter(rail, rails);
+  }
 
   // Buildings along the street (not on the bridge): 4 facade variants, one draw call each.
-  const facadeSpec = ["#5a6a78", "#6d6458", "#4e5a52", "#73685f"].map((c, i) => ({ base: c, lit: 0.25 + i * 0.08 }));
-  const facades = ["#5a6a78", "#6d6458", "#4e5a52", "#73685f"].map((c, i) => {
+  // Daylight palette: sandstone, pale plaster, warm grey and light brick (ADR-0010 look pass).
+  const FACADE = ["#bdb4a3", "#d2cbbd", "#a9aaa4", "#c7a98f"];
+  const facadeSpec = FACADE.map((c, i) => ({ base: c, lit: 0.2 + i * 0.05 }));
+  const facades = FACADE.map((c, i) => {
     const m = new StandardMaterial(`facade${i}`, scene);
-    m.diffuseTexture = facadeTexture(scene, `facadeTex${i}`, c, 0.25 + i * 0.08, rand);
-    m.emissiveTexture = m.diffuseTexture;
-    m.emissiveColor = new Color3(0.25, 0.25, 0.25);
+    m.diffuseTexture = facadeTexture(scene, `facadeTex${i}`, c, 0.2 + i * 0.05, rand);
     m.specularColor = Color3.Black();
     return m;
   });
@@ -204,7 +215,8 @@ export function buildWorld(scene: Scene, level: LevelConfig, receiveShadows: boo
     b.material = m;
     return b;
   });
-  const roofMat = matOf(scene, "roof", "#30363c");
+  // Dark tar roofs: top faces get the full sun + sky (about 2.6x), so a mid grey would clip to white.
+  const roofMat = matOf(scene, "roof", "#2f3337");
   const roof = MeshBuilder.CreateBox("roof", { size: 1 }, scene);
   roof.material = roofMat;
   const rows: number[][][] = [[], [], [], []];
@@ -215,7 +227,7 @@ export function buildWorld(scene: Scene, level: LevelConfig, receiveShadows: boo
       const depth = 7 + rand() * 9;
       if (!onBridge(z) && !onBridge(z + depth)) {
         const w = 6 + rand() * 6;
-        const h = 6 + rand() * 22;
+        const h = 5 + rand() * 9; // low blocks: the high defensive camera sees rooftops, not towering walls
         const x = side * (7.5 + w / 2 + rand() * 1.5);
         const v = Math.floor(rand() * 4);
         rows[v]!.push([w, h, depth - 0.6, x, h / 2, z + depth / 2]);

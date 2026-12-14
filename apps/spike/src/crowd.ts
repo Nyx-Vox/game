@@ -9,7 +9,7 @@ import {
   VertexAnimationBaker, VertexData, type BaseTexture,
 } from "@babylonjs/core";
 
-export type ClipName = "run" | "attack" | "death" | "shoot";
+export type ClipName = "run" | "attack" | "death" | "shoot" | "strafeL" | "strafeR";
 
 /** One drawable part (a skinned mesh) and its baked animation texture. */
 export interface CrowdPart { mesh: Mesh; vat: BaseTexture }
@@ -150,6 +150,8 @@ export class Crowd {
   readonly runSpeed: number | undefined;
   private matrices: Float32Array;
   private anim: Float32Array;
+  /** Per-instance colour multiplier (hit flash). Only allocated for crowds built with tint: true. */
+  private colors: Float32Array | null;
   private capacity: number;
   private managers: BakedVertexAnimationManager[] = [];
   count = 0;
@@ -158,7 +160,7 @@ export class Crowd {
   private readonly q = new Quaternion();
   private readonly pos = new Vector3();
 
-  constructor(scene: Scene, source: CrowdSource, scale: number, capacity: number) {
+  constructor(scene: Scene, source: CrowdSource, scale: number, capacity: number, tint = false) {
     this.capacity = capacity;
     this.clips = source.clips;
     this.label = source.label;
@@ -167,6 +169,7 @@ export class Crowd {
     this.scaleV = new Vector3(scale, scale, scale);
     this.matrices = new Float32Array(16 * capacity);
     this.anim = new Float32Array(4 * capacity);
+    this.colors = tint ? new Float32Array(4 * capacity).fill(1) : null;
     this.meshes = source.parts.map((p) => p.mesh);
     let tris = 0;
     for (const { mesh, vat } of source.parts) {
@@ -178,6 +181,7 @@ export class Crowd {
       mesh.thinInstanceSetBuffer("matrix", this.matrices, 16, false);
       mesh.thinInstanceRegisterAttribute("bakedVertexAnimationSettingsInstanced", 4);
       mesh.thinInstanceSetBuffer("bakedVertexAnimationSettingsInstanced", this.anim, 4, false);
+      if (this.colors) mesh.thinInstanceSetBuffer("color", this.colors, 4, false);
       mesh.thinInstanceCount = 0;
       mesh.alwaysSelectAsActiveMesh = true; // bounding box of thin instances changes every frame
       mesh.isPickable = false;
@@ -196,7 +200,8 @@ export class Crowd {
   }
 
   /** x, z in meters; yaw radians; animation range and phase offset (frames); fps 0 holds range[0]. */
-  push(x: number, z: number, yaw: number, range: [number, number], offset: number, fps = 30, pitch = 0, y = 0): void {
+  /** flash 0..1: hit flash, a hot red-orange multiplier on the base colour (reference: zombies redden when hit). */
+  push(x: number, z: number, yaw: number, range: [number, number], offset: number, fps = 30, pitch = 0, y = 0, flash = 0): void {
     if (this.count >= this.capacity) return;
     const i = this.count++;
     this.pos.set(x, y, z);
@@ -207,6 +212,13 @@ export class Crowd {
     this.anim[i * 4 + 1] = range[1];
     this.anim[i * 4 + 2] = offset;
     this.anim[i * 4 + 3] = fps;
+    if (this.colors) {
+      const f = Math.max(0, Math.min(1, flash));
+      this.colors[i * 4] = 1 + 2.4 * f;
+      this.colors[i * 4 + 1] = 1 - 0.3 * f;
+      this.colors[i * 4 + 2] = 1 - 0.5 * f;
+      this.colors[i * 4 + 3] = 1;
+    }
   }
 
   end(): void {
@@ -214,6 +226,7 @@ export class Crowd {
       m.thinInstanceCount = this.count;
       m.thinInstanceBufferUpdated("matrix");
       m.thinInstanceBufferUpdated("bakedVertexAnimationSettingsInstanced");
+      if (this.colors) m.thinInstanceBufferUpdated("color");
     }
   }
 

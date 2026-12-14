@@ -47,6 +47,20 @@ function rowsToBuffer(rows: Place[]): Float32Array {
   return buf;
 }
 
+/**
+ * The CC0 scans are warm brown on average (asphalt ~rgb 89,80,70; concrete ~118,107,89). StandardMaterial
+ * clamps lighting x diffuseColor to 1, so a surface can never be lighter than its texture: lift with the
+ * texture level and neutralise with a per-channel diffuse colour <= 1 (ADR-0010 look pass: pale grey street).
+ */
+// Colours are kept low enough that sunlight (hemi 1.0 + sun 1.6) does not hit the clamp, so the tint survives
+// and sun/shadow contrast is preserved; the texture level restores brightness.
+const NEUTRAL_ASPHALT = { level: 2.1, color: new Color3(0.3, 0.34, 0.4) };
+const NEUTRAL_CONCRETE = { level: 2.05, color: new Color3(0.3, 0.33, 0.38) };
+function grade(mat: StandardMaterial, g: { level: number; color: Color3 }, k = 1): void {
+  if (mat.diffuseTexture) mat.diffuseTexture.level = g.level * k;
+  mat.diffuseColor = g.color.clone();
+}
+
 export class EnvDresser {
   readonly casters: Mesh[] = [];
   readonly report: Record<string, string> = {};
@@ -79,7 +93,7 @@ export class EnvDresser {
   /** Load a prop GLB, bake it to world space, and thin-instance every part at the given places. */
   private async prop(file: string, rows: Place[], cast = true): Promise<void> {
     if (rows.length === 0) return;
-    const c = await LoadAssetContainerAsync(BASE + file, this.scene);
+    const c = await LoadAssetContainerAsync(BASE + file, this.scene, { pluginOptions: { gltf: { useSRGBBuffers: false } } }); // see assets.ts
     c.addAllToScene();
     const buf = rowsToBuffer(rows);
     for (const m of c.meshes) {
@@ -137,15 +151,18 @@ export class EnvDresser {
     const onBridge = (z: number) => z > w.bridgeA - 4 && z < w.bridgeB + 4;
 
     // Surfaces: asphalt road (4 m tiles), concrete sidewalks and lots, concrete bridge.
-    if (T.asphalt_01) this.surface(w.roadMat, T.asphalt_01, 2, w.total / 4, 0.05);
+    if (T.asphalt_01) { this.surface(w.roadMat, T.asphalt_01, 2, w.total / 4, 0.05); grade(w.roadMat, NEUTRAL_ASPHALT); } // pale, neutral daylight road
     if (T.concrete_floor_01) {
       this.surface(w.groundMat, T.concrete_floor_01, 30, 30);
       this.surface(w.concrete, T.concrete_floor_01, 2, 8);
       // Sidewalks: rebuild the instanced curb strips as real meshes so the texture tiles at 1.5 m.
       const walk = new StandardMaterial("sidewalk", this.scene);
       this.surface(walk, T.concrete_floor_01, 1, 1, 0.03);
+      grade(walk, NEUTRAL_CONCRETE);
+      grade(w.groundMat, NEUTRAL_CONCRETE, 0.5); // lots behind the blocks read as shade, not glare, from the high camera
+      grade(w.concrete, NEUTRAL_CONCRETE);
       w.curb.setEnabled(false);
-      const segs: Array<[number, number]> = [[w.start, w.bridgeA - 4], [w.bridgeB + 4, w.end]];
+      const segs: Array<[number, number]> = w.bridgeA < w.end ? [[w.start, w.bridgeA - 4], [w.bridgeB + 4, w.end]] : [[w.start, w.end]];
       for (const side of [-1, 1]) {
         for (const [a, b] of segs) {
           const L = b - a;
@@ -171,8 +188,7 @@ export class EnvDresser {
       const old = f.mat.diffuseTexture;
       const t = facadeTexture(this.scene, `facadeTex${i}-dressed`, f.base, f.lit, rng(w.seed + i), img);
       f.mat.diffuseTexture = t;
-      f.mat.emissiveTexture = t;
-      f.mat.emissiveColor = new Color3(0.1, 0.1, 0.1);
+      f.mat.emissiveTexture = null;
       old?.dispose();
     }));
 
@@ -220,27 +236,50 @@ export class EnvDresser {
       panel.freezeWorldMatrix();
       this.casters.push(panel);
     }
-    if (T.rusty_metal_03) {
+    {
+      // Abandoned box trucks (procedural): painted cargo box with rust streaks, dark cab with glass, wheels.
       const tm = new StandardMaterial("truckMat", this.scene);
-      this.surface(tm, T.rusty_metal_03, 1, 1, 0.12);
+      tm.diffuseColor = Color3.FromHexString("#8a877f"); // sunlit faces clip: keep the paint mid-grey
+      tm.specularColor = new Color3(0.08, 0.08, 0.08);
+      const cabM = new StandardMaterial("truckCabMat", this.scene);
+      cabM.diffuseColor = Color3.FromHexString("#5b6a74");
+      cabM.specularColor = new Color3(0.2, 0.2, 0.2);
+      const glassM = new StandardMaterial("truckGlassMat", this.scene);
+      glassM.diffuseColor = Color3.FromHexString("#22303a");
+      glassM.specularColor = new Color3(0.6, 0.6, 0.6);
+      const tyreM = new StandardMaterial("truckTyreMat", this.scene);
+      tyreM.diffuseColor = Color3.FromHexString("#1d1e20");
+      tyreM.specularColor = Color3.Black();
       const cargo = MeshBuilder.CreateBox("truckCargo", { width: 2.3, height: 2.4, depth: 5.2 }, this.scene);
       const cab = MeshBuilder.CreateBox("truckCab", { width: 2.2, height: 1.9, depth: 1.8 }, this.scene);
+      const glass = MeshBuilder.CreateBox("truckGlass", { width: 2.0, height: 0.7, depth: 0.06 }, this.scene);
+      const tyre = MeshBuilder.CreateCylinder("truckTyre", { diameter: 0.95, height: 0.32, tessellation: 14 }, this.scene);
       uvScale(cargo, 2, 2);
       cargo.material = tm;
-      cab.material = tm;
+      cab.material = cabM;
+      glass.material = glassM;
+      tyre.material = tyreM;
       const trucks: Place[] = [];
       const cabs: Place[] = [];
+      const glasses: Place[] = [];
+      const tyres: Place[] = [];
       for (let z = w.start + 45; z < w.end; z += 70 + rand() * 40) {
         if (onBridge(z) || onBridge(z + 8)) continue;
         const side = rand() < 0.5 ? -1 : 1;
         const ry = (rand() - 0.5) * 0.3;
         const x = side * 6.2;
-        trucks.push({ x, y: 1.55, z, ry });
-        cabs.push({ x: x + Math.sin(ry) * 3.6, y: 1.3, z: z - Math.cos(ry) * 3.6, ry });
+        const sn = Math.sin(ry), cs = Math.cos(ry);
+        const at = (dz: number, dx = 0) => ({ x: x + sn * dz + cs * dx, z: z + cs * dz - sn * dx });
+        trucks.push({ x, y: 1.75, z, ry });
+        cabs.push({ ...at(-3.6), y: 1.4, ry });
+        glasses.push({ ...at(-4.52), y: 1.85, ry });
+        for (const [dz, dx] of [[-3.5, -1.0], [-3.5, 1.0], [1.6, -1.0], [1.6, 1.0]] as const) tyres.push({ ...at(dz, dx), y: 0.47, ry, rz: Math.PI / 2 });
       }
       cargo.thinInstanceSetBuffer("matrix", rowsToBuffer(trucks), 16, true);
       cab.thinInstanceSetBuffer("matrix", rowsToBuffer(cabs), 16, true);
-      for (const m of [cargo, cab]) { m.freezeWorldMatrix(); this.casters.push(m); }
+      glass.thinInstanceSetBuffer("matrix", rowsToBuffer(glasses), 16, true);
+      tyre.thinInstanceSetBuffer("matrix", rowsToBuffer(tyres), 16, true);
+      for (const m of [cargo, cab, glass, tyre]) { m.freezeWorldMatrix(); this.casters.push(m); }
     }
 
     // Distant skyline: low-detail towers beyond the street blocks, softened by fog.

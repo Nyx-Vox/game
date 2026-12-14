@@ -6,7 +6,7 @@ import { floorDiv } from "./fixed";
 import { BALANCE_V2 } from "./balance-v2";
 import { BALANCE_V3 } from "./balance-v3";
 import { normalizeSeed, xorshift32 } from "./prng";
-import type { Batch, BossId, EnemyType, GateOp, Hazard, HordeSpawn, LevelConfig, Station, Wave } from "./types";
+import type { Barricade, Batch, BossId, EnemyType, GateOp, HordeSpawn, LevelConfig, Station, Wave } from "./types";
 
 const add = (n: number): GateOp => ({ kind: "add", n });
 const sub = (n: number): GateOp => ({ kind: "sub", n });
@@ -35,13 +35,16 @@ export const WAVE_SETS: Record<string, Batch[]> = {
   F: [b([12, "E2"], [8, "E7"]), b([12, "E4"], [5, "E8"]), b([10, "E5"], [8, "E6"], [5, "E8"]), b([12, "E7"], [8, "E4"], [5, "E8"]), b([10, "E7"], [6, "E8"])],
 };
 
-/** 03 §3 hazards: [pct, xMin, xMax, damage]. */
-export const HAZARD_SETS: Record<string, Array<[number, number, number, number]>> = {
+/**
+ * 03 §3 hazard sets, reinterpreted by ADR-0010 as moving barricades: [timeline pct, xMin, xMax].
+ * A barricade eliminates every soldier it physically overlaps (the old damage values no longer apply).
+ */
+export const BARRICADE_SETS: Record<string, Array<[number, number, number]>> = {
   H0: [],
-  H1: [[48, -400, -100, 25]],
-  H2: [[48, -400, -100, 25], [69, 100, 400, 30]],
-  H3: [[30, 100, 400, 30], [68, -400, -100, 35]],
-  H4: [[31, -400, -120, 35], [67, 120, 400, 40], [90, -400, -150, 25]],
+  H1: [[48, -400, -100]],
+  H2: [[48, -400, -100], [69, 100, 400]],
+  H3: [[30, 100, 400], [68, -400, -100]],
+  H4: [[31, -400, -120], [67, 120, 400], [90, -400, -150]],
 };
 
 export const STATION_PCTS = [18, 36, 56, 76] as const;
@@ -84,6 +87,16 @@ export const CAMPAIGN: Record<string, Row> = {
 
 export function scaleBatch(batch: Batch, qtyPct: number): Batch {
   return batch.map(([t, n]) => [t, Math.max(1, floorDiv(n * qtyPct, 100))]);
+}
+
+/** Frontline finale (ADR-0010): the last-stand wave is capped so a good squad can clear it inside the final window. */
+export const FINALE_CAP = 160;
+export function scaleFinale(batch: Batch, qtyPct: number): Batch {
+  const full = scaleBatch(batch, qtyPct);
+  let total = 0;
+  for (const [, n] of full) total += n;
+  if (total <= FINALE_CAP) return full;
+  return full.map(([t, n]) => [t, Math.max(1, floorDiv(n * FINALE_CAP, total))]);
 }
 
 /** Balance v2 globals (ADR-0005): contact damage x2 and a 0.2 s wind-up before the first bite. */
@@ -146,7 +159,7 @@ export function buildHorde(route: number, waveSet: string, qtyPct: number, seed:
   return out;
 }
 
-export function campaignLevel(levelId: string, balance: BalanceVersion = CURRENT_BALANCE, overrideHpPct?: number, overrideQtyPct?: number): LevelConfig {
+export function campaignLevel(levelId: string, balance: BalanceVersion = CURRENT_BALANCE, overrideHpPct?: number, overrideQtyPct?: number, overrideBossPct?: number): LevelConfig {
   const row = CAMPAIGN[levelId];
   if (!row) throw new Error(`unknown level ${levelId}`);
   const [lenM, gateSet, waveSet, docHpPct, qtyPct, hazardSet, bossId, parS] = row;
@@ -156,7 +169,7 @@ export function campaignLevel(levelId: string, balance: BalanceVersion = CURRENT
   const gates = GATE_SETS[gateSet]!;
   const waves = WAVE_SETS[waveSet]!;
   const stations: Station[] = STATION_PCTS.map((p, i) => ({ id: i + 1, z: floorDiv(route * p, 100), left: gates[i]![0], right: gates[i]![1] }));
-  const hazards: Hazard[] = HAZARD_SETS[hazardSet]!.map(([p, xMin, xMax, damage], i) => ({ id: i + 1, z: floorDiv(route * p, 100), xMin, xMax, damage }));
+  const barricades: Barricade[] = BARRICADE_SETS[hazardSet]!.map(([p, xMin, xMax], i) => ({ id: i + 1, z: floorDiv(route * p, 100), xMin, xMax }));
   const levelNo = Number(levelId.slice(1));
   const base = {
     levelId,
@@ -165,7 +178,7 @@ export function campaignLevel(levelId: string, balance: BalanceVersion = CURRENT
     hpPct,
     seed: 1000 + levelNo,
     stations,
-    hazards,
+    barricades,
     bossId,
   };
   if (balance === "v3") {
@@ -175,9 +188,10 @@ export function campaignLevel(levelId: string, balance: BalanceVersion = CURRENT
       waves: [],
       horde: buildHorde(route, waveSet, hq, 1000 + levelNo),
       // Finale: a survival horde at the end of the road, or the boss arriving with the crowd.
-      arenaWave: bossId ? null : scaleBatch(waves[4]!, hq),
+      arenaWave: bossId ? null : scaleFinale(waves[4]!, hq),
       ...(bossId ? { bossZ: floorDiv(route * HORDE_BOSS_PCT, 100) } : {}),
-      bossHpPct: hpPct,
+      // The boss has its own HP knob (ADR-0010): it must fall inside the final window while the horde still presses.
+      bossHpPct: overrideBossPct ?? v3?.boss ?? hpPct,
       dmgPct: V2_DAMAGE_PCT,
       firstAttackTicks: V2_FIRST_ATTACK_TICKS,
     };
@@ -194,7 +208,7 @@ export function campaignLevel(levelId: string, balance: BalanceVersion = CURRENT
 
 /**
  * WP1-D synthetic stress: 24 soldiers, live regulars refilled to 120, plus a boss,
- * for the whole 5400-tick hard cap. Squad is invulnerable so the scene never ends early.
+ * for 5400 ticks. Squad is invulnerable so the scene never ends early.
  * Not campaign content; used for render and validator worst-case measurements.
  */
 export function stressLevel(): LevelConfig {
@@ -206,7 +220,7 @@ export function stressLevel(): LevelConfig {
     seed: 4242,
     stations: [],
     waves: [],
-    hazards: [],
+    barricades: [],
     arenaWave: null,
     bossId: "B5",
     startSoldiers: 24,
@@ -214,5 +228,8 @@ export function stressLevel(): LevelConfig {
     refillTo: 120,
     refillTypes: ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"],
     bossAtStart: true,
+    breachLimit: 0,
+    // The validator budget (07 §5: p95 <= 150 ms) was set for a 5400-tick worst case; keep the bench comparable.
+    maxTicks: 5400,
   };
 }

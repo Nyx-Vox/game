@@ -53,19 +53,25 @@ export interface Wave {
   batch: Batch;
 }
 
-/** Horde mode (ADR-0006): one pinned spawn on the road. Due when the squad is HORDE_AHEAD cm away. */
+/**
+ * Horde mode (ADR-0006, ADR-0010): one pinned spawn. `z` is a point on the level timeline (cm of assault
+ * progress, see ASSAULT_RATE): the zombie enters at the far end of the street when progress reaches it.
+ */
 export interface HordeSpawn {
   z: number;
   x: number;
   type: EnemyType;
 }
 
-export interface Hazard {
+/**
+ * ADR-0010 moving barricade. `z` is the timeline point at which its front edge reaches the front line;
+ * it travels toward the squad at ITEM_SPEED and eliminates every soldier it physically overlaps.
+ */
+export interface Barricade {
   id: number;
   z: number;
   xMin: number;
   xMax: number;
-  damage: number;
 }
 
 /** Fully expanded, pinned level data. Nothing here is computed at runtime from randomness. */
@@ -77,13 +83,13 @@ export interface LevelConfig {
   seed: number;
   stations: Station[];
   waves: Wave[];
-  hazards: Hazard[];
+  barricades: Barricade[];
   /** Arena wave for non-boss levels; null on boss levels. */
   arenaWave: Batch | null;
   bossId: BossId | null;
   /** Horde mode (ADR-0006): continuous pinned spawns along the road, ascending z. */
   horde?: HordeSpawn[];
-  /** Horde mode: the boss walks in with the crowd when the anchor reaches this z (else at arena start). */
+  /** Horde mode: the boss enters with the crowd when assault progress reaches this timeline point (else at the final wave). */
   bossZ?: number;
   /** Balance v2: boss HP scales with this percent (03 table HP x bossHpPct / 100). Default 100. */
   bossHpPct?: number;
@@ -97,17 +103,25 @@ export interface LevelConfig {
   refillTo?: number;
   refillTypes?: EnemyType[];
   bossAtStart?: boolean;
+  /** ADR-0010 breach rule: breach points that lose the level (0 = no limit). Default BREACH_LIMIT. */
+  breachLimit?: number;
+  /** Bench only: ends the run (HARD_CAP) earlier than HARD_CAP_TICKS. */
+  maxTicks?: number;
 }
 
-export type Phase = "APPROACH" | "ARENA" | "WON" | "LOST";
-export type LossReason = "SQUAD_DEFEATED" | "ARENA_TIMEOUT" | "HARD_CAP" | null;
+/** ADR-0010: ASSAULT while the timeline runs, FINAL once it has reached the route end (last wave or boss). */
+export type Phase = "ASSAULT" | "FINAL" | "WON" | "LOST";
+export type LossReason = "SQUAD_DEFEATED" | "LINE_BREACHED" | "FINAL_TIMEOUT" | "HARD_CAP" | null;
 
+/** ADR-0010: every soldier is an individual with its own formation slot, body (SOLDIER_RADIUS) and health. */
 export interface Soldier {
   id: number;
   hp: number;
   x: number;
   z: number;
   cooldown: number;
+  /** Formation slot (front row first). Slots are only compacted when no barricade is crossing the squad. */
+  slot: number;
 }
 
 export interface Enemy {
@@ -155,12 +169,13 @@ export type SimEvent =
   | { t: "shot"; soldierId: number; enemyId: number; x1: number; z1: number; x2: number; z2: number }
   | { t: "kill"; enemyId: number; x: number; z: number }
   | { t: "gate"; stationId: number; lane: "L" | "R"; before: number; after: number }
-  | { t: "hazard"; hazardId: number; soldierId: number; damage: number }
-  | { t: "soldierHit"; soldierId: number; damage: number }
-  | { t: "soldierDied"; soldierId: number }
+  | { t: "barricade"; barricadeId: number; soldierId: number; x: number; z: number }
+  | { t: "soldierHit"; soldierId: number; damage: number; enemyId: number }
+  | { t: "soldierDied"; soldierId: number; cause: "zombie" | "boss" | "barricade" | "gate" }
+  | { t: "breach"; enemyId: number; x: number; weight: number; total: number }
   | { t: "telegraph"; xMin: number; xMax: number; strikeInTicks: number }
   | { t: "strike"; xMin: number; xMax: number }
-  | { t: "arena" }
+  | { t: "final" }
   | { t: "end"; phase: Phase; reason: LossReason };
 
 export interface RunResult {
@@ -169,7 +184,8 @@ export interface RunResult {
   activeTicks: number;
   kills: number;
   bossDefeats: number;
-  escapes: number;
+  breaches: number;
+  breachLimit: number;
   survivors: number;
   gateChoices: Array<{ stationId: number; lane: "L" | "R"; before: number; after: number }>;
   score: number;

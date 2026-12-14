@@ -3,6 +3,8 @@
 **BREAKLINE · v0.1.0 · Proposed**  
 Owner of weapon stats, earned-coin economy, prices, entitlement and commercial balance. Related: 02, 03, 06, 08, 09, 12. All prices and economic targets require founder approval, merchant eligibility and playtesting.
 
+> **ADR-0010 amendment (14 Dec 2026, founder directive).** No price or weapon stat changes. Weapons now fire continuously from a fixed line (ADR-0010); weapon value is judged by how well it holds the line (breaches) rather than distance covered. The tuner requires W15 to clear every level the free path clears.
+
 ## 1. Principles and scope
 
 Coins are earned, integer, nontransferable, not redeemable for cash. No purchasable currency, loot boxes, paid random rewards, pay-to-enter missions, wagering, withdrawal, resale, paid energy, paid revives or gambling. Direct permanent virtual weapon unlocks only at MVP. Every weapon is also obtainable with earned coins, subject to same campaign prerequisites. A payment changes ownership, never player health, enemy difficulty, score validation, level completion or ranked loadout. Weapon appearance and effects are original fictional game assets, not real items. No payment while a run is active. Pricing and effects visible before purchase. No subscription or ads until separately approved after launch.
