@@ -48,6 +48,8 @@ export class Game {
   private hudAt = 0;
   /** Developer time scale (1 = real time). Changes how fast ticks are fed, never the tick itself. */
   timeScale = 1;
+  /** Dev capture mode (?capture): exactly one sim step per rendered frame, so slow machines still record true frames. */
+  fixedStep = false;
   /** Set when dev tools changed the run; such runs never count as verified replays. */
   devModified = false;
 
@@ -145,7 +147,7 @@ export class Game {
         this.hooks.onBanner(String(Math.ceil((this.countdownUntil - now) / 1000)));
       } else {
         if (this.countdownUntil) { this.countdownUntil = 0; this.hooks.onBanner(null); }
-        this.acc += dt * this.timeScale;
+        this.acc += this.fixedStep ? STEP_MS : dt * this.timeScale;
         const t0 = performance.now();
         const maxSteps = MAX_STEPS_PER_FRAME * Math.max(1, Math.ceil(this.timeScale));
         while (this.acc >= STEP_MS && steps < maxSteps && !this.sim.isOver()) {
@@ -174,11 +176,22 @@ export class Game {
     }
     const alpha = this.paused ? 1 : Math.min(1, this.acc / STEP_MS);
     const r0 = performance.now();
-    this.renderer.render(this.sim, alpha, this.paused ? 0 : (dt / 1000) * this.timeScale);
+    this.renderer.render(this.sim, alpha, this.paused ? 0 : this.fixedStep ? STEP_MS / 1000 : (dt / 1000) * this.timeScale);
     const frameMs = dt;
     this.samples.push({ t: now, frameMs, simMs, steps });
     if (this.samples.length > 20000) this.samples.splice(0, 10000);
     if (now - this.hudAt > 200) { this.hudAt = now; this.hooks.onHud(this.hudText(performance.now() - r0)); }
+  }
+
+  /** Dev: advance the simulation n ticks at once (used by ?skip=N for screenshots deep into a level). */
+  fastForward(n: number): void {
+    for (let i = 0; i < n && !this.sim.isOver(); i++) {
+      const tq = Math.trunc(this.target);
+      this.recorder.record(this.sim.state.tick, tq);
+      this.renderer.snapshot();
+      this.sim.step(tq);
+      this.renderer.afterStep(this.sim);
+    }
   }
 
   pause(reason: string): void {

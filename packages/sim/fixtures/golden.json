@@ -1,12 +1,12 @@
 {
- "simVersion": "0.3.0",
+ "simVersion": "0.4.0",
  "fixtures": [
   {
    "name": "L01-greedy-W01",
    "levelId": "L01",
    "weaponId": "W01",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L01",
     "weaponId": "W01",
     "inputs": [
@@ -43,15 +43,15 @@
       0
      ]
     ],
-    "endTick": 1837
+    "endTick": 1843
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 1837,
-    "kills": 145,
+    "activeTicks": 1843,
+    "kills": 149,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 8,
     "survivors": 19,
     "gateChoices": [
      {
@@ -79,9 +79,9 @@
       "after": 19
      }
     ],
-    "score": 1948,
+    "score": 1988,
     "stars": 3,
-    "digest": "f0011fc3"
+    "digest": "8a470af3"
    }
   },
   {
@@ -89,7 +89,7 @@
    "levelId": "L01",
    "weaponId": "W01",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L01",
     "weaponId": "W01",
     "inputs": [
@@ -126,15 +126,15 @@
       0
      ]
     ],
-    "endTick": 1533
+    "endTick": 1454
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1533,
-    "kills": 105,
+    "activeTicks": 1454,
+    "kills": 83,
     "bossDefeats": 0,
-    "escapes": 4,
+    "escapes": 17,
     "survivors": 0,
     "gateChoices": [
      {
@@ -164,7 +164,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "798abc64"
+    "digest": "834ace6f"
    }
   },
   {
@@ -172,7 +172,7 @@
    "levelId": "L02",
    "weaponId": "W01",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L02",
     "weaponId": "W01",
     "inputs": [
@@ -215,9 +215,9 @@
     "outcome": "WON",
     "lossReason": null,
     "activeTicks": 1898,
-    "kills": 158,
+    "kills": 155,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 3,
     "survivors": 19,
     "gateChoices": [
      {
@@ -245,9 +245,9 @@
       "after": 19
      }
     ],
-    "score": 2076,
+    "score": 2046,
     "stars": 3,
-    "digest": "dcd3ff3e"
+    "digest": "da013e62"
    }
   },
   {
@@ -255,7 +255,7 @@
    "levelId": "L02",
    "weaponId": "W01",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L02",
     "weaponId": "W01",
     "inputs": [
@@ -292,15 +292,15 @@
       0
      ]
     ],
-    "endTick": 1528
+    "endTick": 1668
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1528,
-    "kills": 107,
+    "activeTicks": 1668,
+    "kills": 104,
     "bossDefeats": 0,
-    "escapes": 1,
+    "escapes": 19,
     "survivors": 0,
     "gateChoices": [
      {
@@ -330,7 +330,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "778eb171"
+    "digest": "41029bcf"
    }
   },
   {
@@ -338,7 +338,7 @@
    "levelId": "L03",
    "weaponId": "W03",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L03",
     "weaponId": "W03",
     "inputs": [
@@ -375,15 +375,15 @@
       0
      ]
     ],
-    "endTick": 1957
+    "endTick": 1967
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 1957,
-    "kills": 174,
+    "activeTicks": 1967,
+    "kills": 205,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 9,
     "survivors": 24,
     "gateChoices": [
      {
@@ -411,9 +411,9 @@
       "after": 24
      }
     ],
-    "score": 2334,
+    "score": 2644,
     "stars": 3,
-    "digest": "d285dd17"
+    "digest": "6dfc02b5"
    }
   },
   {
@@ -421,7 +421,7 @@
    "levelId": "L03",
    "weaponId": "W03",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L03",
     "weaponId": "W03",
     "inputs": [
@@ -458,15 +458,15 @@
       0
      ]
     ],
-    "endTick": 1975
+    "endTick": 2007
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 1975,
-    "kills": 174,
+    "activeTicks": 2007,
+    "kills": 198,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 16,
     "survivors": 8,
     "gateChoices": [
      {
@@ -494,9 +494,9 @@
       "after": 8
      }
     ],
-    "score": 2014,
+    "score": 2253,
     "stars": 3,
-    "digest": "c9c1b05a"
+    "digest": "79566f60"
    }
   },
   {
@@ -504,7 +504,7 @@
    "levelId": "L04",
    "weaponId": "W03",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L04",
     "weaponId": "W03",
     "inputs": [
@@ -549,15 +549,15 @@
       0
      ]
     ],
-    "endTick": 2022
+    "endTick": 2066
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2022,
-    "kills": 186,
+    "activeTicks": 2066,
+    "kills": 284,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 13,
     "survivors": 24,
     "gateChoices": [
      {
@@ -585,9 +585,9 @@
       "after": 24
      }
     ],
-    "score": 2452,
+    "score": 3431,
     "stars": 3,
-    "digest": "24b8d94a"
+    "digest": "f7e6649c"
    }
   },
   {
@@ -595,7 +595,7 @@
    "levelId": "L04",
    "weaponId": "W03",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L04",
     "weaponId": "W03",
     "inputs": [
@@ -640,16 +640,16 @@
       0
      ]
     ],
-    "endTick": 2053
+    "endTick": 1849
    },
    "expected": {
-    "outcome": "WON",
-    "lossReason": null,
-    "activeTicks": 2053,
-    "kills": 186,
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 1849,
+    "kills": 172,
     "bossDefeats": 0,
-    "escapes": 0,
-    "survivors": 8,
+    "escapes": 54,
+    "survivors": 0,
     "gateChoices": [
      {
       "stationId": 1,
@@ -676,9 +676,9 @@
       "after": 8
      }
     ],
-    "score": 2131,
-    "stars": 3,
-    "digest": "09ee6169"
+    "score": 0,
+    "stars": 0,
+    "digest": "1a61abef"
    }
   },
   {
@@ -686,7 +686,7 @@
    "levelId": "L05",
    "weaponId": "W05",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L05",
     "weaponId": "W05",
     "inputs": [
@@ -731,15 +731,15 @@
       0
      ]
     ],
-    "endTick": 2089
+    "endTick": 2155
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2089,
-    "kills": 261,
+    "activeTicks": 2155,
+    "kills": 383,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 10,
     "survivors": 24,
     "gateChoices": [
      {
@@ -767,9 +767,9 @@
       "after": 24
      }
     ],
-    "score": 3200,
+    "score": 4418,
     "stars": 3,
-    "digest": "8b667f3c"
+    "digest": "1b3d467f"
    }
   },
   {
@@ -777,7 +777,7 @@
    "levelId": "L05",
    "weaponId": "W05",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L05",
     "weaponId": "W05",
     "inputs": [
@@ -822,16 +822,16 @@
       0
      ]
     ],
-    "endTick": 2121
+    "endTick": 1700
    },
    "expected": {
-    "outcome": "WON",
-    "lossReason": null,
-    "activeTicks": 2121,
-    "kills": 261,
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 1700,
+    "kills": 196,
     "bossDefeats": 0,
-    "escapes": 0,
-    "survivors": 8,
+    "escapes": 48,
+    "survivors": 0,
     "gateChoices": [
      {
       "stationId": 1,
@@ -854,13 +854,13 @@
      {
       "stationId": 4,
       "lane": "R",
-      "before": 4,
-      "after": 8
+      "before": 3,
+      "after": 6
      }
     ],
-    "score": 2879,
-    "stars": 3,
-    "digest": "e5b868f0"
+    "score": 0,
+    "stars": 0,
+    "digest": "7be23b42"
    }
   },
   {
@@ -868,7 +868,7 @@
    "levelId": "L06",
    "weaponId": "W05",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L06",
     "weaponId": "W05",
     "inputs": [
@@ -919,9 +919,9 @@
     "outcome": "WON",
     "lossReason": null,
     "activeTicks": 2129,
-    "kills": 256,
+    "kills": 464,
     "bossDefeats": 1,
-    "escapes": 0,
+    "escapes": 4,
     "survivors": 24,
     "gateChoices": [
      {
@@ -949,9 +949,9 @@
       "after": 24
      }
     ],
-    "score": 3649,
+    "score": 5729,
     "stars": 3,
-    "digest": "5b34f5be"
+    "digest": "94a89477"
    }
   },
   {
@@ -959,7 +959,7 @@
    "levelId": "L06",
    "weaponId": "W05",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L06",
     "weaponId": "W05",
     "inputs": [
@@ -1008,27 +1008,23 @@
       189
      ],
      [
+      1750,
+      164
+     ],
+     [
       1757,
-      0
-     ],
-     [
-      1847,
-      189
-     ],
-     [
-      1877,
       0
      ]
     ],
-    "endTick": 1944
+    "endTick": 1791
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1944,
-    "kills": 222,
+    "activeTicks": 1791,
+    "kills": 313,
     "bossDefeats": 0,
-    "escapes": 1,
+    "escapes": 18,
     "survivors": 0,
     "gateChoices": [
      {
@@ -1058,7 +1054,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "0652a5dd"
+    "digest": "e60d4aa8"
    }
   },
   {
@@ -1066,7 +1062,7 @@
    "levelId": "L07",
    "weaponId": "W05",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L07",
     "weaponId": "W05",
     "inputs": [
@@ -1115,15 +1111,15 @@
       0
      ]
     ],
-    "endTick": 2141
+    "endTick": 2321
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2141,
-    "kills": 288,
+    "activeTicks": 2321,
+    "kills": 515,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 9,
     "survivors": 24,
     "gateChoices": [
      {
@@ -1151,9 +1147,9 @@
       "after": 24
      }
     ],
-    "score": 3468,
+    "score": 5732,
     "stars": 3,
-    "digest": "6fba913e"
+    "digest": "81f1e249"
    }
   },
   {
@@ -1161,7 +1157,7 @@
    "levelId": "L07",
    "weaponId": "W05",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L07",
     "weaponId": "W05",
     "inputs": [
@@ -1210,16 +1206,16 @@
       0
      ]
     ],
-    "endTick": 2221
+    "endTick": 1864
    },
    "expected": {
-    "outcome": "WON",
-    "lossReason": null,
-    "activeTicks": 2221,
-    "kills": 288,
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 1864,
+    "kills": 325,
     "bossDefeats": 0,
-    "escapes": 0,
-    "survivors": 3,
+    "escapes": 30,
+    "survivors": 0,
     "gateChoices": [
      {
       "stationId": 1,
@@ -1246,9 +1242,9 @@
       "after": 3
      }
     ],
-    "score": 3045,
-    "stars": 2,
-    "digest": "ea730d85"
+    "score": 0,
+    "stars": 0,
+    "digest": "d843be8d"
    }
   },
   {
@@ -1256,7 +1252,7 @@
    "levelId": "L08",
    "weaponId": "W05",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L08",
     "weaponId": "W05",
     "inputs": [
@@ -1305,15 +1301,15 @@
       0
      ]
     ],
-    "endTick": 2211
+    "endTick": 2392
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2211,
-    "kills": 301,
+    "activeTicks": 2392,
+    "kills": 527,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 8,
     "survivors": 24,
     "gateChoices": [
      {
@@ -1341,9 +1337,9 @@
       "after": 24
      }
     ],
-    "score": 3596,
+    "score": 5850,
     "stars": 3,
-    "digest": "d1db167b"
+    "digest": "e58943cf"
    }
   },
   {
@@ -1351,7 +1347,7 @@
    "levelId": "L08",
    "weaponId": "W05",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L08",
     "weaponId": "W05",
     "inputs": [
@@ -1400,15 +1396,15 @@
       0
      ]
     ],
-    "endTick": 2056
+    "endTick": 1911
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 2056,
-    "kills": 266,
+    "activeTicks": 1911,
+    "kills": 323,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 32,
     "survivors": 0,
     "gateChoices": [
      {
@@ -1438,7 +1434,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "87b7543c"
+    "digest": "94eb56e9"
    }
   },
   {
@@ -1446,7 +1442,7 @@
    "levelId": "L09",
    "weaponId": "W05",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L09",
     "weaponId": "W05",
     "inputs": [
@@ -1495,15 +1491,15 @@
       0
      ]
     ],
-    "endTick": 2264
+    "endTick": 2451
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2264,
-    "kills": 305,
+    "activeTicks": 2451,
+    "kills": 530,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 9,
     "survivors": 24,
     "gateChoices": [
      {
@@ -1531,9 +1527,9 @@
       "after": 24
      }
     ],
-    "score": 3634,
+    "score": 5878,
     "stars": 3,
-    "digest": "139caad3"
+    "digest": "10d5ef86"
    }
   },
   {
@@ -1541,7 +1537,7 @@
    "levelId": "L09",
    "weaponId": "W05",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L09",
     "weaponId": "W05",
     "inputs": [
@@ -1560,42 +1556,18 @@
      [
       800,
       0
-     ],
-     [
-      1094,
-      -200
-     ],
-     [
-      1244,
-      0
-     ],
-     [
-      1442,
-      -34
-     ],
-     [
-      1535,
-      0
-     ],
-     [
-      1538,
-      -200
-     ],
-     [
-      1688,
-      0
      ]
     ],
-    "endTick": 2287
+    "endTick": 934
    },
    "expected": {
-    "outcome": "WON",
-    "lossReason": null,
-    "activeTicks": 2287,
-    "kills": 305,
+    "outcome": "LOST",
+    "lossReason": "SQUAD_DEFEATED",
+    "activeTicks": 934,
+    "kills": 67,
     "bossDefeats": 0,
-    "escapes": 0,
-    "survivors": 10,
+    "escapes": 15,
+    "survivors": 0,
     "gateChoices": [
      {
       "stationId": 1,
@@ -1608,23 +1580,11 @@
       "lane": "L",
       "before": 2,
       "after": 1
-     },
-     {
-      "stationId": 3,
-      "lane": "L",
-      "before": 1,
-      "after": 8
-     },
-     {
-      "stationId": 4,
-      "lane": "L",
-      "before": 8,
-      "after": 10
      }
     ],
-    "score": 3353,
-    "stars": 3,
-    "digest": "02cf1af9"
+    "score": 0,
+    "stars": 0,
+    "digest": "4ce8b2c7"
    }
   },
   {
@@ -1632,7 +1592,7 @@
    "levelId": "L10",
    "weaponId": "W05",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L10",
     "weaponId": "W05",
     "inputs": [
@@ -1685,15 +1645,15 @@
       0
      ]
     ],
-    "endTick": 2338
+    "endTick": 2516
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2338,
-    "kills": 306,
+    "activeTicks": 2516,
+    "kills": 526,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 14,
     "survivors": 24,
     "gateChoices": [
      {
@@ -1721,9 +1681,9 @@
       "after": 24
      }
     ],
-    "score": 3642,
+    "score": 5836,
     "stars": 3,
-    "digest": "fdb1c4ae"
+    "digest": "9f90d9e9"
    }
   },
   {
@@ -1731,7 +1691,7 @@
    "levelId": "L10",
    "weaponId": "W05",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L10",
     "weaponId": "W05",
     "inputs": [
@@ -1745,26 +1705,22 @@
      ],
      [
       671,
-      -200
+      200
      ],
      [
       821,
       0
-     ],
-     [
-      1127,
-      -200
      ]
     ],
-    "endTick": 1215
+    "endTick": 946
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1215,
-    "kills": 81,
+    "activeTicks": 946,
+    "kills": 54,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 21,
     "survivors": 0,
     "gateChoices": [
      {
@@ -1775,14 +1731,14 @@
      },
      {
       "stationId": 2,
-      "lane": "L",
-      "before": 2,
-      "after": 1
+      "lane": "R",
+      "before": 1,
+      "after": 2
      }
     ],
     "score": 0,
     "stars": 0,
-    "digest": "b47f78dc"
+    "digest": "bcac800d"
    }
   },
   {
@@ -1790,7 +1746,7 @@
    "levelId": "L11",
    "weaponId": "W08",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L11",
     "weaponId": "W08",
     "inputs": [
@@ -1835,15 +1791,15 @@
       0
      ]
     ],
-    "endTick": 2152
+    "endTick": 2219
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2152,
-    "kills": 398,
+    "activeTicks": 2219,
+    "kills": 526,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 10,
     "survivors": 24,
     "gateChoices": [
      {
@@ -1871,9 +1827,9 @@
       "after": 24
      }
     ],
-    "score": 4568,
+    "score": 5846,
     "stars": 3,
-    "digest": "e77652be"
+    "digest": "3354eb42"
    }
   },
   {
@@ -1881,7 +1837,7 @@
    "levelId": "L11",
    "weaponId": "W08",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L11",
     "weaponId": "W08",
     "inputs": [
@@ -1926,15 +1882,15 @@
       0
      ]
     ],
-    "endTick": 1653
+    "endTick": 1631
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1653,
-    "kills": 249,
+    "activeTicks": 1631,
+    "kills": 278,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 15,
     "survivors": 0,
     "gateChoices": [
      {
@@ -1964,7 +1920,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "6d33806c"
+    "digest": "39454293"
    }
   },
   {
@@ -1972,7 +1928,7 @@
    "levelId": "L12",
    "weaponId": "W08",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L12",
     "weaponId": "W08",
     "inputs": [
@@ -2027,9 +1983,9 @@
     "outcome": "WON",
     "lossReason": null,
     "activeTicks": 2189,
-    "kills": 468,
+    "kills": 592,
     "bossDefeats": 1,
-    "escapes": 0,
+    "escapes": 19,
     "survivors": 24,
     "gateChoices": [
      {
@@ -2057,9 +2013,9 @@
       "after": 24
      }
     ],
-    "score": 5767,
+    "score": 7007,
     "stars": 3,
-    "digest": "a8f14d4e"
+    "digest": "a99666c1"
    }
   },
   {
@@ -2067,54 +2023,29 @@
    "levelId": "L12",
    "weaponId": "W08",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L12",
     "weaponId": "W08",
     "inputs": [
      [
       239,
       200
-     ],
-     [
-      389,
-      0
-     ],
-     [
-      628,
-      -200
-     ],
-     [
-      778,
-      0
      ]
     ],
-    "endTick": 821
+    "endTick": 379
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 821,
-    "kills": 66,
+    "activeTicks": 379,
+    "kills": 17,
     "bossDefeats": 0,
-    "escapes": 1,
+    "escapes": 5,
     "survivors": 0,
-    "gateChoices": [
-     {
-      "stationId": 1,
-      "lane": "R",
-      "before": 1,
-      "after": 2
-     },
-     {
-      "stationId": 2,
-      "lane": "L",
-      "before": 2,
-      "after": 1
-     }
-    ],
+    "gateChoices": [],
     "score": 0,
     "stars": 0,
-    "digest": "d2a44ce2"
+    "digest": "62de7d4c"
    }
   },
   {
@@ -2122,7 +2053,7 @@
    "levelId": "L13",
    "weaponId": "W08",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L13",
     "weaponId": "W08",
     "inputs": [
@@ -2171,15 +2102,15 @@
       0
      ]
     ],
-    "endTick": 2315
+    "endTick": 2430
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2315,
-    "kills": 514,
+    "activeTicks": 2430,
+    "kills": 666,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 16,
     "survivors": 24,
     "gateChoices": [
      {
@@ -2207,9 +2138,9 @@
       "after": 24
      }
     ],
-    "score": 5722,
+    "score": 7239,
     "stars": 3,
-    "digest": "30564cb4"
+    "digest": "612f8307"
    }
   },
   {
@@ -2217,7 +2148,7 @@
    "levelId": "L13",
    "weaponId": "W08",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L13",
     "weaponId": "W08",
     "inputs": [
@@ -2234,19 +2165,23 @@
       -200
      ],
      [
+      785,
+      200
+     ],
+     [
       800,
       0
      ]
     ],
-    "endTick": 936
+    "endTick": 923
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 936,
-    "kills": 77,
+    "activeTicks": 923,
+    "kills": 70,
     "bossDefeats": 0,
-    "escapes": 2,
+    "escapes": 18,
     "survivors": 0,
     "gateChoices": [
      {
@@ -2257,14 +2192,14 @@
      },
      {
       "stationId": 2,
-      "lane": "L",
-      "before": 2,
-      "after": 1
+      "lane": "R",
+      "before": 1,
+      "after": 2
      }
     ],
     "score": 0,
     "stars": 0,
-    "digest": "744b21b6"
+    "digest": "5fc5b4f5"
    }
   },
   {
@@ -2272,7 +2207,7 @@
    "levelId": "L14",
    "weaponId": "W08",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L14",
     "weaponId": "W08",
     "inputs": [
@@ -2321,15 +2256,15 @@
       0
      ]
     ],
-    "endTick": 2377
+    "endTick": 2481
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2377,
-    "kills": 515,
+    "activeTicks": 2481,
+    "kills": 676,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 7,
     "survivors": 24,
     "gateChoices": [
      {
@@ -2357,9 +2292,9 @@
       "after": 24
      }
     ],
-    "score": 5730,
+    "score": 7337,
     "stars": 3,
-    "digest": "3b6f2443"
+    "digest": "e274fc71"
    }
   },
   {
@@ -2367,7 +2302,7 @@
    "levelId": "L14",
    "weaponId": "W08",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L14",
     "weaponId": "W08",
     "inputs": [
@@ -2394,9 +2329,9 @@
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
     "activeTicks": 894,
-    "kills": 73,
+    "kills": 75,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 10,
     "survivors": 0,
     "gateChoices": [
      {
@@ -2414,7 +2349,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "5b95b24b"
+    "digest": "e050e84d"
    }
   },
   {
@@ -2422,7 +2357,7 @@
    "levelId": "L15",
    "weaponId": "W10",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L15",
     "weaponId": "W10",
     "inputs": [
@@ -2471,15 +2406,15 @@
       0
      ]
     ],
-    "endTick": 2478
+    "endTick": 2514
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2478,
-    "kills": 628,
+    "activeTicks": 2514,
+    "kills": 681,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 6,
     "survivors": 24,
     "gateChoices": [
      {
@@ -2507,9 +2442,9 @@
       "after": 24
      }
     ],
-    "score": 6857,
+    "score": 7386,
     "stars": 3,
-    "digest": "94b7266c"
+    "digest": "e24fa5e7"
    }
   },
   {
@@ -2517,7 +2452,7 @@
    "levelId": "L15",
    "weaponId": "W10",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L15",
     "weaponId": "W10",
     "inputs": [
@@ -2558,15 +2493,15 @@
       0
      ]
     ],
-    "endTick": 1619
+    "endTick": 1610
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1619,
+    "activeTicks": 1610,
     "kills": 235,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 6,
     "survivors": 0,
     "gateChoices": [
      {
@@ -2590,7 +2525,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "90dfc5ad"
+    "digest": "779d7054"
    }
   },
   {
@@ -2598,7 +2533,7 @@
    "levelId": "L16",
    "weaponId": "W10",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L16",
     "weaponId": "W10",
     "inputs": [
@@ -2647,15 +2582,15 @@
       0
      ]
     ],
-    "endTick": 2538
+    "endTick": 2582
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2538,
-    "kills": 784,
+    "activeTicks": 2582,
+    "kills": 893,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 7,
     "survivors": 24,
     "gateChoices": [
      {
@@ -2683,9 +2618,9 @@
       "after": 24
      }
     ],
-    "score": 8415,
+    "score": 9503,
     "stars": 3,
-    "digest": "c5c395c9"
+    "digest": "6ed8f1c5"
    }
   },
   {
@@ -2693,7 +2628,7 @@
    "levelId": "L16",
    "weaponId": "W10",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L16",
     "weaponId": "W10",
     "inputs": [
@@ -2730,19 +2665,19 @@
       9
      ],
      [
-      1629,
+      1559,
       0
      ]
     ],
-    "endTick": 1650
+    "endTick": 1572
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1650,
-    "kills": 310,
+    "activeTicks": 1572,
+    "kills": 308,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 12,
     "survivors": 0,
     "gateChoices": [
      {
@@ -2766,7 +2701,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "c54e869b"
+    "digest": "10cce114"
    }
   },
   {
@@ -2774,7 +2709,7 @@
    "levelId": "L17",
    "weaponId": "W10",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L17",
     "weaponId": "W10",
     "inputs": [
@@ -2791,7 +2726,7 @@
       -34
      ],
      [
-      744,
+      741,
       200
      ],
      [
@@ -2823,15 +2758,15 @@
       0
      ]
     ],
-    "endTick": 2597
+    "endTick": 2635
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2597,
-    "kills": 788,
+    "activeTicks": 2635,
+    "kills": 908,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 5,
     "survivors": 24,
     "gateChoices": [
      {
@@ -2843,13 +2778,13 @@
      {
       "stationId": 2,
       "lane": "R",
-      "before": 9,
-      "after": 18
+      "before": 8,
+      "after": 16
      },
      {
       "stationId": 3,
       "lane": "L",
-      "before": 18,
+      "before": 16,
       "after": 24
      },
      {
@@ -2859,9 +2794,9 @@
       "after": 24
      }
     ],
-    "score": 8453,
+    "score": 9652,
     "stars": 3,
-    "digest": "81657280"
+    "digest": "46df803b"
    }
   },
   {
@@ -2869,7 +2804,7 @@
    "levelId": "L17",
    "weaponId": "W10",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L17",
     "weaponId": "W10",
     "inputs": [
@@ -2900,25 +2835,17 @@
      [
       1378,
       0
-     ],
-     [
-      1583,
-      9
-     ],
-     [
-      1657,
-      0
      ]
     ],
-    "endTick": 1678
+    "endTick": 1589
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1678,
-    "kills": 309,
+    "activeTicks": 1589,
+    "kills": 307,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 9,
     "survivors": 0,
     "gateChoices": [
      {
@@ -2930,19 +2857,19 @@
      {
       "stationId": 2,
       "lane": "L",
-      "before": 9,
-      "after": 11
+      "before": 8,
+      "after": 10
      },
      {
       "stationId": 3,
       "lane": "R",
-      "before": 11,
+      "before": 10,
       "after": 3
      }
     ],
     "score": 0,
     "stars": 0,
-    "digest": "96ce4910"
+    "digest": "9814b0f1"
    }
   },
   {
@@ -2950,7 +2877,7 @@
    "levelId": "L18",
    "weaponId": "W10",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L18",
     "weaponId": "W10",
     "inputs": [
@@ -3005,9 +2932,9 @@
     "outcome": "WON",
     "lossReason": null,
     "activeTicks": 2549,
-    "kills": 718,
+    "kills": 829,
     "bossDefeats": 1,
-    "escapes": 0,
+    "escapes": 4,
     "survivors": 24,
     "gateChoices": [
      {
@@ -3035,9 +2962,9 @@
       "after": 24
      }
     ],
-    "score": 8255,
+    "score": 9365,
     "stars": 3,
-    "digest": "fe214d77"
+    "digest": "f1e4e96d"
    }
   },
   {
@@ -3045,7 +2972,7 @@
    "levelId": "L18",
    "weaponId": "W10",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L18",
     "weaponId": "W10",
     "inputs": [
@@ -3086,15 +3013,15 @@
       0
      ]
     ],
-    "endTick": 1738
+    "endTick": 1746
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1738,
-    "kills": 317,
+    "activeTicks": 1746,
+    "kills": 355,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 14,
     "survivors": 0,
     "gateChoices": [
      {
@@ -3118,7 +3045,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "a1fcb5bf"
+    "digest": "5ea045d5"
    }
   },
   {
@@ -3126,7 +3053,7 @@
    "levelId": "L19",
    "weaponId": "W10",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L19",
     "weaponId": "W10",
     "inputs": [
@@ -3175,15 +3102,15 @@
       0
      ]
     ],
-    "endTick": 2656
+    "endTick": 2699
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2656,
-    "kills": 789,
+    "activeTicks": 2699,
+    "kills": 911,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 7,
     "survivors": 24,
     "gateChoices": [
      {
@@ -3211,9 +3138,9 @@
       "after": 24
      }
     ],
-    "score": 8461,
+    "score": 9680,
     "stars": 3,
-    "digest": "6b1640e9"
+    "digest": "d7f081da"
    }
   },
   {
@@ -3221,7 +3148,7 @@
    "levelId": "L19",
    "weaponId": "W10",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L19",
     "weaponId": "W10",
     "inputs": [
@@ -3232,17 +3159,25 @@
      [
       454,
       0
+     ],
+     [
+      666,
+      -9
+     ],
+     [
+      703,
+      0
      ]
     ],
-    "endTick": 607
+    "endTick": 718
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 607,
-    "kills": 46,
+    "activeTicks": 718,
+    "kills": 52,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 11,
     "survivors": 0,
     "gateChoices": [
      {
@@ -3254,7 +3189,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "87dd8ede"
+    "digest": "26b70af8"
    }
   },
   {
@@ -3262,7 +3197,7 @@
    "levelId": "L20",
    "weaponId": "W10",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L20",
     "weaponId": "W10",
     "inputs": [
@@ -3311,15 +3246,15 @@
       0
      ]
     ],
-    "endTick": 2716
+    "endTick": 2757
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2716,
-    "kills": 789,
+    "activeTicks": 2757,
+    "kills": 913,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 5,
     "survivors": 24,
     "gateChoices": [
      {
@@ -3347,9 +3282,9 @@
       "after": 24
      }
     ],
-    "score": 8459,
+    "score": 9698,
     "stars": 3,
-    "digest": "0669130f"
+    "digest": "c9811bc0"
    }
   },
   {
@@ -3357,7 +3292,7 @@
    "levelId": "L20",
    "weaponId": "W10",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L20",
     "weaponId": "W10",
     "inputs": [
@@ -3370,15 +3305,15 @@
       0
      ]
     ],
-    "endTick": 704
+    "endTick": 663
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 704,
-    "kills": 52,
+    "activeTicks": 663,
+    "kills": 44,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 9,
     "survivors": 0,
     "gateChoices": [
      {
@@ -3390,7 +3325,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "62d6547a"
+    "digest": "000488fc"
    }
   },
   {
@@ -3398,7 +3333,7 @@
    "levelId": "L21",
    "weaponId": "W13",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L21",
     "weaponId": "W13",
     "inputs": [
@@ -3451,15 +3386,15 @@
       0
      ]
     ],
-    "endTick": 2568
+    "endTick": 2644
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2568,
-    "kills": 794,
+    "activeTicks": 2644,
+    "kills": 916,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 12,
     "survivors": 24,
     "gateChoices": [
      {
@@ -3487,9 +3422,9 @@
       "after": 24
      }
     ],
-    "score": 8514,
+    "score": 9731,
     "stars": 3,
-    "digest": "f7bac350"
+    "digest": "a34d5bfa"
    }
   },
   {
@@ -3497,7 +3432,7 @@
    "levelId": "L21",
    "weaponId": "W13",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L21",
     "weaponId": "W13",
     "inputs": [
@@ -3534,15 +3469,15 @@
       0
      ]
     ],
-    "endTick": 1571
+    "endTick": 1546
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1571,
-    "kills": 293,
+    "activeTicks": 1546,
+    "kills": 310,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 13,
     "survivors": 0,
     "gateChoices": [
      {
@@ -3566,7 +3501,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "7a4520b1"
+    "digest": "8ea00ff8"
    }
   },
   {
@@ -3574,7 +3509,7 @@
    "levelId": "L22",
    "weaponId": "W13",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L22",
     "weaponId": "W13",
     "inputs": [
@@ -3623,15 +3558,15 @@
       0
      ]
     ],
-    "endTick": 2629
+    "endTick": 2701
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2629,
-    "kills": 798,
+    "activeTicks": 2701,
+    "kills": 922,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 10,
     "survivors": 24,
     "gateChoices": [
      {
@@ -3659,9 +3594,9 @@
       "after": 24
      }
     ],
-    "score": 8552,
+    "score": 9789,
     "stars": 3,
-    "digest": "af198760"
+    "digest": "5d5bfa1c"
    }
   },
   {
@@ -3669,7 +3604,7 @@
    "levelId": "L22",
    "weaponId": "W13",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L22",
     "weaponId": "W13",
     "inputs": [
@@ -3702,15 +3637,15 @@
       0
      ]
     ],
-    "endTick": 1594
+    "endTick": 1582
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 1594,
-    "kills": 285,
+    "activeTicks": 1582,
+    "kills": 318,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 9,
     "survivors": 0,
     "gateChoices": [
      {
@@ -3734,7 +3669,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "048f18e0"
+    "digest": "a1fb0dd2"
    }
   },
   {
@@ -3742,7 +3677,7 @@
    "levelId": "L23",
    "weaponId": "W13",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L23",
     "weaponId": "W13",
     "inputs": [
@@ -3791,15 +3726,15 @@
       0
      ]
     ],
-    "endTick": 2689
+    "endTick": 2762
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2689,
-    "kills": 803,
+    "activeTicks": 2762,
+    "kills": 933,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 4,
     "survivors": 24,
     "gateChoices": [
      {
@@ -3827,9 +3762,9 @@
       "after": 24
      }
     ],
-    "score": 8600,
+    "score": 9897,
     "stars": 3,
-    "digest": "53ce9a9f"
+    "digest": "4fd83a79"
    }
   },
   {
@@ -3837,7 +3772,7 @@
    "levelId": "L23",
    "weaponId": "W13",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L23",
     "weaponId": "W13",
     "inputs": [
@@ -3848,17 +3783,41 @@
      [
       454,
       0
+     ],
+     [
+      666,
+      -9
+     ],
+     [
+      756,
+      0
+     ],
+     [
+      758,
+      200
+     ],
+     [
+      908,
+      0
+     ],
+     [
+      1262,
+      200
+     ],
+     [
+      1412,
+      0
      ]
     ],
-    "endTick": 656
+    "endTick": 1605
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 656,
-    "kills": 51,
+    "activeTicks": 1605,
+    "kills": 309,
     "bossDefeats": 0,
-    "escapes": 1,
+    "escapes": 11,
     "survivors": 0,
     "gateChoices": [
      {
@@ -3866,11 +3825,23 @@
       "lane": "R",
       "before": 1,
       "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 3,
+      "after": 6
+     },
+     {
+      "stationId": 3,
+      "lane": "R",
+      "before": 6,
+      "after": 3
      }
     ],
     "score": 0,
     "stars": 0,
-    "digest": "3b8a70b9"
+    "digest": "f8a59541"
    }
   },
   {
@@ -3878,7 +3849,7 @@
    "levelId": "L24",
    "weaponId": "W13",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L24",
     "weaponId": "W13",
     "inputs": [
@@ -3933,9 +3904,9 @@
     "outcome": "WON",
     "lossReason": null,
     "activeTicks": 2609,
-    "kills": 744,
+    "kills": 859,
     "bossDefeats": 1,
-    "escapes": 0,
+    "escapes": 5,
     "survivors": 24,
     "gateChoices": [
      {
@@ -3963,9 +3934,9 @@
       "after": 24
      }
     ],
-    "score": 8513,
+    "score": 9663,
     "stars": 3,
-    "digest": "e437a9ba"
+    "digest": "01a1ecf7"
    }
   },
   {
@@ -3973,7 +3944,7 @@
    "levelId": "L24",
    "weaponId": "W13",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L24",
     "weaponId": "W13",
     "inputs": [
@@ -3984,17 +3955,29 @@
      [
       465,
       0
+     ],
+     [
+      684,
+      -9
+     ],
+     [
+      727,
+      0
+     ],
+     [
+      779,
+      200
      ]
     ],
-    "endTick": 644
+    "endTick": 837
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 644,
-    "kills": 47,
+    "activeTicks": 837,
+    "kills": 50,
     "bossDefeats": 0,
-    "escapes": 2,
+    "escapes": 19,
     "survivors": 0,
     "gateChoices": [
      {
@@ -4006,7 +3989,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "a7ebdc68"
+    "digest": "eaf9ad8c"
    }
   },
   {
@@ -4014,7 +3997,7 @@
    "levelId": "L25",
    "weaponId": "W13",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L25",
     "weaponId": "W13",
     "inputs": [
@@ -4071,15 +4054,15 @@
       0
      ]
     ],
-    "endTick": 2807
+    "endTick": 2870
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2807,
-    "kills": 808,
+    "activeTicks": 2870,
+    "kills": 934,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 8,
     "survivors": 24,
     "gateChoices": [
      {
@@ -4107,9 +4090,9 @@
       "after": 24
      }
     ],
-    "score": 8646,
+    "score": 9904,
     "stars": 3,
-    "digest": "557dbc0f"
+    "digest": "65dbb12e"
    }
   },
   {
@@ -4117,40 +4100,29 @@
    "levelId": "L25",
    "weaponId": "W13",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L25",
     "weaponId": "W13",
     "inputs": [
      [
       326,
       200
-     ],
-     [
-      476,
-      0
      ]
     ],
-    "endTick": 670
+    "endTick": 451
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 670,
-    "kills": 49,
+    "activeTicks": 451,
+    "kills": 35,
     "bossDefeats": 0,
     "escapes": 1,
     "survivors": 0,
-    "gateChoices": [
-     {
-      "stationId": 1,
-      "lane": "R",
-      "before": 1,
-      "after": 3
-     }
-    ],
+    "gateChoices": [],
     "score": 0,
     "stars": 0,
-    "digest": "8181b8f1"
+    "digest": "a9eeea55"
    }
   },
   {
@@ -4158,7 +4130,7 @@
    "levelId": "L26",
    "weaponId": "W13",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L26",
     "weaponId": "W13",
     "inputs": [
@@ -4215,15 +4187,15 @@
       0
      ]
     ],
-    "endTick": 2868
+    "endTick": 2936
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2868,
-    "kills": 808,
+    "activeTicks": 2936,
+    "kills": 935,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 7,
     "survivors": 24,
     "gateChoices": [
      {
@@ -4251,9 +4223,9 @@
       "after": 24
      }
     ],
-    "score": 8644,
+    "score": 9912,
     "stars": 3,
-    "digest": "ccc392f7"
+    "digest": "e2109472"
    }
   },
   {
@@ -4261,7 +4233,7 @@
    "levelId": "L26",
    "weaponId": "W13",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L26",
     "weaponId": "W13",
     "inputs": [
@@ -4272,17 +4244,21 @@
      [
       486,
       0
+     ],
+     [
+      823,
+      200
      ]
     ],
-    "endTick": 691
+    "endTick": 856
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 691,
-    "kills": 50,
+    "activeTicks": 856,
+    "kills": 53,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 18,
     "survivors": 0,
     "gateChoices": [
      {
@@ -4294,7 +4270,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "80854860"
+    "digest": "e64c915c"
    }
   },
   {
@@ -4302,7 +4278,7 @@
    "levelId": "L27",
    "weaponId": "W15",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L27",
     "weaponId": "W15",
     "inputs": [
@@ -4359,15 +4335,15 @@
       0
      ]
     ],
-    "endTick": 2907
+    "endTick": 2978
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2907,
-    "kills": 813,
+    "activeTicks": 2978,
+    "kills": 939,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 8,
     "survivors": 24,
     "gateChoices": [
      {
@@ -4395,9 +4371,9 @@
       "after": 24
      }
     ],
-    "score": 8693,
+    "score": 9950,
     "stars": 3,
-    "digest": "b6932214"
+    "digest": "692a57a9"
    }
   },
   {
@@ -4405,7 +4381,7 @@
    "levelId": "L27",
    "weaponId": "W15",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L27",
     "weaponId": "W15",
     "inputs": [
@@ -4416,21 +4392,17 @@
      [
       497,
       0
-     ],
-     [
-      844,
-      200
      ]
     ],
-    "endTick": 931
+    "endTick": 816
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 931,
-    "kills": 64,
+    "activeTicks": 816,
+    "kills": 59,
     "bossDefeats": 0,
-    "escapes": 1,
+    "escapes": 7,
     "survivors": 0,
     "gateChoices": [
      {
@@ -4442,7 +4414,7 @@
     ],
     "score": 0,
     "stars": 0,
-    "digest": "de75ee97"
+    "digest": "1fd5964e"
    }
   },
   {
@@ -4450,7 +4422,7 @@
    "levelId": "L28",
    "weaponId": "W15",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L28",
     "weaponId": "W15",
     "inputs": [
@@ -4507,15 +4479,15 @@
       0
      ]
     ],
-    "endTick": 2964
+    "endTick": 3044
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 2964,
-    "kills": 813,
+    "activeTicks": 3044,
+    "kills": 938,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 9,
     "survivors": 24,
     "gateChoices": [
      {
@@ -4543,9 +4515,9 @@
       "after": 24
      }
     ],
-    "score": 8691,
+    "score": 9938,
     "stars": 3,
-    "digest": "c3fdd91a"
+    "digest": "0d0259c4"
    }
   },
   {
@@ -4553,7 +4525,7 @@
    "levelId": "L28",
    "weaponId": "W15",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L28",
     "weaponId": "W15",
     "inputs": [
@@ -4564,17 +4536,25 @@
      [
       508,
       0
+     ],
+     [
+      866,
+      200
+     ],
+     [
+      1016,
+      0
      ]
     ],
-    "endTick": 703
+    "endTick": 1088
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 703,
-    "kills": 50,
+    "activeTicks": 1088,
+    "kills": 75,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 27,
     "survivors": 0,
     "gateChoices": [
      {
@@ -4582,11 +4562,17 @@
       "lane": "R",
       "before": 1,
       "after": 3
+     },
+     {
+      "stationId": 2,
+      "lane": "R",
+      "before": 2,
+      "after": 4
      }
     ],
     "score": 0,
     "stars": 0,
-    "digest": "c0131548"
+    "digest": "5ba5db7f"
    }
   },
   {
@@ -4594,7 +4580,7 @@
    "levelId": "L29",
    "weaponId": "W15",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L29",
     "weaponId": "W15",
     "inputs": [
@@ -4651,15 +4637,15 @@
       0
      ]
     ],
-    "endTick": 3033
+    "endTick": 3176
    },
    "expected": {
     "outcome": "WON",
     "lossReason": null,
-    "activeTicks": 3033,
-    "kills": 855,
+    "activeTicks": 3176,
+    "kills": 1089,
     "bossDefeats": 0,
-    "escapes": 0,
+    "escapes": 18,
     "survivors": 24,
     "gateChoices": [
      {
@@ -4687,9 +4673,9 @@
       "after": 24
      }
     ],
-    "score": 9108,
+    "score": 11444,
     "stars": 3,
-    "digest": "bf63236f"
+    "digest": "7f95bd2b"
    }
   },
   {
@@ -4697,40 +4683,29 @@
    "levelId": "L29",
    "weaponId": "W15",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L29",
     "weaponId": "W15",
     "inputs": [
      [
       369,
       200
-     ],
-     [
-      519,
-      0
      ]
     ],
-    "endTick": 668
+    "endTick": 446
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 668,
-    "kills": 46,
+    "activeTicks": 446,
+    "kills": 30,
     "bossDefeats": 0,
-    "escapes": 1,
+    "escapes": 2,
     "survivors": 0,
-    "gateChoices": [
-     {
-      "stationId": 1,
-      "lane": "R",
-      "before": 1,
-      "after": 3
-     }
-    ],
+    "gateChoices": [],
     "score": 0,
     "stars": 0,
-    "digest": "a08acae5"
+    "digest": "3045872a"
    }
   },
   {
@@ -4738,7 +4713,7 @@
    "levelId": "L30",
    "weaponId": "W15",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L30",
     "weaponId": "W15",
     "inputs": [
@@ -4801,9 +4776,9 @@
     "outcome": "WON",
     "lossReason": null,
     "activeTicks": 2909,
-    "kills": 798,
+    "kills": 1010,
     "bossDefeats": 1,
-    "escapes": 0,
+    "escapes": 8,
     "survivors": 24,
     "gateChoices": [
      {
@@ -4831,9 +4806,9 @@
       "after": 24
      }
     ],
-    "score": 9043,
+    "score": 11163,
     "stars": 3,
-    "digest": "adad5aab"
+    "digest": "4d4d136f"
    }
   },
   {
@@ -4841,40 +4816,29 @@
    "levelId": "L30",
    "weaponId": "W15",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "L30",
     "weaponId": "W15",
     "inputs": [
      [
       369,
       200
-     ],
-     [
-      519,
-      0
      ]
     ],
-    "endTick": 745
+    "endTick": 503
    },
    "expected": {
     "outcome": "LOST",
     "lossReason": "SQUAD_DEFEATED",
-    "activeTicks": 745,
-    "kills": 55,
+    "activeTicks": 503,
+    "kills": 40,
     "bossDefeats": 0,
-    "escapes": 1,
+    "escapes": 4,
     "survivors": 0,
-    "gateChoices": [
-     {
-      "stationId": 1,
-      "lane": "R",
-      "before": 1,
-      "after": 3
-     }
-    ],
+    "gateChoices": [],
     "score": 0,
     "stars": 0,
-    "digest": "ec8dce9c"
+    "digest": "8bd2d5f6"
    }
   },
   {
@@ -4882,7 +4846,7 @@
    "levelId": "STRESS",
    "weaponId": "W05",
    "replay": {
-    "simVersion": "0.3.0",
+    "simVersion": "0.4.0",
     "levelId": "STRESS",
     "weaponId": "W05",
     "inputs": [
@@ -5373,14 +5337,14 @@
     "outcome": "LOST",
     "lossReason": "HARD_CAP",
     "activeTicks": 5400,
-    "kills": 577,
+    "kills": 561,
     "bossDefeats": 0,
-    "escapes": 220,
+    "escapes": 702,
     "survivors": 24,
     "gateChoices": [],
     "score": 0,
     "stars": 0,
-    "digest": "dca5ebbb"
+    "digest": "7cafd4a6"
    }
   }
  ]

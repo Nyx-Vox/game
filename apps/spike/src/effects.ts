@@ -2,7 +2,7 @@
  * Pooled, thin-instanced combat effects (05 §4 caps per tier). Cosmetic only:
  * driven by sim events, never feeding back into the sim.
  */
-import { Color3, DynamicTexture, Matrix, Mesh, MeshBuilder, Scene, StandardMaterial, Texture, VertexData } from "@babylonjs/core";
+import { Color3, Constants, DynamicTexture, Matrix, Mesh, MeshBuilder, Scene, StandardMaterial, Texture, VertexData } from "@babylonjs/core";
 
 /** Soft radial falloff shared by every particle pool, so sparks and flashes read as glows, not squares. */
 const softTex = new WeakMap<Scene, Texture>();
@@ -24,6 +24,85 @@ function soft(scene: Scene): Texture {
   return t;
 }
 
+/** Muzzle-flash sprite: a small hot core with short irregular spikes (not a round glow). */
+const starTex = new WeakMap<Scene, Texture>();
+function star(scene: Scene): Texture {
+  let t = starTex.get(scene);
+  if (t) return t;
+  const dt = new DynamicTexture("fx-star", { width: 128, height: 128 }, scene, true);
+  const ctx = dt.getContext() as CanvasRenderingContext2D;
+  ctx.clearRect(0, 0, 128, 128);
+  ctx.translate(64, 64);
+  const spikes = [1, 0.55, 0.85, 0.5, 0.95, 0.6, 0.8, 0.45];
+  ctx.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const r = i % 2 === 0 ? 60 * spikes[i / 2]! : 14;
+    ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.closePath();
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 60);
+  g.addColorStop(0, "rgba(255,255,240,1)");
+  g.addColorStop(0.25, "rgba(255,220,140,0.95)");
+  g.addColorStop(0.6, "rgba(255,150,40,0.55)");
+  g.addColorStop(1, "rgba(255,90,10,0)");
+  ctx.fillStyle = g;
+  ctx.fill();
+  dt.update();
+  dt.hasAlpha = true;
+  t = dt;
+  starTex.set(scene, t);
+  return t;
+}
+
+/**
+ * Tracer streak geometry: two crossed ribbons from z=-0.5 (tail) to z=+0.5 (head), UV v along the length.
+ * The texture is a hot white-yellow head that fades into a warm, transparent tail; additive blend, no glow layer.
+ */
+export function tracerMesh(scene: Scene, style: { head: string; tail: string; width: number }): Mesh {
+  const m = new Mesh("tracer", scene);
+  const w = style.width / 2;
+  const positions = [-w, 0, -0.5, w, 0, -0.5, w, 0, 0.5, -w, 0, 0.5, 0, -w, -0.5, 0, w, -0.5, 0, w, 0.5, 0, -w, 0.5];
+  const uvs = [0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1];
+  const indices = [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7];
+  const vd = new VertexData();
+  vd.positions = positions;
+  vd.uvs = uvs;
+  vd.indices = indices;
+  vd.applyToMesh(m);
+  const tex = new DynamicTexture(`tracer-tex-${style.tail}`, { width: 16, height: 128 }, scene, true);
+  const ctx = tex.getContext() as CanvasRenderingContext2D;
+  const head = Color3.FromHexString(style.head);
+  const tail = Color3.FromHexString(style.tail);
+  for (let y = 0; y < 128; y++) {
+    const k = 1 - y / 127; // canvas y=0 is v=1 (head)
+    const c = Color3.Lerp(tail, head, Math.pow(k, 2.2));
+    const a = Math.pow(k, 1.6);
+    for (let x = 0; x < 16; x++) {
+      const across = 1 - Math.abs((x + 0.5) / 8 - 1);
+      ctx.fillStyle = `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${(a * Math.pow(across, 0.7)).toFixed(3)})`;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+  tex.update();
+  tex.hasAlpha = true;
+  tex.wrapU = Texture.CLAMP_ADDRESSMODE;
+  tex.wrapV = Texture.CLAMP_ADDRESSMODE;
+  const mat = new StandardMaterial("tracerMat", scene);
+  mat.disableLighting = true;
+  mat.emissiveTexture = tex;
+  mat.opacityTexture = tex;
+  mat.emissiveColor = Color3.White();
+  mat.diffuseColor = Color3.Black();
+  mat.specularColor = Color3.Black();
+  mat.backFaceCulling = false;
+  mat.alphaMode = Constants.ALPHA_ADD;
+  mat.disableDepthWrite = true;
+  m.material = mat;
+  m.isPickable = false;
+  return m;
+}
+
 interface Particle { x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; max: number; size: number; grow: number }
 
 /** A pool of camera-facing-ish quads (crossed planes) drawn in one call. */
@@ -31,7 +110,7 @@ class Burst {
   readonly mesh: Mesh;
   private parts: Particle[] = [];
   private buf: Float32Array;
-  constructor(scene: Scene, name: string, color: Color3, private cap: number, alpha = 1, crossed = true) {
+  constructor(scene: Scene, name: string, color: Color3, private cap: number, alpha = 1, crossed = true, opts: { tex?: Texture; additive?: boolean; lit?: boolean } = {}) {
     const m = new Mesh(name, scene);
     const vd = VertexData.CreatePlane({ size: 1, sideOrientation: Mesh.DOUBLESIDE });
     if (crossed) {
@@ -43,13 +122,21 @@ class Burst {
     }
     vd.applyToMesh(m);
     const mat = new StandardMaterial(`${name}-mat`, scene);
-    mat.emissiveColor = color;
-    mat.diffuseColor = Color3.Black();
+    if (opts.lit) {
+      // Smoke, dust and blood mist take the scene light so they read as matter, not glow.
+      mat.diffuseColor = color;
+      mat.emissiveColor = color.scale(0.35);
+    } else {
+      mat.emissiveColor = color;
+      mat.diffuseColor = Color3.Black();
+      mat.disableLighting = true;
+    }
     mat.specularColor = Color3.Black();
-    mat.disableLighting = true;
     mat.alpha = alpha;
-    mat.opacityTexture = soft(scene);
+    mat.opacityTexture = opts.tex ?? soft(scene);
     mat.backFaceCulling = false;
+    mat.disableDepthWrite = true;
+    if (opts.additive) mat.alphaMode = Constants.ALPHA_ADD;
     m.material = mat;
     this.buf = new Float32Array(16 * cap);
     m.thinInstanceSetBuffer("matrix", this.buf, 16, false);
@@ -118,6 +205,46 @@ class Rings {
   }
 }
 
+/**
+ * Contact shadows: one soft dark ground disc per character (all tiers, one draw call). Grounds the crowd
+ * in daylight where cascaded shadow maps are too costly for 140 characters.
+ */
+export class Blobs {
+  readonly mesh: Mesh;
+  private buf: Float32Array;
+  private n = 0;
+  constructor(scene: Scene, private cap: number) {
+    const m = MeshBuilder.CreateGround("fx-blob", { width: 1, height: 1 }, scene);
+    const mat = new StandardMaterial("fx-blob-mat", scene);
+    mat.diffuseColor = Color3.Black();
+    mat.specularColor = Color3.Black();
+    mat.emissiveColor = new Color3(0.02, 0.02, 0.03);
+    mat.disableLighting = true;
+    mat.opacityTexture = soft(scene);
+    mat.alpha = 0.42;
+    mat.disableDepthWrite = true;
+    mat.zOffset = -2;
+    m.material = mat;
+    m.isPickable = false;
+    this.buf = new Float32Array(16 * cap);
+    m.thinInstanceSetBuffer("matrix", this.buf, 16, false);
+    m.thinInstanceCount = 0;
+    m.alwaysSelectAsActiveMesh = true;
+    this.mesh = m;
+  }
+  begin(): void { this.n = 0; }
+  add(x: number, z: number, r: number): void {
+    if (this.n >= this.cap) return;
+    const d = r * 2;
+    this.buf.set([d, 0, 0, 0, 0, 1, 0, 0, 0, 0, d * 1.15, 0, x, 0.03, z, 1], this.n * 16);
+    this.n++;
+  }
+  end(): void {
+    this.mesh.thinInstanceCount = this.n;
+    this.mesh.thinInstanceBufferUpdated("matrix");
+  }
+}
+
 export class Effects {
   private flashes: Burst;
   private sparks: Burst;
@@ -131,12 +258,12 @@ export class Effects {
   private rnd = 1;
 
   constructor(scene: Scene, cap: number) {
-    this.flashes = new Burst(scene, "fx-flash", new Color3(1, 0.82, 0.45), cap);
-    this.sparks = new Burst(scene, "fx-spark", new Color3(1, 0.65, 0.25), cap * 2);
-    this.dust = new Burst(scene, "fx-dust", new Color3(0.45, 0.42, 0.38), cap, 0.55);
-    this.blasts = new Burst(scene, "fx-blast", new Color3(1, 0.5, 0.15), Math.max(16, cap / 4), 0.85);
-    this.hits = new Burst(scene, "fx-hit", new Color3(1, 0.95, 0.8), cap);
-    this.smoke = new Burst(scene, "fx-smoke", new Color3(0.55, 0.55, 0.55), cap / 2, 0.35);
+    this.flashes = new Burst(scene, "fx-flash", new Color3(1, 0.72, 0.32), cap, 1, true, { tex: star(scene), additive: true });
+    this.sparks = new Burst(scene, "fx-spark", new Color3(1, 0.7, 0.3), cap * 2, 1, true, { additive: true });
+    this.dust = new Burst(scene, "fx-dust", new Color3(0.34, 0.31, 0.27), cap, 0.25, true, { lit: true });
+    this.blasts = new Burst(scene, "fx-blast", new Color3(1, 0.55, 0.2), Math.max(16, cap / 4), 0.8, true, { tex: star(scene), additive: true });
+    this.hits = new Burst(scene, "fx-hit", new Color3(0.32, 0.03, 0.03), cap * 2, 0.85, true, { lit: true });
+    this.smoke = new Burst(scene, "fx-smoke", new Color3(0.7, 0.7, 0.68), cap / 2, 0.3, true, { lit: true });
     this.rings = new Rings(scene, "fx-recruit", Color3.FromHexString("#42b8ad"), 48);
     this.strikeRings = new Rings(scene, "fx-strike", Color3.FromHexString("#ff5a4f"), 8);
   }
@@ -146,20 +273,24 @@ export class Effects {
     return this.rnd / 0x7fffffff;
   }
 
-  /** Muzzle flash at the rifle tip (x, z already include the muzzle offset). */
-  muzzle(x: number, y: number, z: number, size = 0.45, big = false): void {
-    this.flashes.emit({ x, y, z: z + 0.05, vx: 0, vy: 0, vz: 0, life: 0.06, max: 0.06, size: size * (0.8 + this.r() * 0.4), grow: -0.7 });
-    if (big && this.r() < 0.5) this.smoke.emit({ x, y: y + 0.08, z: z + 0.2, vx: 0, vy: 0.8, vz: 0.6, life: 0.35, max: 0.35, size: 0.25, grow: 2 });
+  /**
+   * Muzzle flash at the rifle tip (x, z already include the muzzle offset). It lives for ~3 frames and
+   * rides forward with the squad (vz) so it stays on the barrel.
+   */
+  muzzle(x: number, y: number, z: number, size = 0.32, big = false, vz = 5): void {
+    this.flashes.emit({ x, y, z, vx: 0, vy: 0, vz, life: 0.05, max: 0.05, size: size * (0.75 + this.r() * 0.5), grow: -0.5 });
+    if (big && this.r() < 0.5) this.smoke.emit({ x, y: y + 0.05, z: z + 0.15, vx: 0, vy: 0.6, vz: vz + 0.5, life: 0.4, max: 0.4, size: 0.18, grow: 2 });
   }
 
+  /** Bullet hit on a zombie: a dark blood puff plus one or two tiny sparks; splash adds a compact blast. */
   impact(x: number, z: number, big: boolean, y = 1.1): void {
-    for (let i = 0; i < (big ? 3 : 2); i++) {
-      this.sparks.emit({ x, y: y + (this.r() - 0.5) * 0.3, z, vx: (this.r() - 0.5) * 4, vy: 1 + this.r() * 2.5, vz: this.r() * 2.5, life: 0.2, max: 0.2, size: 0.12, grow: -0.8 });
-    }
-    this.hits.emit({ x, y, z: z - 0.2, vx: 0, vy: 0, vz: 0, life: 0.08, max: 0.08, size: 0.35, grow: 0.8 });
+    this.hits.emit({ x, y, z: z - 0.15, vx: 0, vy: 0, vz: 0, life: 0.14, max: 0.14, size: 0.13, grow: 1.2 });
+    for (let i = 0; i < 2; i++) this.hits.emit({ x, y, z: z - 0.1, vx: (this.r() - 0.5) * 2.5, vy: 0.5 + this.r() * 1.5, vz: 0.5 + this.r(), life: 0.25, max: 0.25, size: 0.045, grow: 0 });
+    if (this.r() < 0.5) this.sparks.emit({ x, y, z: z - 0.2, vx: (this.r() - 0.5) * 3, vy: 0.8 + this.r() * 1.8, vz: -this.r() * 2, life: 0.12, max: 0.12, size: 0.05, grow: -0.6 });
     if (big) {
-      this.blasts.emit({ x, y: 0.9, z, vx: 0, vy: 0, vz: 0, life: 0.32, max: 0.32, size: 0.8, grow: 2.4 });
-      this.smoke.emit({ x, y: 1, z, vx: 0, vy: 1, vz: 0, life: 0.7, max: 0.7, size: 0.7, grow: 2 });
+      this.blasts.emit({ x, y: 0.8, z, vx: 0, vy: 0, vz: 0, life: 0.22, max: 0.22, size: 0.7, grow: 1.6 });
+      this.smoke.emit({ x, y: 0.9, z, vx: 0, vy: 0.9, vz: 0, life: 0.8, max: 0.8, size: 0.6, grow: 2 });
+      for (let i = 0; i < 4; i++) this.sparks.emit({ x, y: 0.6, z, vx: (this.r() - 0.5) * 6, vy: 2 + this.r() * 3, vz: (this.r() - 0.5) * 6, life: 0.3, max: 0.3, size: 0.06, grow: -0.5 });
       this.blastsThisFrame++;
     }
   }
@@ -168,8 +299,8 @@ export class Effects {
   takeBlasts(): number { const n = this.blastsThisFrame; this.blastsThisFrame = 0; return n; }
 
   death(x: number, z: number, scale = 1): void {
-    for (let i = 0; i < 3; i++) {
-      this.dust.emit({ x: x + (this.r() - 0.5) * 0.5 * scale, y: 0.3, z: z + (this.r() - 0.5) * 0.5 * scale, vx: (this.r() - 0.5), vy: 0.6, vz: (this.r() - 0.5), life: 0.6, max: 0.6, size: 0.5 * scale, grow: 1.5 });
+    for (let i = 0; i < 2; i++) {
+      this.dust.emit({ x: x + (this.r() - 0.5) * 0.4 * scale, y: 0.15, z: z + (this.r() - 0.5) * 0.4 * scale, vx: (this.r() - 0.5) * 0.6, vy: 0, vz: (this.r() - 0.5) * 0.6, life: 0.5, max: 0.5, size: 0.35 * scale, grow: 1.2 });
     }
   }
 

@@ -4,14 +4,14 @@
  * matching 02's X lateral / Z forward / Y up convention.
  */
 import {
-  AbstractEngine, Color3, Color4, DirectionalLight, DynamicTexture, Engine, FreeCamera, GlowLayer, HemisphericLight, ImageProcessingConfiguration,
+  AbstractEngine, Color3, Color4, DirectionalLight, DynamicTexture, Engine, FreeCamera, HemisphericLight, ImageProcessingConfiguration,
   Matrix, Mesh, MeshBuilder, Scene, SceneInstrumentation, ShadowGenerator, StandardMaterial, Vector3, WebGPUEngine,
 } from "@babylonjs/core";
 import { ENEMIES, isTelegraphing, type EnemyType, type GateOp, type LevelConfig, type Sim, type WeaponStats } from "@breakline/sim";
 import { audio } from "./audio";
 import { Crowd, proceduralSource, type CrowdLook, type CrowdSource } from "./crowd";
 import { loadManifest, loadRole } from "./assets";
-import { Effects } from "./effects";
+import { Blobs, Effects, tracerMesh } from "./effects";
 import { buildWorld } from "./world";
 
 export type Tier = "low" | "medium" | "high";
@@ -52,15 +52,23 @@ interface Pos { px: number; pz: number; x: number; z: number }
 /** A visible bullet travelling down the shot line (cosmetic; damage already happened in the sim). */
 interface Tracer { x: number; y: number; z: number; dx: number; dy: number; dz: number; dist: number; t: number; hit: boolean }
 
-/** Per weapon mode: tracer colour, thickness, streak length, speed (m/s), and muzzle flash size. */
+/**
+ * Per weapon mode (quality directive §8): short warm tracer streaks, never beams.
+ * head/tail: hot core and tail colour; width and length in metres; speed m/s; flash size m.
+ */
 const TRACER_STYLE = {
-  SINGLE: { color: "#ffd77a", width: 0.05, len: 3.0, speed: 85, flash: 0.45 },
-  PIERCE2: { color: "#8fe3ff", width: 0.065, len: 4.5, speed: 105, flash: 0.6 },
-  SPLASH: { color: "#ff9a3c", width: 0.16, len: 1.1, speed: 55, flash: 0.75 },
+  SINGLE: { head: "#ffd978", tail: "#ff7410", width: 0.045, len: 1.2, speed: 150, flash: 0.34 },
+  PIERCE2: { head: "#ffe9a8", tail: "#ffa020", width: 0.04, len: 1.8, speed: 210, flash: 0.4 },
+  SPLASH: { head: "#ffc860", tail: "#ff5a0a", width: 0.075, len: 0.6, speed: 75, flash: 0.44 },
 } as const;
 /** Muzzle offset from the soldier origin (rifle tip), metres. */
 /** Camera rig (ADR-0006): high chase camera, squad in the lower third, long view of the road. */
-const CAM = { y: 13, z: -10.5, look: 7.5 };
+const CAM = { y: 15, z: -10.5, look: 9.5, fov: 50 };
+{
+  // Dev: ?cam=y,z,look,fov to try framings in the phone simulator.
+  const c = new URLSearchParams(location.search).get("cam")?.split(",").map(Number);
+  if (c && c.length >= 3 && c.every(Number.isFinite)) { CAM.y = c[0]!; CAM.z = c[1]!; CAM.look = c[2]!; if (c[3]) CAM.fov = c[3]; }
+}
 let MUZZLE = { x: 0.24, y: 1.22, z: 0.78 };
 interface Corpse { kind: EnemyType | "BOSS" | "SOLDIER"; x: number; z: number; age: number; yaw: number }
 
@@ -97,6 +105,8 @@ export class GameRenderer {
   private tracerLife: Tracer[] = [];
   private readonly style: (typeof TRACER_STYLE)[keyof typeof TRACER_STYLE];
   private readonly heavy: boolean;
+  private squadSpeed = 0;
+  private lastAnchorZ = 0;
   /** Recoil timers per soldier and hit-reaction timers per enemy (seconds left). */
   private recoil = new Map<number, number>();
   private hitReact = new Map<number, number>();
@@ -114,6 +124,8 @@ export class GameRenderer {
   private readonly instr: SceneInstrumentation;
   private readonly tierCfg: (typeof TIER)[Tier];
   readonly fx: Effects;
+  private blobs!: Blobs;
+  private enemyYaw = new Map<number, number>();
   private camX = 0;
   private shake = 0;
   reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -127,38 +139,44 @@ export class GameRenderer {
     const scene = new Scene(engine);
     this.scene = scene;
     this.instr = new SceneInstrumentation(scene);
-    scene.clearColor = new Color4(0.62, 0.68, 0.74, 1);
+    // Daylight grade (quality directive §4): bright sky, neutral tone mapping that keeps albedo colours,
+    // gentle contrast, a faint vignette. No bloom; fog only far down the road.
+    const sky = Color3.FromHexString("#c4d8ea");
+    scene.clearColor = new Color4(sky.r, sky.g, sky.b, 1);
     scene.ambientColor = new Color3(0.3, 0.3, 0.32);
     scene.fogMode = Scene.FOGMODE_LINEAR;
-    scene.fogColor = new Color3(0.62, 0.68, 0.74);
-    scene.fogStart = 60;
-    scene.fogEnd = 140;
+    scene.fogColor = sky;
+    scene.fogStart = 75;
+    scene.fogEnd = 170;
     scene.skipPointerMovePicking = true;
-    // Filmic grading: ACES tone mapping, slight contrast, vignette (cheap, all tiers).
     const ip = scene.imageProcessingConfiguration;
     ip.toneMappingEnabled = true;
-    ip.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
-    ip.exposure = 1.15;
-    ip.contrast = 1.25;
+    ip.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_KHR_PBR_NEUTRAL;
+    ip.exposure = 1.0;
+    ip.contrast = 1.08;
     ip.vignetteEnabled = true;
-    ip.vignetteWeight = 1.6;
-    ip.vignetteColor = new Color4(0.05, 0.07, 0.1, 0);
+    ip.vignetteWeight = 0.5;
+    ip.vignetteColor = new Color4(0.1, 0.12, 0.15, 0);
 
     const cam = new FreeCamera("cam", new Vector3(0, 8, -10), scene);
-    cam.fov = (48 * Math.PI) / 180; // vertical FOV per 02 §1
+    cam.fov = (CAM.fov * Math.PI) / 180; // vertical FOV (02 §1 amended by the quality directive §10)
     cam.minZ = 0.5;
     cam.maxZ = 180;
     cam.inputs.clear();
     this.camera = cam;
 
-    const hemi = new HemisphericLight("hemi", new Vector3(0.2, 1, -0.3), scene);
-    hemi.intensity = 0.55;
-    hemi.diffuse = Color3.FromHexString("#dfe8f0");
-    hemi.groundColor = Color3.FromHexString("#3a3f45");
-    const sun = new DirectionalLight("sun", new Vector3(-0.45, -1, 0.5), scene);
-    sun.intensity = 1.6;
-    sun.diffuse = Color3.FromHexString("#ffe6c4");
-    sun.position = new Vector3(20, 40, -20);
+    // Sky fill from above with a warm asphalt bounce, plus a warm sun from behind the camera and to the
+    // left so the squad's backs and the horde's faces both catch light.
+    const hemi = new HemisphericLight("hemi", new Vector3(0.1, 1, -0.15), scene);
+    hemi.intensity = 0.95;
+    hemi.diffuse = Color3.FromHexString("#eef4ff");
+    hemi.groundColor = Color3.FromHexString("#7d776e");
+    hemi.specular = Color3.Black();
+    const sun = new DirectionalLight("sun", new Vector3(0.35, -1, 0.3), scene);
+    sun.intensity = 1.55;
+    sun.diffuse = Color3.FromHexString("#fff1dc");
+    sun.specular = Color3.FromHexString("#fff1dc").scale(0.3);
+    sun.position = new Vector3(-20, 40, -20);
 
     buildWorld(scene, level, this.tierCfg.shadows > 0);
     this.buildGates();
@@ -166,12 +184,8 @@ export class GameRenderer {
 
     this.sun = sun;
 
-    // Tracers: one thin-instanced emissive box mesh, pooled.
-    const tr = MeshBuilder.CreateBox("tracer", { width: this.style.width, height: this.style.width, depth: 1 }, scene);
-    const trMat = new StandardMaterial("tracerMat", scene);
-    trMat.emissiveColor = Color3.FromHexString(this.style.color).scale(1.4);
-    trMat.disableLighting = true;
-    tr.material = trMat;
+    // Tracers: one thin-instanced streak mesh (crossed ribbons, additive, hot head fading to a warm tail), pooled.
+    const tr = tracerMesh(scene, this.style);
     this.tracerBuf = new Float32Array(16 * this.tierCfg.tracers);
     tr.thinInstanceSetBuffer("matrix", this.tracerBuf, 16, false);
     tr.thinInstanceCount = 0;
@@ -179,6 +193,7 @@ export class GameRenderer {
     this.tracers = tr;
 
     this.fx = new Effects(scene, this.tierCfg.fx);
+    this.blobs = new Blobs(scene, 200);
 
     const tg = MeshBuilder.CreateGround("telegraph", { width: 1, height: 1 }, scene);
     const tgMat = new StandardMaterial("tgMat", scene);
@@ -190,12 +205,6 @@ export class GameRenderer {
     tg.isVisible = false;
     this.telegraph = tg;
 
-    if (this.tierCfg.glow) {
-      const glow = new GlowLayer("glow", scene, { mainTextureRatio: 0.35, blurKernelSize: 24 });
-      glow.intensity = 0.6;
-      // Only effects, lamps and gates glow; road paint and facades stay flat.
-      for (const m of scene.meshes) if (/^(dash|edge|bld\d|gate-)/.test(m.name)) glow.addExcludedMesh(m as Mesh);
-    }
     engine.onContextRestoredObservable.add(() => this.redrawGateLabels());
   }
 
@@ -216,7 +225,7 @@ export class GameRenderer {
       if (entry) {
         try {
           const src = await loadRole(scene, role, entry, { rifle: role === "soldier" });
-          this.assetReport[role] = src.label;
+          this.assetReport[role] = src.label + (src.runSpeed ? ` (clip ${src.runSpeed.toFixed(2)} m/s)` : "");
           return src;
         } catch (err) {
           console.warn(`model for ${role} failed, using placeholder`, err);
@@ -241,6 +250,7 @@ export class GameRenderer {
       const sg = new ShadowGenerator(this.tierCfg.shadows > 1 ? 2048 : 1024, this.sun);
       sg.usePercentageCloserFiltering = true;
       sg.bias = 0.002;
+      sg.darkness = 0.45; // soft daylight shadows, never pitch black
       this.sun.autoUpdateExtends = true;
       for (const m of [...this.soldiers.meshes, ...this.boss.meshes]) sg.addShadowCaster(m);
       if (this.tierCfg.shadows > 1) for (const c of this.enemies.values()) for (const m of c.meshes) sg.addShadowCaster(m);
@@ -356,6 +366,8 @@ export class GameRenderer {
     const s = sim.state;
     const big = sim.weapon.mode === "SPLASH";
     let newSoldierFrom = Infinity;
+    this.squadSpeed = Math.max(0, (s.anchorZ - this.lastAnchorZ) * 0.3); // cm/tick -> m/s at 30 Hz
+    this.lastAnchorZ = s.anchorZ;
     // Events first, while dead entities still have known positions.
     for (const ev of sim.events) {
       switch (ev.t) {
@@ -369,7 +381,7 @@ export class GameRenderer {
           const ty = hit ? (this.lastType.get(ev.enemyId) === "BOSS" ? 2.6 : 1.05) : MUZZLE.y - 0.15;
           const len = Math.max(0.01, Math.hypot(tx - x, ty - MUZZLE.y, tz - z));
           this.tracerLife.push({ x, y: MUZZLE.y, z, dx: (tx - x) / len, dy: (ty - MUZZLE.y) / len, dz: (tz - z) / len, dist: len, t: 0, hit });
-          this.fx.muzzle(x, MUZZLE.y, z, this.style.flash * 0.8, big);
+          this.fx.muzzle(x, MUZZLE.y, z, this.style.flash, big, this.squadSpeed);
           this.recoil.set(ev.soldierId, 0.09);
           if (hit) this.hitReact.set(ev.enemyId, 0.14);
           this.frameShots++;
@@ -439,6 +451,7 @@ export class GameRenderer {
     this.camera.setTarget(new Vector3(this.camX, 0, az + CAM.look));
 
     this.soldiers.begin();
+    this.blobs.begin();
     const follow = Math.min(1, dt * 10);
     const liveIds = new Set<number>();
     for (const so of s.soldiers) {
@@ -453,11 +466,14 @@ export class GameRenderer {
       const rc = this.recoil.get(so.id) ?? 0;
       const k = rc > 0 ? rc / 0.09 : 0;
       const arena = s.phase === "ARENA";
-      this.soldiers.push(x, z - 0.07 * k, 0, this.soldiers.clip(arena ? "shoot" : "run"), so.id * 3, arena && !this.soldiers.clips.shoot ? 14 : 30, -0.06 * k);
+      this.blobs.add(x, z, 0.38);
+      const runFps = this.soldiers.runSpeed ? Math.max(18, Math.min(60, (30 * this.squadSpeed) / this.soldiers.runSpeed)) : 30;
+      this.soldiers.push(x, z - 0.07 * k, 0, this.soldiers.clip(arena ? "shoot" : "run"), so.id * 3, arena && !this.soldiers.clips.shoot ? 14 : arena ? 30 : runFps, -0.06 * k);
     }
     for (const id of this.soldierVis.keys()) if (!liveIds.has(id)) this.soldierVis.delete(id);
     for (const c of this.enemies.values()) c.begin();
     this.boss.begin();
+    const seenE = new Set<number>();
     for (const e of s.enemies) {
       const [x, z] = this.lerp(`e${e.id}`, alpha);
       const attacking = e.atkCd >= 0;
@@ -465,6 +481,7 @@ export class GameRenderer {
         const winding = attacking || (s.boss?.telegraphStart ?? -1) >= 0;
         // Visual body is larger than the 85 cm sim radius: draw it set back so it never covers the squad.
         const hb = this.hitReact.get(e.id) ?? 0;
+        this.blobs.add(x, z + 1.2, 1.5);
         this.boss.push(x, z + 1.2 + hb * 0.3, Math.PI, this.boss.clip(winding ? "attack" : "run"), 0, 22, -hb * 0.15);
         continue;
       }
@@ -472,9 +489,31 @@ export class GameRenderer {
       const range = crowd.clip(attacking || isTelegraphing(e) ? "attack" : "run");
       // Hit reaction: a short knock back and recoil of the torso.
       const h = (this.hitReact.get(e.id) ?? 0) / 0.14;
-      const fps = crowd.label === "procedural" ? ENEMY_FPS[e.type] : MODEL_FPS[e.type];
-      crowd.push(x, z + 0.18 * h, Math.PI, range, e.id * 7, fps, -0.3 * h);
+      // No foot sliding: play the walk/run cycle at the rate that matches this zombie's own ground speed.
+      let fps = crowd.label === "procedural" ? ENEMY_FPS[e.type] : MODEL_FPS[e.type];
+      if (crowd.runSpeed && range === crowd.clip("run")) {
+        const ground = (ENEMIES[e.type].speedZ * (e.pace ?? 100)) / 10000; // m/s
+        fps = Math.max(14, Math.min(60, (30 * ground) / crowd.runSpeed));
+      }
+      // Face the walking direction (lane sway, lunges), smoothed so the crowd never snaps.
+      const p = this.positions.get(`e${e.id}`);
+      let yaw = this.enemyYaw.get(e.id) ?? Math.PI;
+      if (p && !attacking) {
+        const vx = p.x - p.px;
+        const vz = p.z - p.pz;
+        if (vx * vx + vz * vz > 1) {
+          let d = Math.atan2(vx, vz) - yaw;
+          d = Math.atan2(Math.sin(d), Math.cos(d));
+          yaw += d * Math.min(1, dt * 5);
+        }
+      }
+      this.enemyYaw.set(e.id, yaw);
+      seenE.add(e.id);
+      this.blobs.add(x, z, e.radius / 100 + 0.12);
+      crowd.push(x, z + 0.18 * h, yaw, range, e.id * 7, fps, -0.3 * h);
     }
+    for (const id of this.enemyYaw.keys()) if (!seenE.has(id)) this.enemyYaw.delete(id);
+    this.blobs.end();
     // Corpses: play the death clip once (models) or topple (placeholders), rest, then sink and vanish (no gore, 05 §1).
     const keep: Corpse[] = [];
     for (const c of this.corpses) {

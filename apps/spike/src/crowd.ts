@@ -19,6 +19,8 @@ export interface CrowdSource {
   clips: Partial<Record<ClipName, [number, number]>>;
   /** "procedural" or the model file, for the dev panel. */
   label: string;
+  /** Ground speed (m/s) of the run clip at its native 30 fps, when the source clip had root motion. */
+  runSpeed?: number;
   /** Rifle muzzle position in instance space (metres), if the model carries a rifle. */
   muzzle?: { x: number; y: number; z: number };
 }
@@ -145,6 +147,7 @@ export class Crowd {
   readonly clips: Partial<Record<ClipName, [number, number]>>;
   readonly label: string;
   readonly muzzle: { x: number; y: number; z: number } | undefined;
+  readonly runSpeed: number | undefined;
   private matrices: Float32Array;
   private anim: Float32Array;
   private capacity: number;
@@ -160,6 +163,7 @@ export class Crowd {
     this.clips = source.clips;
     this.label = source.label;
     this.muzzle = source.muzzle;
+    this.runSpeed = source.runSpeed;
     this.scaleV = new Vector3(scale, scale, scale);
     this.matrices = new Float32Array(16 * capacity);
     this.anim = new Float32Array(4 * capacity);

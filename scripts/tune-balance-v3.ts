@@ -44,6 +44,8 @@ for (const id of Object.keys(CAMPAIGN)) {
   const ok = (hp: number, q: number) => {
     const a = play(hp, q);
     if (a.outcome !== "WON" || a.survivors < want) return false;
+    // The strongest (paid) weapon must never do worse than the free path.
+    if (w.id !== "W15" && play(hp, q, WEAPONS.W15).outcome !== "WON") return false;
     // Forgiveness: on L01-L02 a player who never steers still wins; L03-L20, one weapon behind still wins.
     // From L21 the current free-path weapon is required (higher levels demand better weapons).
     if (n <= 2) return play(hp, q, w, "idle").outcome === "WON";
@@ -63,6 +65,12 @@ for (const id of Object.keys(CAMPAIGN)) {
     // Constraints bind below the density floor at curve HP: lower HP (not below 60%), then quantity.
     const h = largest(60, hp, (v) => ok(v, qMin));
     if (h >= 0) { hp = h; q = qMin; } else { hp = 60; q = Math.max(20, largest(20, qMin, (v) => ok(60, v))); }
+  }
+  else {
+    // ADR-0008: zombies walk their own lanes, so the density cap usually binds before the target is met.
+    // Toughen the horde (HP up to 400%) as far as the survivor target still holds.
+    const h = largest(hp, 400, (v) => ok(v, q));
+    if (h > hp) hp = h;
   }
   q = Math.floor(q / 5) * 5;
   hp = Math.floor(hp / 5) * 5;

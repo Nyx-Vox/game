@@ -210,6 +210,8 @@ async function auto() {
     const eng = (params.get("engine") ?? "webgl2") as EngineKind;
     const weapon = (params.get("weapon") ?? undefined) as WeaponId | undefined;
     const g = await startGame(mode, tier, eng, false, weapon, params.has("god"));
+    if (params.has("capture")) g.fixedStep = true;
+    if (params.has("skip")) { g.fastForward(Number(params.get("skip")) || 0); g.devModified = true; }
     if (params.has("stats")) hud.hidden = false;
     if (params.has("squad")) { dev.addSoldiers(g.sim, Math.max(0, Number(params.get("squad")) - 1)); g.devModified = true; }
     const secs = Number(params.get("bench") ?? 0);

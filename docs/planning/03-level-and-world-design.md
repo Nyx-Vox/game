@@ -105,3 +105,5 @@ Generate versioned JSON from table (not runtime procedural randomization); conte
 
 ## Amendment A1 (13 Dec 2026): horde mode
 The founder's Core Gameplay Correction Directive replaces discrete waves with a continuous, deterministic horde, makes soldiers fire continuously, and widens the formation. Normative details: docs/adr/0006-horde-mode.md (SIM_VERSION 0.3.0). Where this document conflicts with ADR-0006, ADR-0006 wins.
+
+Amendment (14 Dec 2026, quality directive): zombies no longer steer toward the squad from afar. Each walks its own lane at its own pace with a gentle sway, spawns across the full road width, and only turns toward a soldier inside a close engagement box; crawlers and sprinters pursue from 15 m. Normative details: docs/adr/0008-crowd-movement.md (SIM_VERSION 0.4.0).

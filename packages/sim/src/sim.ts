@@ -11,7 +11,7 @@ import type {
   Batch, BossId, BossState, Enemy, EnemyType, GateOp, LevelConfig, LossReason, Phase, QueuedSpawn, RunResult, SimEvent, Soldier, WeaponStats,
 } from "./types";
 
-export const SIM_VERSION = "0.3.0";
+export const SIM_VERSION = "0.4.0";
 export const TICK_HZ = 30;
 export const HARD_CAP_TICKS = 5400;
 export const ARENA_TICKS = 1350;
@@ -39,6 +39,17 @@ export const LATERAL_TOLERANCE = 350;
 export const HORDE_AHEAD = 4200;
 /** A delayed horde spawn that the squad has nearly reached re-enters at the far end instead. */
 export const HORDE_MIN_AHEAD = 1000;
+/** ADR-0008: regular zombies only turn toward a soldier inside this engagement box (cm ahead, cm lateral). */
+export const ENGAGE_AHEAD = 450;
+export const ENGAGE_LATERAL = 150;
+/** Special pursuers (crawlers, sprinters) start hunting the nearest soldier from this far ahead. */
+export const PURSUE_AHEAD = 1500;
+export const PURSUERS: ReadonlySet<string> = new Set(["E5", "E7"]);
+/** Lane sway: amplitude (cm) and period (ticks) of each zombie's side-to-side drift. */
+export const SWAY_CM = 45;
+export const SWAY_TICKS = 96;
+/** Local separation (every other tick): zombies closer than their radii sum push apart sideways, at most this far per pass. */
+export const SEPARATION_STEP = 6;
 export const SPAWN_SLOTS = [-300, -180, -60, 60, 180, 300] as const;
 
 export interface SimState {
@@ -127,7 +138,7 @@ export function stateDigest(s: SimState, seed = 0x811c9dc5): number {
   const phaseCode = s.phase === "APPROACH" ? 0 : s.phase === "ARENA" ? 1 : s.phase === "WON" ? 2 : 3;
   for (const v of [s.tick, phaseCode, s.anchorX, s.anchorZ, s.fwdRem, s.kills, s.escapes, s.prng | 0, s.soldiers.length, s.enemies.length]) h = fnvMix(h, v);
   for (const so of s.soldiers) for (const v of [so.id, so.hp, so.x, so.z, so.cooldown]) h = fnvMix(h, v);
-  for (const e of s.enemies) for (const v of [e.id, e.hp, e.x, e.z, e.remX, e.remZ, e.atkCd, e.targetId]) h = fnvMix(h, v);
+  for (const e of s.enemies) for (const v of [e.id, e.hp, e.x, e.z, e.remX, e.remZ, e.atkCd, e.targetId, e.laneX ?? 0]) h = fnvMix(h, v);
   return h;
 }
 
@@ -263,18 +274,25 @@ function spawnRegular(sim: Sim, q: QueuedSpawn): void {
   const s = sim.state;
   const st = ENEMIES[q.type];
   const hp = scaledHp(st.hp, sim.level.hpPct);
+  const id = s.nextEnemyId++;
+  // Per-zombie variation from an integer hash of the ID: pace 85-115%, sway phase.
+  const hsh = Math.imul(id ^ 0x9e3779b9, 0x85ebca6b) >>> 0;
+  const x0 = q.x ?? SPAWN_SLOTS[(q.k + q.rotation) % 6]!;
   s.enemies.push({
-    id: s.nextEnemyId++,
+    id,
     type: q.type,
     hp,
     maxHp: hp,
-    x: q.x ?? SPAWN_SLOTS[(q.k + q.rotation) % 6]!,
+    x: x0,
     z: q.z !== undefined ? (q.z >= s.anchorZ + HORDE_MIN_AHEAD ? q.z : s.anchorZ + HORDE_AHEAD) : s.anchorZ + SPAWN_AHEAD + 120 * floorDiv(q.k, 6),
     remX: 0,
     remZ: 0,
     atkCd: -1,
     targetId: 0,
     radius: st.radius,
+    laneX: x0,
+    pace: 85 + (hsh % 31),
+    phase: (hsh >>> 8) % SWAY_TICKS,
   });
 }
 
@@ -396,7 +414,9 @@ function tick(sim: Sim, target: number): void {
   }
   if (s.queueHead > 512 && s.queueHead * 2 > s.queue.length) { s.queue = s.queue.slice(s.queueHead); s.queueHead = 0; }
 
-  // (4) enemy movement, contact push (ADR-0001), boss telegraphs.
+  // (4) enemy movement (ADR-0008), contact push (ADR-0001), boss telegraphs.
+  // Regular zombies walk their own lane toward the squad's end of the road with a personal pace and sway;
+  // they only turn toward a soldier inside a short engagement box. Pursuers and the boss hunt from range.
   for (const e of s.enemies) {
     const st = enemyStats(e);
     const tgt = nearestSoldier(s, e.x, e.z);
@@ -408,21 +428,36 @@ function tick(sim: Sim, target: number): void {
       e.z += s.anchorZ - prevAnchorZ;
     }
     if (dist2(e.x, e.z, tgt.x, tgt.z) > contact * contact) {
-      // Inlined accumulate() (hot path, avoids tuple allocation).
+      const pace = e.pace ?? 100;
       const tx = e.remX + st.speedX;
       const sx = floorDiv(tx, 30);
       e.remX = tx - sx * 30;
-      const tz = e.remZ + st.speedZ;
+      const tz = e.remZ + floorDiv(st.speedZ * pace, 100);
       const sz = floorDiv(tz, 30);
       e.remZ = tz - sz * 30;
-      e.x = clamp(e.x + clamp(tgt.x - e.x, -sx, sx), -CORRIDOR_HALF + e.radius, CORRIDOR_HALF - e.radius);
-      e.z = e.z + clamp(tgt.z - e.z, -sz, sz);
+      const ahead = e.z - tgt.z;
+      const hunting = e.type === "BOSS" || (PURSUERS.has(e.type) && ahead < PURSUE_AHEAD)
+        || (ahead < ENGAGE_AHEAD && Math.abs(e.x - tgt.x) < ENGAGE_LATERAL + e.radius);
+      if (hunting) {
+        e.x = e.x + clamp(tgt.x - e.x, -sx, sx);
+        e.z = e.z + clamp(tgt.z - e.z, -sz, sz);
+      } else {
+        // Lane walk: forward (toward -Z) with a triangle-wave sway around the lane; never steered by input.
+        const ph = (s.tick + (e.phase ?? 0)) % SWAY_TICKS;
+        const half = floorDiv(SWAY_TICKS, 2);
+        const sway = floorDiv((Math.abs(ph - half) * 4 - SWAY_TICKS) * SWAY_CM, SWAY_TICKS);
+        const lx = (e.laneX ?? e.x) + sway;
+        e.x = e.x + clamp(lx - e.x, -sx, sx);
+        e.z -= sz;
+      }
+      e.x = clamp(e.x, -CORRIDOR_HALF + e.radius, CORRIDOR_HALF - e.radius);
     }
     // ADR-0001: the squad is never blocked. An enemy laterally overlapping its target
     // and not behind it is carried forward so it never ends inside the soldier.
     const body = e.radius + SOLDIER_RADIUS;
     if (Math.abs(e.x - tgt.x) < body && e.z >= tgt.z - body && e.z < tgt.z + body) e.z = tgt.z + body;
   }
+  if ((s.tick & 1) === 0) separate(s); // every other tick keeps the validator inside its budget
   if (s.boss) bossPattern(sim);
 
   // (5) soldier shots, ascending soldier ID, live targets selected per shot.
@@ -491,6 +526,39 @@ function tick(sim: Sim, target: number): void {
   else if (s.tick >= HARD_CAP_TICKS) end(sim, "LOST", "HARD_CAP");
   if (s.tick % 300 === 0 || sim.isOver()) s.digest = stateDigest(s, s.digest);
   assertInt(s.anchorZ, "anchorZ");
+}
+
+/**
+ * ADR-0008 local separation: zombies whose bodies overlap push apart sideways (and drag their lanes with
+ * them), at most SEPARATION_STEP cm per tick each. Pairs are found on a Z-sorted list, so it is O(n log n + k).
+ */
+function separate(s: SimState): void {
+  // Enemies are kept in id order, which is nearly z order (hordes enter at the far end), so an
+  // insertion sort by (z, id) is close to linear. The result is a total order: deterministic.
+  const list: Enemy[] = [];
+  for (const e of s.enemies) {
+    // Bosses and zombies already latched onto a soldier (they crowd the squad by design) are skipped.
+    if (e.type === "BOSS" || e.atkCd >= 0) continue;
+    let k = list.length;
+    while (k > 0 && (list[k - 1]!.z > e.z || (list[k - 1]!.z === e.z && list[k - 1]!.id > e.id))) k--;
+    list.splice(k, 0, e);
+  }
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i]!;
+    for (let j = i + 1; j < list.length; j++) {
+      const b = list[j]!;
+      const minD = a.radius + b.radius;
+      if (b.z - a.z >= minD) break;
+      const dx = b.x - a.x;
+      if (Math.abs(dx) >= minD) continue;
+      const push = Math.min(SEPARATION_STEP, floorDiv(minD - Math.abs(dx) + 1, 2));
+      const dir = dx > 0 || (dx === 0 && a.id < b.id) ? 1 : -1;
+      a.x = clamp(a.x - dir * push, -CORRIDOR_HALF + a.radius, CORRIDOR_HALF - a.radius);
+      b.x = clamp(b.x + dir * push, -CORRIDOR_HALF + b.radius, CORRIDOR_HALF - b.radius);
+      if (a.laneX !== undefined) a.laneX = clamp(a.laneX - dir * push, -CORRIDOR_HALF, CORRIDOR_HALF);
+      if (b.laneX !== undefined) b.laneX = clamp(b.laneX + dir * push, -CORRIDOR_HALF, CORRIDOR_HALF);
+    }
+  }
 }
 
 function arenaCleared(sim: Sim): boolean {

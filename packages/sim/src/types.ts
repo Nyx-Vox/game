@@ -119,6 +119,10 @@ export interface Enemy {
   z: number;
   remX: number;
   remZ: number;
+  /** ADR-0008 crowd movement: the lateral lane this zombie walks (cm), its pace (% of base speed) and sway phase. */
+  laneX?: number;
+  pace?: number;
+  phase?: number;
   /** -1 when not in contact. */
   atkCd: number;
   targetId: number;

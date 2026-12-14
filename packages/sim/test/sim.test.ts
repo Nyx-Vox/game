@@ -175,3 +175,59 @@ describe("GD-T06 horde mode (ADR-0006)", () => {
     expect(sim.state.phase).toBe("APPROACH");
   });
 });
+
+describe("GD-T07 crowd movement (ADR-0008)", () => {
+  const meanAheadX = (steer: number) => {
+    const sim = createSim({ ...campaignLevel("L10"), invulnerableSquad: true }, WEAPONS.W01);
+    let sum = 0;
+    let n = 0;
+    for (let i = 0; i < 480; i++) {
+      sim.step(steer);
+      if (i < 60 || i % 10 !== 0) continue;
+      for (const e of sim.state.enemies) if (e.type !== "BOSS" && e.z - sim.state.anchorZ > 600) { sum += e.x; n++; }
+    }
+    return { mean: sum / n, n, soldierX: sim.state.soldiers[0]!.x };
+  };
+  it("the crowd ahead does not follow the squad's lateral position", () => {
+    const left = meanAheadX(-330);
+    const right = meanAheadX(330);
+    expect(right.soldierX - left.soldierX).toBeGreaterThan(600);
+    expect(left.n).toBeGreaterThan(200);
+    expect(Math.abs(right.mean - left.mean)).toBeLessThan(40);
+  });
+  it("hordes spawn across the full road width", () => {
+    const xs = campaignLevel("L12").horde!.map((e) => e.x);
+    expect(Math.min(...xs)).toBeLessThan(-300);
+    expect(Math.max(...xs)).toBeGreaterThan(300);
+  });
+  it("local separation keeps zombies from stacking on each other", () => {
+    const sim = createSim({ ...campaignLevel("L20"), startSoldiers: 24 }, WEAPONS.W01);
+    let pairs = 0;
+    let stacked = 0;
+    for (let i = 0; i < 900 && !sim.isOver(); i++) {
+      sim.step(i % 200 < 100 ? -200 : 200);
+      if (i % 30 !== 0) continue;
+      const es = sim.state.enemies.filter((e) => e.type !== "BOSS");
+      for (let a = 0; a < es.length; a++) for (let b = a + 1; b < es.length; b++) {
+        const dz = Math.abs(es[a]!.z - es[b]!.z);
+        if (dz > 30) continue;
+        pairs++;
+        if (Math.abs(es[a]!.x - es[b]!.x) < (es[a]!.radius + es[b]!.radius) / 2) stacked++;
+      }
+    }
+    expect(pairs).toBeGreaterThan(50);
+    expect(stacked / pairs).toBeLessThan(0.15);
+  });
+  it("zombies walk at varied paces and sway phases", () => {
+    const sim = createSim({ ...campaignLevel("L12"), startSoldiers: 24 }, WEAPONS.W01);
+    const paces = new Set<number | undefined>();
+    const phases = new Set<number | undefined>();
+    for (let i = 0; i < 900 && !sim.isOver(); i++) {
+      sim.step(0);
+      for (const e of sim.state.enemies) { paces.add(e.pace); phases.add(e.phase); }
+    }
+    expect(paces.size).toBeGreaterThan(10);
+    expect(phases.size).toBeGreaterThan(20);
+  });
+});
+

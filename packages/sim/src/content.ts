@@ -139,7 +139,7 @@ export function buildHorde(route: number, waveSet: string, qtyPct: number, seed:
     for (let k = 0; k < n; k++) {
       // u*(2-u) placement: spacing shrinks toward the end of the segment, so density builds.
       const z = start + floorDiv(len * k * (2 * n - k), n * n);
-      out.push({ z, x: (next() % 601) - 300, type: types[k]! });
+      out.push({ z, x: (next() % 681) - 340, type: types[k]! });
     }
   }
   out.sort((a, b) => a.z - b.z);

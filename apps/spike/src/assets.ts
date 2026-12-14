@@ -50,7 +50,11 @@ async function loadContainer(file: string, scene: Scene): Promise<AssetContainer
 const boneKey = (name: string) => name.replace(/^.*:/, "").toLowerCase();
 
 interface Track { node: TransformNode; anim: Animation; kind: "rot" | "hips" }
-interface Clip { tracks: Track[]; frames: number; fps: number; startKey: number; upper?: { clip: Clip; nodes: Set<TransformNode> } }
+interface Clip {
+  tracks: Track[]; frames: number; fps: number; startKey: number; upper?: { clip: Clip; nodes: Set<TransformNode> };
+  /** Root travel of the source clip in hips-heights per second (0 for in-place clips): used to stop foot sliding. */
+  travel: number;
+}
 
 /** Retarget one animation GLB onto the character's nodes: rotations by bone name, hips height scaled, no root drift. */
 async function retarget(file: string, scene: Scene, nodes: Map<string, TransformNode>, charHipsY: number, name: ClipName): Promise<Clip | null> {
@@ -64,6 +68,7 @@ async function retarget(file: string, scene: Scene, nodes: Map<string, Transform
     let maxKey = 0;
     let minKey = Infinity;
     let fps = 60;
+    let travel = 0;
     for (const ta of group.targetedAnimations) {
       const target = ta.target as TransformNode;
       const node = nodes.get(boneKey(target.name ?? ""));
@@ -75,7 +80,13 @@ async function retarget(file: string, scene: Scene, nodes: Map<string, Transform
       fps = ta.animation.framePerSecond;
       if (ta.animation.targetProperty === "rotationQuaternion") tracks.push({ node, anim: ta.animation, kind: "rot" });
       else if (ta.animation.targetProperty === "position" && boneKey(node.name) === "hips") {
-        // Keep only the vertical bob, scaled to this character: clips play in place.
+        // Keep only the vertical bob, scaled to this character: clips play in place. The horizontal root
+        // travel is measured first so playback speed can match the ground speed.
+        const a = keys[0]!.value as Vector3;
+        const b = keys[keys.length - 1]!.value as Vector3;
+        const span = (keys[keys.length - 1]!.frame - keys[0]!.frame) / ta.animation.framePerSecond;
+        const hy = Math.abs(animHips?.position.y ?? 0);
+        if (span > 0 && hy > 1e-3) travel = Math.hypot(b.x - a.x, b.z - a.z) / hy / span;
         const scaled = ta.animation.clone();
         scaled.setKeys(keys.map((k) => ({ ...k, value: new Vector3(0, (k.value as Vector3).y * ratio, 0) })));
         tracks.push({ node, anim: scaled, kind: "hips" });
@@ -84,7 +95,7 @@ async function retarget(file: string, scene: Scene, nodes: Map<string, Transform
     if (tracks.length === 0) return null;
     const dur = (maxKey - minKey) / fps;
     const frames = Math.max(1, Math.min(MAX_FRAMES[name], Math.round(dur * SAMPLE_FPS) + (LOOPING[name] ? 0 : 1)));
-    return { tracks, frames, fps, startKey: minKey };
+    return { tracks, frames, fps, startKey: minKey, travel };
   } finally {
     c.dispose();
   }
@@ -105,7 +116,7 @@ function toStandard(scene: Scene, src: Material | null, name: string): StandardM
     }
     m.diffuseColor = t ? Color3.White() : src.albedoColor.clone();
   }
-  m.emissiveColor = new Color3(0.08, 0.08, 0.08);
+  m.emissiveColor = new Color3(0.04, 0.04, 0.04);
   return m;
 }
 
@@ -358,5 +369,11 @@ export async function loadRole(scene: Scene, role: string, entry: RoleEntry, opt
   for (const m of c.meshes) if (!skinned.includes(m as Mesh)) m.dispose(true);
   for (const m of c.materials) m.dispose(false, false);
   for (const t of c.textures) if (!keepTextures.has(t)) t.dispose();
-  return { parts, clips: ranges, label: entry.model, ...(muzzle ? { muzzle: { x: muzzle.x, y: muzzle.y, z: muzzle.z } } : {}) };
+  // Ground speed (m/s) the run clip covers at its native rate; Mixamo hips sit at about 53% of body height.
+  const runSpeed = runC.travel * 0.53 * entry.height;
+  return {
+    parts, clips: ranges, label: entry.model,
+    ...(runSpeed > 0.8 ? { runSpeed } : {}), // smaller values are in-place clips with drift, not real travel
+    ...(muzzle ? { muzzle: { x: muzzle.x, y: muzzle.y, z: muzzle.z } } : {}),
+  };
 }
